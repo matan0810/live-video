@@ -23,6 +23,7 @@ breaking changes are major.
 
 ### Changed
 - Adding your own channel: a plus beside the tabs, in place of the button under the whole list.
+- Newer playback libraries: a live channel resumes after its broadcaster restarts the stream, and stalls less.
 - The channel bar no longer drops over the picture when the mouse moves near the top.
 - Calmer layout: clearer section titles, less empty space, and the channel's logo beside its name. The version moved to the "About the site" window.
 
