@@ -15,6 +15,7 @@ breaking changes are major.
 
 ### Changed
 - A language with three TV channels or more has a section of its own (Russian, French, Spanish, Persian), folded until opened. The section in the site's language is open and comes first among them.
+- Language sections are named simply: "English", "Arabic", "Russian", in place of "World in English", "In Arabic".
 - Regional radio is listed by area: center, Jerusalem, Haifa, north and south.
 
 ## [2.18.0] - 2026-11-27

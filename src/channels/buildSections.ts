@@ -41,7 +41,7 @@ export function buildSections(
     return [
       ...ownSections.map((code) => ({
         id: `language-${code}`,
-        title: t.inLanguage[code],
+        title: t.languageTitles[code],
         channels: channels.filter((channel) => channel.language === code),
         language: code,
         startsFolded: code !== language,

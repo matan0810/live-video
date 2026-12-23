@@ -66,7 +66,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
   each tab has its own sections, favourites and search ("Search stations" on Radio). The
   list opens on the tab of the channel last watched, or the one a shared link opens.
 - **Sections**, in this order: favourites (when there are any), the viewer's own channels,
-  Israel, World in English, In Arabic, a section for each language with three channels or
+  Israel, English, Arabic, a section for each language with three channels or
   more (`src/channels/languageSections.ts`), Other languages. Language sections start folded,
   so a longer list stays short; the one in the interface's own language comes first among
   them and starts open. Radio languages stay together. A section folds from its heading,

@@ -54,8 +54,8 @@ describe('buildSections', () => {
       buildSections(bundledChannels, [], [], STRINGS[language], language)
         .filter((section) => section.id.startsWith('language-'))
         .map((section) => [section.title, section.startsFolded]);
-    expect(languageSections('he')[0]).toEqual(['ברוסית', true]);
-    expect(languageSections('fr')[0]).toEqual(['En français', false]);
+    expect(languageSections('he')[0]).toEqual(['רוסית', true]);
+    expect(languageSections('fr')[0]).toEqual(['Français', false]);
   });
 
   it('keeps a language section when its channels are starred', () => {
