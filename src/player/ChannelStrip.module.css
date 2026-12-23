@@ -1,7 +1,6 @@
 .strip {
   position: relative;
-  padding: 8px 0 18px;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 70%), rgb(0 0 0 / 0%));
+  padding: 12px 0 4px;
 }
 
 .list {
@@ -23,28 +22,28 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  width: 68px;
-  padding: 6px 4px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: rgb(20 23 28 / 70%);
   color: var(--color-text);
-  backdrop-filter: blur(8px);
   transition:
     background-color var(--transition),
     border-color var(--transition),
     transform var(--transition);
+  width: 124px;
+  gap: 8px;
+  padding: 12px 8px;
+  border-color: var(--color-border);
+  background: var(--color-surface);
 }
 
 .channel:hover {
-  background: rgb(32 37 45 / 85%);
   transform: translateY(-2px);
+  background: var(--color-surface-hover);
 }
 
 .channel[data-active='true'] {
   border-color: var(--color-accent);
-  background: rgb(255 70 84 / 22%);
+  background: var(--color-accent-soft);
 }
 
 .channel[data-unavailable='true'] {
@@ -52,30 +51,39 @@
 }
 
 .tile {
-  width: 36px;
-  height: 36px;
+  width: 72px;
+  height: 72px;
 }
 
 .name {
   width: 100%;
   overflow: hidden;
-  font-size: 0.6875rem;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Room for two lines: station names are long, and a cut name is hard to read from afar. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  min-height: 2.5em;
+  font-size: 1rem;
+  line-height: 1.25;
+  white-space: normal;
 }
 
 /* Arrows at the strip's ends, shown only when more channels lie that way. */
 .edge {
   position: absolute;
-  inset-block: 8px 18px;
   z-index: 1;
   width: 44px;
-  border: none;
-  background: rgb(0 0 0 / 70%);
-  color: #fff;
   display: grid;
   place-items: center;
   cursor: pointer;
+  inset-block: 12px 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-stage);
 }
 
 /* An icon, not a character: the browser would mirror ‹ › in right-to-left text. The
@@ -90,7 +98,7 @@
 }
 
 .edge:hover {
-  background: rgb(0 0 0 / 88%);
+  background: var(--color-surface-hover);
 }
 
 .edge[data-side='before'] {
@@ -99,58 +107,4 @@
 
 .edge[data-side='after'] {
   inset-inline-end: 0;
-}
-
-/* Under the player on a big screen: on the page, in its colours, and much larger. */
-.strip[data-size='large'] {
-  padding: 12px 0 4px;
-  background: none;
-}
-
-.strip[data-size='large'] .channel {
-  width: 124px;
-  gap: 8px;
-  padding: 12px 8px;
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  backdrop-filter: none;
-}
-
-.strip[data-size='large'] .channel:hover {
-  background: var(--color-surface-hover);
-}
-
-.strip[data-size='large'] .channel[data-active='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.strip[data-size='large'] .tile {
-  width: 72px;
-  height: 72px;
-}
-
-.strip[data-size='large'] .name {
-  /* Room for two lines: station names are long, and a cut name is hard to read from afar. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  min-height: 2.5em;
-  font-size: 1rem;
-  line-height: 1.25;
-  white-space: normal;
-}
-
-.strip[data-size='large'] .edge {
-  inset-block: 12px 4px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  box-shadow: var(--shadow-stage);
-}
-
-.strip[data-size='large'] .edge:hover {
-  background: var(--color-surface-hover);
 }

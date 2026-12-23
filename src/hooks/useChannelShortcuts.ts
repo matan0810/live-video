@@ -39,6 +39,9 @@ export function useChannelShortcuts({
       ...digitShortcuts,
       ArrowDown: () => onStep(1),
       ArrowUp: () => onStep(-1),
+      // A television remote's own channel keys.
+      ChannelUp: () => onStep(1),
+      ChannelDown: () => onStep(-1),
       KeyT: onToggleTheater,
       KeyR: onToggleTab,
       KeyB: onToggleBigScreen,

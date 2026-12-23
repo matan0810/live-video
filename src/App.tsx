@@ -29,7 +29,6 @@ import { useUnavailableChannels } from './hooks/useUnavailableChannels';
 import { useI18n } from './i18n/context';
 import { MAX_CHANNELS_NARROW, MAX_CHANNELS_WIDE } from './multiview/multiView';
 import { MultiViewGrid } from './multiview/MultiViewGrid';
-import { ChannelStrip } from './player/ChannelStrip';
 import { Player } from './player/Player';
 import styles from './App.module.css';
 
@@ -56,10 +55,18 @@ export function App() {
   const { orderedChannels, shownSections, tab } = lists;
   const activeChannel = orderedChannels.find((channel) => channel.id === activeChannelId) ?? null;
   const maxTiles = useMediaQuery('(min-width: 600px)') ? MAX_CHANNELS_WIDE : MAX_CHANNELS_NARROW;
-  const { multiView, currentChannelId, stepChannels, chooseChannel, selectByOffset } =
+  const { multiView, currentChannelId, neighbours, chooseChannel, selectByOffset } =
     useChannelChoice(orderedChannels, activeChannelId, selectChannel, maxTiles);
   const { unavailableChannelIds, handleStatusChange } = useUnavailableChannels(orderedChannels);
   const tabChannels = lists.tabSections.flatMap((section) => section.channels);
+  /** The open tab's channels, for the views that stand in for the list. */
+  const guide = {
+    tab,
+    onTab: lists.changeTab,
+    channels: tabChannels,
+    unavailableChannelIds,
+    onSelect: chooseChannel,
+  };
 
   const handleAddChannel = (channel: Channel, kind: ChannelKind) => {
     addCustomChannel(channel);
@@ -86,7 +93,11 @@ export function App() {
   });
 
   return (
-    <div className={styles.app} data-big-screen={isBigScreen}>
+    <div
+      className={styles.app}
+      data-big-screen={isBigScreen}
+      data-watching={activeChannel !== null}
+    >
       <AppHeader
         theme={theme}
         onTheme={setTheme}
@@ -121,19 +132,13 @@ export function App() {
             <Player
               channel={activeChannel}
               onStatusChange={handleStatusChange}
-              isOverlayEnabled={isTheaterMode}
+              isListHidden={isTheaterMode || isBigScreen}
+              neighbours={neighbours}
+              guide={guide}
               onStep={selectByOffset}
               isTheaterMode={isTheaterMode}
               onToggleTheater={toggleTheater}
               resumeMaxAgeMs={resumeMaxAgeMs(resume)}
-              overlay={
-                <ChannelStrip
-                  channels={stepChannels}
-                  activeChannelId={activeChannel.id}
-                  unavailableChannelIds={unavailableChannelIds}
-                  onSelect={selectChannel}
-                />
-              }
               actions={
                 <PlayerActions
                   channel={activeChannel}
@@ -148,17 +153,11 @@ export function App() {
             <EmptyStage
               picks={startPicks(lists.tabSections, language, unavailableChannelIds)}
               onSelect={chooseChannel}
+              startsFocused={isBigScreen}
             />
           )}
           {isBigScreen && !multiView.view && (
-            <BigScreenBar
-              tab={tab}
-              onTab={lists.changeTab}
-              channels={tabChannels}
-              activeChannelId={activeChannel?.id ?? null}
-              unavailableChannelIds={unavailableChannelIds}
-              onSelect={chooseChannel}
-            />
+            <BigScreenBar {...guide} activeChannelId={activeChannel?.id ?? null} />
           )}
         </section>
 

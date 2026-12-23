@@ -65,6 +65,16 @@ export function CheckIcon() {
   );
 }
 
+/** The channel guide: logos in a panel beside the picture. */
+export function GuideIcon() {
+  return (
+    <Icon>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M15 5v14M18.5 9h.01M18.5 12h.01M18.5 15h.01" />
+    </Icon>
+  );
+}
+
 export function TheaterIcon() {
   return (
     <Icon>

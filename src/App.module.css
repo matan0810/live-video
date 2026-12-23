@@ -55,6 +55,18 @@
   margin-inline: auto;
 }
 
+/* A television whose browser counts few pixels: the picture gets the height, and the
+   channels are in the guide (OK on the remote). */
+@media (max-height: 760px) {
+  .app[data-big-screen='true'][data-watching='true'] .stage {
+    max-width: calc((100dvh - var(--header-height) - 5.5rem) * 16 / 9);
+  }
+
+  .app[data-big-screen='true'][data-watching='true'] .stage > :nth-child(2) {
+    display: none;
+  }
+}
+
 @media (max-width: 959px) {
   .main {
     grid-template-columns: minmax(0, 1fr);

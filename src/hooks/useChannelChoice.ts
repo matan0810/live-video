@@ -53,5 +53,14 @@ export function useChannelChoice(
     [stepChannels, currentChannelId, chooseChannel],
   );
 
-  return { multiView, currentChannelId, stepChannels, chooseChannel, selectByOffset };
+  /** Where one step either way leads, for the step buttons to show. */
+  const neighbours = useMemo(
+    () => ({
+      previous: stepChannel(stepChannels, currentChannelId, -1),
+      next: stepChannel(stepChannels, currentChannelId, 1),
+    }),
+    [stepChannels, currentChannelId],
+  );
+
+  return { multiView, currentChannelId, neighbours, chooseChannel, selectByOffset };
 }

@@ -31,30 +31,22 @@
   border-radius: 0;
 }
 
-.frame[data-idle='true'] {
+/* Watching, with the controls faded: the cursor goes too. */
+.frame[data-immersive='true']:has([data-controls]:not([data-visible])) {
   cursor: none;
 }
 
-.channelOverlay {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 2;
-  opacity: 0;
-  transform: translateY(-12px);
-  visibility: hidden;
-  transition:
-    opacity 200ms ease,
-    transform 200ms ease,
-    visibility 0s linear 200ms;
+.frame[data-guide='true'] {
+  --guide-width: min(20rem, 46%);
+
+  cursor: auto;
 }
 
-.channelOverlay[data-visible='true'] {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-  transition:
-    opacity 200ms ease,
-    transform 200ms ease;
+.screen {
+  position: absolute;
+  inset: 0;
+  inset-inline-start: var(--guide-width, 0px);
+  transition: inset-inline-start 220ms ease;
 }
 
 .video {

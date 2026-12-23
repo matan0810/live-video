@@ -11,9 +11,13 @@ breaking changes are major.
 - The channel list as a wall of logos: choose rows or logos in the settings. Rows stay the default.
 - A soft light around the player in the channel's own colour, on TV and radio.
 - A first visit offers four channels to start from, one tap away.
+- A channel guide in full screen, theatre and TV mode: the picture moves aside for a wall of logos, so nothing is covered. Its button in the player's bar, G or Enter opens it.
+- Pointing at previous / next channel shows which channel it is, and a small badge names the channel after a switch.
+- A television's remote control: arrows switch channel, OK opens the guide, Back closes it. A television's browser starts in TV mode.
 - A star under the player adds the playing channel to the favourites.
 
 ### Changed
+- The channel bar no longer drops over the picture when the mouse moves near the top.
 - Calmer layout: clearer section titles, less empty space, and the channel's logo beside its name. The version moved to the "About the site" window.
 
 ### Fixed

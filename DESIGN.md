@@ -59,6 +59,13 @@ Quiet and made for watching: the video is the brightest thing on the page.
   bar (the open tab's channels, 72px logos, names on up to two lines) fit under it on the
   screen. The bar shows before any channel is chosen too, so TV mode alone is enough to
   reach every channel and station. Every rem-based size is a quarter larger. Phones can turn it on too, though they gain little.
+- **Remote control.** A television's own browser (told by its name, `isTvBrowser`) starts in TV
+  mode. The remote's arrows work as a keyboard's: ↑ ↓ and the channel keys switch channel,
+  ← → skip where rewind is offered. OK opens the guide on the channel playing; there the
+  arrows move, OK plays and Back closes. On the start screen the first channel is ready for
+  OK. Key names differ between makers and are told apart in `src/keyName.ts`. Where the
+  browser counts 760 pixels of height or fewer, the bar under the player gives its room to the
+  picture. Browsers that show a pointer instead of sending arrows use the site as with a mouse.
 - **Share card.** A link to the site shows a card in chats (WhatsApp, Telegram):
   `public/og-image.png`, 1200×630, dark, the app icon beside "OnAir" and "ערוצי חדשות ותחנות
   רדיו / בשידור חי, במקום אחד" with the red dot. No channel logos: the card must not look
@@ -220,13 +227,18 @@ their auto-hiding, gestures and translated labels.
   the left or right half skips 10 seconds.
 - **Keyboard**: Space play/pause, M mute, F full screen, P picture in picture, ← / → 10
   seconds (on rewindable channels only), ↑ / ↓ previous / next channel, 1–9 the first nine channels of the open tab, T theatre mode,
-  R TV or radio, B TV mode, / search.
-- **Full screen** is the player's frame, so the site's overlays stay. With a mouse, a
-  channel bar shows over the top; on touch screens it does not (too easy to tap by
-  mistake). It opens only when the pointer comes to the top 30% of the video (moving over
-  the picture leaves it clear) and on a channel switch, and closes 2 seconds after the
-  pointer leaves. It is compact, scrolls with the mouse wheel, has arrows at its ends while
-  more channels lie that way, and keeps the playing channel in view. On phones full screen turns the picture sideways where the browser allows.
+  R TV or radio, B TV mode, G channel guide, / search.
+- **Full screen** is the player's frame, so the site's overlays stay. On phones it turns the
+  picture sideways where the browser allows.
+- **Channel guide.** Where the channel list is hidden (full screen, theatre and TV mode) the
+  guide stands in for it: a wall of the open tab's logos beside the picture, with the TV /
+  Radio tabs. The picture moves aside for it, so nothing of the broadcast is ever covered. It
+  opens only on purpose: its button in the bar, G, or Enter. Picking a channel, Escape or G
+  closes it. Moving the mouse over the picture opens nothing.
+- **Peek.** Under a mouse or the keyboard's focus, the previous / next buttons show the logo
+  and name of the channel they lead to.
+- **Channel badge.** After a switch in those same views, the channel's logo and name show in
+  the top corner for 2 seconds.
 - **Stepping channels** (keys, full-screen buttons, lock screen) follows the list order,
   wraps around, and skips channels with no link.
 - **Loudness levelling**: switching from a quiet channel to a loud one should not jump in

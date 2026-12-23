@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
+import { keyName } from '../keyName';
 
 /**
- * Maps physical keys (`KeyboardEvent.code`, e.g. "KeyF") to actions. Codes are used
+ * Maps keys by name (keyName.ts, e.g. "KeyF" or a remote's "ChannelUp") to actions. Codes are used
  * instead of characters so shortcuts work the same on a Hebrew keyboard layout.
  */
 export type KeyboardShortcuts = Readonly<Record<string, () => void>>;
@@ -20,7 +21,11 @@ export function useKeyboardShortcuts(shortcuts: KeyboardShortcuts) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (isHandledByTarget(event.target)) return;
-      const action = shortcuts[event.code];
+      const name = keyName(event);
+      // Enter presses the button it is on; it is a shortcut only elsewhere.
+      if (name === 'Enter' && event.target instanceof Element && event.target.closest('button, a'))
+        return;
+      const action = shortcuts[name];
       if (!action) return;
       event.preventDefault();
       action();

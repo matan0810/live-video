@@ -6,13 +6,15 @@ import {
   PipEnterIcon,
   PlayIcon,
 } from '@videojs/react/icons';
-import { CaretIcon, SeekIcon, TheaterIcon } from '../components/icons';
+import type { Channel } from '../channels';
+import { GuideIcon, SeekIcon, TheaterIcon } from '../components/icons';
 import { useI18n } from '../i18n/context';
 import { DvrSlider } from './DvrSlider';
 import { ControlButton } from './ControlButton';
 import { LiveButton } from './LiveButton';
 import { MoreMenu } from './MoreMenu';
 import type { MenuSetting } from './menuSettings';
+import { StepButton } from './StepButton';
 import { SleepChip } from './SleepChip';
 import type { useDvr } from './useDvr';
 import { VolumeControl } from './VolumeControl';
@@ -28,6 +30,10 @@ interface PlayerControlsProps {
   onTogglePictureInPicture: () => void;
   /** Switches channel, from the bar in any view. */
   onStep: (offset: 1 | -1) => void;
+  /** The channels on either side, shown by the step buttons. */
+  neighbours: { previous: Channel | null; next: Channel | null };
+  /** Opens the channel guide; null where the channel list is already on the page. */
+  onToggleGuide: (() => void) | null;
   /**
    * False while the channel cannot play: only switching channel and leaving full screen
    * remain, so a broken channel never leaves the viewer stuck in full screen.
@@ -55,6 +61,8 @@ export function PlayerControls({
   onToggleFullscreen,
   onTogglePictureInPicture,
   onStep,
+  neighbours,
+  onToggleGuide,
   isPlayable,
   isTheaterMode,
   onToggleTheater,
@@ -68,7 +76,7 @@ export function PlayerControls({
     <Controls.Root>
       {/* Left to right like nearly every video player, so the skip buttons agree with the
           timeline's direction; labels stay in the site's language. */}
-      <Controls.Content className={styles.controls} dir="ltr">
+      <Controls.Content className={styles.controls} dir="ltr" data-controls>
         {/* YouTube style: on a phone one tap brings the controls, and this pauses or resumes.
             Not on radio, where it would cover the station's card; the bar has its own. */}
         {isPlayable && hasPicture && (
@@ -128,14 +136,17 @@ export function PlayerControls({
                 <span className={`${styles.divider} ${styles.skip}`} aria-hidden="true" />
               </>
             )}
-            <>
-              <ControlButton label={t.previousChannel} onClick={() => onStep(-1)}>
-                <CaretIcon className={styles.caretUp} />
+            <StepButton
+              direction="previous"
+              channel={neighbours.previous}
+              onClick={() => onStep(-1)}
+            />
+            <StepButton direction="next" channel={neighbours.next} onClick={() => onStep(1)} />
+            {onToggleGuide && (
+              <ControlButton label={`${t.channelGuide} (G)`} onClick={onToggleGuide}>
+                <GuideIcon />
               </ControlButton>
-              <ControlButton label={t.nextChannel} onClick={() => onStep(1)}>
-                <CaretIcon />
-              </ControlButton>
-            </>
+            )}
             {isPlayable && sleepMinutesLeft !== null && (
               <SleepChip minutesLeft={sleepMinutesLeft} />
             )}

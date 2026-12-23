@@ -1,6 +1,8 @@
+import { useEffect, useRef } from 'react';
 import type { Channel } from '../channels';
 import { displayName } from '../channels/displayName';
 import { useI18n } from '../i18n/context';
+import { moveFocusWithArrows } from '../moveFocusWithArrows';
 import { ChannelTile } from './ChannelTile';
 import styles from './EmptyStage.module.css';
 
@@ -8,16 +10,27 @@ interface EmptyStageProps {
   /** A few channels to start from, one tap away. */
   picks: readonly Channel[];
   onSelect: (channelId: string) => void;
+  /** For a remote control (TV mode): the first is ready for OK, and the arrows move. */
+  startsFocused: boolean;
 }
 
 /** Before a channel was ever chosen: a question, and a few channels as an answer. */
-export function EmptyStage({ picks, onSelect }: EmptyStageProps) {
+export function EmptyStage({ picks, onSelect, startsFocused }: EmptyStageProps) {
   const { t, language } = useI18n();
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (startsFocused) listRef.current?.querySelector('button')?.focus();
+  }, [startsFocused]);
   return (
     <div className={styles.empty}>
       <strong className={styles.title}>{t.emptyTitle}</strong>
       <span className={styles.hint}>{t.emptyHint}</span>
-      <ul className={styles.picks} aria-label={t.emptyTitle}>
+      <ul
+        ref={listRef}
+        className={styles.picks}
+        aria-label={t.emptyTitle}
+        onKeyDown={moveFocusWithArrows}
+      >
         {picks.map((channel) => (
           <li key={channel.id}>
             <button type="button" className={styles.pick} onClick={() => onSelect(channel.id)}>

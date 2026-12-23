@@ -22,7 +22,7 @@ export function BigScreenBar({ tab, onTab, ...strip }: BigScreenBarProps) {
   return (
     <div className={styles.bar}>
       <ListTabs kind={tab} onChange={onTab} />
-      <ChannelStrip size="large" {...strip} />
+      <ChannelStrip {...strip} />
     </div>
   );
 }

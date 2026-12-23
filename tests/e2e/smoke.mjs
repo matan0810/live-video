@@ -145,37 +145,63 @@ async function main() {
   await desktop.getByRole('heading', { name: 'כאן 11' }).waitFor();
   step('desktop: media controls show the channel and switch it');
 
-  const strip = desktop.getByRole('navigation', { name: 'החלפת ערוץ' });
-  assert.equal(await strip.count(), 0, 'no channel bar over the video in the normal layout');
+  // The channel guide stands in for the list where the list is hidden, and opens only on purpose.
+  const guide = desktop.getByRole('navigation', { name: 'מדריך ערוצים' });
+  const guideButton = desktop.getByRole('button', { name: 'מדריך ערוצים (G)' });
+  await desktop.keyboard.press('KeyG');
+  assert.equal(await guide.count(), 0, 'no guide in the normal layout, beside the list itself');
   await desktop.keyboard.press('KeyT');
-  // Moving over the picture leaves it clear; the top of the video brings the bar.
   const video = await desktop.locator('video').boundingBox();
-  await desktop.mouse.move(video.x + video.width / 2, video.y + video.height * 0.7);
-  await desktop.mouse.move(video.x + video.width / 2 + 20, video.y + video.height * 0.7);
-  await desktop.waitForTimeout(2500);
-  await desktop.mouse.move(video.x + video.width / 2 + 40, video.y + video.height * 0.6);
-  await desktop.waitForTimeout(300);
-  assert.equal(await strip.isVisible(), false, 'the middle of the video does not open the bar');
   await desktop.mouse.move(video.x + video.width / 2, video.y + 20);
   await desktop.mouse.move(video.x + video.width / 2 + 20, video.y + 30);
-  await strip.waitFor();
-  await strip.getByRole('button', { name: 'רשת 13' }).click();
+  await guideButton.waitFor();
+  assert.equal(await guide.count(), 0, 'moving over the picture opens nothing');
+  // The step buttons say where they lead.
+  await desktop.getByRole('button', { name: 'הערוץ הבא' }).hover();
+  await desktop.locator('[data-controls] bdi', { hasText: 'רשת 13' }).waitFor();
+  await guideButton.click();
+  await guide.waitFor();
+  // Once the picture has made room, nothing of it is under the guide.
+  await desktop.waitForFunction(() => {
+    const picture = document.querySelector('video').getBoundingClientRect();
+    const panel = document.querySelector('nav[data-interactive]').getBoundingClientRect();
+    return picture.right <= panel.left + 1 || picture.left >= panel.right - 1;
+  });
+  await guide.getByRole('button', { name: 'רשת 13' }).click();
   await desktop.getByRole('heading', { name: 'רשת 13' }).waitFor();
-  // The theatre button sits in the player's bar.
+  await guide.waitFor({ state: 'detached' });
+  // The badge says what came on, for a moment.
+  await desktop.locator('[data-visible="true"]:has(> bdi)', { hasText: 'רשת 13' }).waitFor();
+  // By remote (or keyboard): OK opens on the channel playing, arrows move, OK plays, Back closes.
+  await desktop.evaluate(() => document.activeElement?.blur());
+  await desktop.keyboard.press('Enter');
+  const focused = () => desktop.evaluate(() => document.activeElement?.textContent ?? '');
+  await guide.waitFor();
+  assert.match(await focused(), /רשת 13/, 'it opens on the channel playing');
+  await desktop.keyboard.press('ArrowRight');
+  const beside = await focused();
+  assert.doesNotMatch(beside, /רשת 13/, 'an arrow moves to a neighbour');
+  await desktop.getByRole('heading', { name: 'רשת 13' }).waitFor();
+  await desktop.keyboard.press('ArrowLeft');
+  assert.match(await focused(), /רשת 13/, 'and back, without switching channel');
+  await desktop.evaluate(() =>
+    document.activeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'GoBack', bubbles: true, cancelable: true }),
+    ),
+  );
+  await guide.waitFor({ state: 'detached' });
   await desktop.mouse.move(video.x + video.width / 2, video.y + video.height * 0.8);
   await desktop.mouse.move(video.x + video.width / 2 + 20, video.y + video.height * 0.8);
   await desktop.getByRole('button', { name: 'הצגת רשימת הערוצים (T)' }).click();
   await desktop.getByRole('button', { name: 'מצב קולנוע (T)' }).waitFor({ state: 'attached' });
-  step('desktop: theatre mode shows a channel bar over the video that switches channels');
+  step('desktop: the channel guide, by mouse and by remote, never covers the picture');
 
   await desktop.keyboard.press('KeyF');
   await desktop.waitForFunction(() => document.fullscreenElement !== null);
-  // The bar appears with the controls, a moment after full screen starts: wait for it.
-  await desktop.waitForFunction(
-    () => Boolean(document.fullscreenElement?.querySelector('nav[aria-label="החלפת ערוץ"]')),
-    null,
-    { timeout: 5000 },
-  );
+  await desktop.keyboard.press('KeyG');
+  await guide.waitFor();
+  await desktop.keyboard.press('KeyG');
+  await guide.waitFor({ state: 'detached' });
   // Streams are unreachable here, so this channel has failed: switching must still work.
   await desktop.getByRole('alert').waitFor();
   await desktop.mouse.move(600, 300);
@@ -184,7 +210,7 @@ async function main() {
   await desktop.getByRole('heading', { name: 'עכשיו 14' }).waitFor();
   await desktop.keyboard.press('KeyF');
   await desktop.waitForFunction(() => document.fullscreenElement === null);
-  step('desktop: full screen keeps the channel bar, and channel switching on a failed channel');
+  step('desktop: full screen has the channel guide, and channel switching on a failed channel');
 
   await desktop.getByRole('button', { name: 'הוספת CNN International למועדפים' }).click();
   assert.equal((await sectionTitles(desktop))[0], 'מועדפים');
@@ -473,7 +499,7 @@ async function main() {
 
   // TV mode: B, or the setting. The list goes, tabs and a large channel bar come under the player.
   await desktop.keyboard.press('b');
-  const bigBar = desktop.locator('nav[data-size="large"]');
+  const bigBar = desktop.getByRole('navigation', { name: 'החלפת ערוץ' });
   await bigBar.waitFor();
   assert.equal(await desktop.locator('aside').isVisible(), false);
   await desktop.reload();
@@ -558,11 +584,11 @@ async function main() {
   await phone.waitForFunction(() => document.fullscreenElement !== null);
   await phone.locator('video').tap({ force: true });
   assert.equal(
-    await phone.getByRole('navigation', { name: 'החלפת ערוץ' }).count(),
+    await phone.getByRole('navigation', { name: 'מדריך ערוצים' }).count(),
     0,
-    'no channel bar in full screen on a touch screen',
+    'a tap on the picture does not open the guide',
   );
-  step('phone: no channel bar in full screen');
+  step('phone: full screen shows the picture alone');
 
   // A Russian or French browser gets its own language, with that language's section open.
   for (const [locale, own] of [

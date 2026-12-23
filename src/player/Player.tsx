@@ -1,5 +1,3 @@
-import { ChannelLimits } from '../components/ChannelLimits';
-import { ChannelTile } from '../components/ChannelTile';
 import { Container, createPlayer } from '@videojs/react';
 import { I18nProvider } from '@videojs/react/i18n';
 import { Video, videoFeatures } from '@videojs/react/video';
@@ -9,10 +7,12 @@ import { isRadio } from '../channels/isRadio';
 import { isAppleMobile } from '../device';
 import { logoUrl } from '../channels/logoUrl';
 import { useLogoTint } from '../hooks/useLogoTint';
-import { useMediaQuery } from '../hooks/useMediaQuery';
 import { displayName } from '../channels/displayName';
 import { useI18n } from '../i18n/context';
 import { UNSUPPORTED_FORMAT } from './codecSupport';
+import { ChannelBadge } from './ChannelBadge';
+import { ChannelGuide, type GuideChannels } from './ChannelGuide';
+import { PlayerCaption } from './PlayerCaption';
 import { PlayerControls } from './PlayerControls';
 import { PlayerGestures } from './PlayerGestures';
 import { PlayerStatusOverlay } from './PlayerStatusOverlay';
@@ -29,23 +29,24 @@ import { useResumePosition } from './useResumePosition';
 import { usePlayerControls } from './usePlayerControls';
 import { usePlayerKeys } from './usePlayerKeys';
 import { useRetryFeedback } from './useRetryFeedback';
-import { useStripReveal } from './useStripReveal';
+import { useChannelGuide } from './useChannelGuide';
 import styles from './Player.module.css';
 
 const AUTO_RETRY_DELAY_MS = 15_000;
 /** Video.js supplies the controls' state, auto-hiding, gestures and labels; playback stays ours. */
 const { Player: MediaPlayer } = createPlayer({ features: videoFeatures });
-/** The channel bar is for mouse users; on touch screens it is too easy to tap by accident. */
-const MOUSE_QUERY = '(hover: hover) and (pointer: fine)';
 
 interface PlayerProps {
   channel: Channel & { group?: ChannelGroup };
   onStatusChange?: (channelId: string, status: PlayerStatus) => void;
   /** Extra buttons rendered at the end of the bar under the video. */
   actions?: ReactNode;
-  /** Shown over the top of the video in full screen, and when `isOverlayEnabled`. */
-  overlay?: ReactNode;
-  isOverlayEnabled?: boolean;
+  /** What the channel guide lists, in full screen and wherever `isListHidden`. */
+  guide: GuideChannels;
+  /** Theatre and TV mode: the channel list is not on the page. */
+  isListHidden: boolean;
+  /** The channels on either side of this one. */
+  neighbours: { previous: Channel | null; next: Channel | null };
   /** Switches to the next (1) or previous (-1) channel, from the system's media controls. */
   onStep: (offset: 1 | -1) => void;
   isTheaterMode: boolean;
@@ -61,8 +62,9 @@ export function Player({
   channel,
   onStatusChange,
   actions,
-  overlay,
-  isOverlayEnabled = false,
+  guide,
+  isListHidden,
+  neighbours,
   onStep,
   isTheaterMode,
   onToggleTheater,
@@ -96,10 +98,8 @@ export function Player({
   const frameRef = useRef<HTMLDivElement>(null);
   const controls = usePlayerControls(videoRef);
   const fullscreen = useFullscreen(frameRef, videoRef);
-  const { visibility: overlayVisibility, handlePointerMove } = useStripReveal(channel.id);
-  const hasMouse = useMediaQuery(MOUSE_QUERY);
-  const isOverlayShown =
-    hasMouse && Boolean(overlay) && (fullscreen.isFullscreen || isOverlayEnabled);
+  const isImmersive = fullscreen.isFullscreen || isListHidden;
+  const channelGuide = useChannelGuide(isImmersive);
 
   usePlayerKeys({
     toggleFullscreen: fullscreen.toggle,
@@ -137,86 +137,79 @@ export function Player({
             ref={frameRef}
             className={styles.frame}
             data-surface="dark"
-            data-idle={isOverlayShown && !overlayVisibility.isVisible}
-            onPointerMove={handlePointerMove}
+            data-immersive={isImmersive}
+            data-guide={channelGuide.isOpen}
           >
-            {/* Radio gets an element of its own: one routed through Web Audio for levelling
+            {channelGuide.isOpen && (
+              <ChannelGuide
+                {...guide}
+                activeChannelId={channel.id}
+                onClose={channelGuide.close}
+                onFullscreen={fullscreen.isFullscreen ? null : fullscreen.toggle}
+              />
+            )}
+            {/* Everything of the picture's, so it all moves aside for the guide. */}
+            <div className={styles.screen}>
+              {/* Radio gets an element of its own: one routed through Web Audio for levelling
                 (TV) must never play a stream from another site directly, or it would be silent. */}
-            <Video
-              key={radio ? 'radio' : 'tv'}
-              ref={videoRef}
-              className={styles.video}
-              playsInline
-            />
-            {radio && <RadioStage channel={channel} name={name} status={status} />}
-            <SkipIndicator videoRef={videoRef} />
+              <Video
+                key={radio ? 'radio' : 'tv'}
+                ref={videoRef}
+                className={styles.video}
+                playsInline
+              />
+              {radio && <RadioStage channel={channel} name={name} status={status} />}
+              <SkipIndicator videoRef={videoRef} />
 
-            <PlayerStatusOverlay
-              status={status}
-              name={name}
-              hasNoLink={hasNoLink}
-              isUnsupportedFormat={isUnsupportedFormat}
-              errorDetail={errorDetail}
-              onRetry={retryWithFeedback}
-              isRetrying={isRetrying}
-              showsLoading={!radio}
-            />
+              <PlayerStatusOverlay
+                status={status}
+                name={name}
+                hasNoLink={hasNoLink}
+                isUnsupportedFormat={isUnsupportedFormat}
+                errorDetail={errorDetail}
+                onRetry={retryWithFeedback}
+                isRetrying={isRetrying}
+                showsLoading={!radio}
+              />
 
-            {isOverlayShown && (
-              <div
-                className={styles.channelOverlay}
-                data-visible={overlayVisibility.isVisible}
-                onPointerEnter={() => overlayVisibility.hold(true)}
-                onPointerLeave={() => overlayVisibility.hold(false)}
-                data-interactive
-              >
-                {overlay}
-              </div>
-            )}
+              {isImmersive && !radio && <ChannelBadge channel={channel} name={name} />}
 
-            {menu.sleep.hasStopped && (
-              <p className={styles.sleepStopped} role="status">
-                {t.sleepStopped}
-              </p>
-            )}
+              {menu.sleep.hasStopped && (
+                <p className={styles.sleepStopped} role="status">
+                  {t.sleepStopped}
+                </p>
+              )}
 
-            {/* A channel without sound has nothing to unmute. */}
-            {status === 'playing' && isAutoMuted && !channel.limits?.includes('no-sound') && (
-              <button type="button" className={styles.unmute} onClick={unmute}>
-                {t.autoMuted}
-              </button>
-            )}
+              {/* A channel without sound has nothing to unmute. */}
+              {status === 'playing' && isAutoMuted && !channel.limits?.includes('no-sound') && (
+                <button type="button" className={styles.unmute} onClick={unmute}>
+                  {t.autoMuted}
+                </button>
+              )}
 
-            <PlayerControls
-              dvr={dvr}
-              isFullscreen={fullscreen.isFullscreen}
-              onToggleFullscreen={fullscreen.toggle}
-              onTogglePictureInPicture={controls.togglePictureInPicture}
-              onStep={onStep}
-              isTheaterMode={isTheaterMode}
-              onToggleTheater={onToggleTheater}
-              menu={menu.settings}
-              sleepMinutesLeft={menu.sleep.minutesLeft}
-              hasPicture={!radio}
-              isPlayable={status !== 'error'}
-            />
+              <PlayerControls
+                dvr={dvr}
+                isFullscreen={fullscreen.isFullscreen}
+                onToggleFullscreen={fullscreen.toggle}
+                onTogglePictureInPicture={controls.togglePictureInPicture}
+                onStep={onStep}
+                neighbours={neighbours}
+                onToggleGuide={isImmersive ? channelGuide.toggle : null}
+                isTheaterMode={isTheaterMode}
+                onToggleTheater={onToggleTheater}
+                menu={menu.settings}
+                sleepMinutesLeft={menu.sleep.minutesLeft}
+                hasPicture={!radio}
+                isPlayable={status !== 'error'}
+              />
 
-            <PlayerGestures canSkip={dvr.canRewind} />
+              <PlayerGestures canSkip={dvr.canRewind} />
+            </div>
           </Container>
         </I18nProvider>
       </MediaPlayer>
 
-      <div className={styles.bar}>
-        <div className={styles.heading}>
-          <ChannelTile channel={channel} className={styles.logo} />
-          <h2 className={styles.title}>
-            <bdi>{name}</bdi>
-          </h2>
-          {/* Under the picture, not over it: it never hides the broadcast or the channel bar. */}
-          {channel.limits && <ChannelLimits limits={channel.limits} isFull />}
-        </div>
-        <div className={styles.barEnd}>{actions}</div>
-      </div>
+      <PlayerCaption channel={channel} name={name} actions={actions} />
     </div>
   );
 }
