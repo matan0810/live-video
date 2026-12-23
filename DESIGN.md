@@ -399,4 +399,4 @@ A Cloudflare Worker (`worker/`) holds the channel list, reports and the admin AP
 - One log line per request (method, path, status, duration) and errors; never addresses,
   tokens or bodies.
 - Some browsers' tracker blocking refuses `workers.dev` addresses: on those, reports and
-  the admin area fail while the site itself works, with the published copy of the list (section 4) (the owner's regular phone browser).
+  the admin area fail while the site itself works, with the published copy of the list (section 4).
