@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.19.1] - 2026-12-23
+
 ### Changed
 - Settings: the language is chosen from a drop-down list, ready for more languages.
 
