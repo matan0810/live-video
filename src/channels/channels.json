@@ -685,7 +685,7 @@
     "id": "trt-haber",
     "name": "TRT Haber",
     "short": "TRT",
-    "logo": "https://upload.wikimedia.org/wikipedia/commons/7/72/TRT_Haber_Eyl%C3%BCl_2020_Logo.svg",
+    "logo": "logos/trt-haber.svg",
     "language": "tr",
     "place": "TR",
     "group": "languages",
