@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
-import { LANGUAGE_LABELS, LANGUAGES } from '../i18n/strings';
 import { RESUME_CHOICES, type ResumeChoice } from '../player/resumeSetting';
 import { THEMES, type Theme } from '../theme';
 import { IconButton } from './IconButton';
 import { GearIcon } from './icons';
+import { LanguagePicker } from './LanguagePicker';
 import { SettingChoice } from './SettingChoice';
 import styles from './AboutButton.module.css';
 
@@ -26,18 +26,24 @@ export function SettingsButton({
   resume,
   onResume,
 }: SettingsButtonProps) {
-  const { t, language, setLanguage } = useI18n();
+  const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const open = () => {
+    dialogRef.current?.showModal();
+    // Not on the first setting, which would open with a focus ring nobody asked for.
+    dialogRef.current?.focus();
+  };
   const close = () => dialogRef.current?.close();
 
   return (
     <>
-      <IconButton label={t.settings} variant="ghost" onClick={() => dialogRef.current?.showModal()}>
+      <IconButton label={t.settings} variant="ghost" onClick={open}>
         <GearIcon />
       </IconButton>
 
       <dialog
         ref={dialogRef}
+        tabIndex={-1}
         className={styles.dialog}
         aria-labelledby="settings-title"
         // A click on the shade around the window closes it.
@@ -49,12 +55,7 @@ export function SettingsButton({
           <h2 id="settings-title" className={styles.title}>
             {t.settings}
           </h2>
-          <SettingChoice
-            label={t.settingsLanguage}
-            value={language}
-            options={LANGUAGES.map((id) => ({ id, label: LANGUAGE_LABELS[id], lang: id }))}
-            onChange={setLanguage}
-          />
+          <LanguagePicker />
           <SettingChoice
             label={t.settingsTheme}
             value={theme}

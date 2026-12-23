@@ -5,7 +5,7 @@ interface SettingChoiceProps<T extends string> {
   label: string;
   hint?: string;
   value: T;
-  options: readonly { id: T; label: string; lang?: string }[];
+  options: readonly { id: T; label: string }[];
   onChange: (value: T) => void;
 }
 
@@ -30,7 +30,6 @@ export function SettingChoice<T extends string>({
             key={option.id}
             type="button"
             role="radio"
-            lang={option.lang}
             aria-checked={option.id === value}
             className={styles.choice}
             onClick={() => onChange(option.id)}

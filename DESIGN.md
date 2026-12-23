@@ -42,7 +42,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
 - **Restraint.** A control earns its place only if it cannot be a default (CLAUDE.md).
 
 - **Settings.** A gear in the header opens a small window with the only three settings:
-  language (Hebrew / English / Russian / French, each by its own name), look (like the device / light / dark) and TV mode
+  language (a drop-down list, so any number fits; each language by its own name), look (auto, which
+  follows the device / light / dark) and TV mode
   (off / on). Each is a row of choices with the chosen one marked, kept on the device.
 - **TV mode** (the "big screen" layout in the code). For a TV seen from across the room (the setting, or B): the channel list
   is hidden, the player is centred and sized so the TV / Radio tabs and a large channel

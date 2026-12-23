@@ -7,6 +7,12 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Changed
+- Settings: the language is chosen from a drop-down list, ready for more languages.
+
+### Fixed
+- Settings on a narrow phone: the choices no longer spill out of their frame or break into two lines.
+
 ## [2.19.0] - 2026-12-23
 
 ### Added

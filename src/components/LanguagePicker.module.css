@@ -1,0 +1,47 @@
+.setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field {
+  position: relative;
+}
+
+/* The same frame as the other settings' choices; the list itself is the device's own. */
+.select {
+  width: 100%;
+  min-height: 46px;
+  padding-block: 0;
+  padding-inline: 18px 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  appearance: none;
+  background: var(--color-bg);
+  color: var(--color-text);
+  /* 16px: iPhones zoom the page into anything smaller. */
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.select option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.caret {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 16px;
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}

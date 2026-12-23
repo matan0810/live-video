@@ -143,7 +143,7 @@ export const fr: Strings = {
   settings: 'Réglages',
   settingsLanguage: 'Langue',
   settingsTheme: 'Apparence',
-  themes: { auto: 'Appareil', light: 'Clair', dark: 'Sombre' },
+  themes: { auto: 'Auto', light: 'Clair', dark: 'Sombre' },
   settingsResume: 'Reprendre où je m’étais arrêté',
   resumeHint:
     'En revenant sur une chaîne qui permet le retour en arrière, reprendre là où vous étiez, si l’absence n’a pas dépassé :',

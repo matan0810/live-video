@@ -7,6 +7,10 @@ import type { Theme } from '../theme';
 import { fr } from './strings.fr';
 import { ru } from './strings.ru';
 
+/**
+ * The interface languages. To add one: its code here, its name below, and a file of texts like
+ * `strings.fr.ts`, listed in STRINGS. The type checker points at whatever is missing.
+ */
 export const LANGUAGES = ['he', 'en', 'ru', 'fr'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
@@ -159,7 +163,7 @@ const he = {
   settings: 'הגדרות',
   settingsLanguage: 'שפה',
   settingsTheme: 'מראה',
-  themes: { auto: 'לפי המכשיר', light: 'בהיר', dark: 'כהה' } satisfies Record<Theme, string>,
+  themes: { auto: 'אוטומטי', light: 'בהיר', dark: 'כהה' } satisfies Record<Theme, string>,
   settingsResume: 'זכירת המקום בשידור',
   resumeHint: 'חוזרים לערוץ שאפשר לגלול בו אחורה, וממשיכים מהמקום שעצרתם בו, אם עבר לכל היותר:',
   resumeChoices: {
@@ -356,11 +360,11 @@ const en: Strings = {
   settings: 'Settings',
   settingsLanguage: 'Language',
   settingsTheme: 'Look',
-  themes: { auto: 'Like the device', light: 'Light', dark: 'Dark' },
+  themes: { auto: 'Auto', light: 'Light', dark: 'Dark' },
   settingsResume: 'Remember my place in a broadcast',
   resumeHint:
     'Coming back to a channel you can rewind, pick up where you stopped, if no more than this has passed:',
-  resumeChoices: { off: 'Off', '1h': 'An hour', '2h': 'Two hours', '12h': 'Half a day' },
+  resumeChoices: { off: 'Off', '1h': '1 h', '2h': '2 h', '12h': '12 h' },
   settingsBigScreen: 'TV mode',
   bigScreenHint: 'A wide player, big channels under it and larger text. Also with B.',
   on: 'On',

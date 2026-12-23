@@ -387,7 +387,7 @@ async function main() {
   await desktop.goto(url);
   const settings = desktop.getByRole('dialog', { name: 'הגדרות' });
   await desktop.getByRole('button', { name: 'הגדרות' }).click();
-  await settings.getByRole('radio', { name: 'English' }).click();
+  await settings.getByRole('combobox', { name: 'שפה' }).selectOption('English');
   assert.equal(await desktop.evaluate(() => document.documentElement.dir), 'ltr');
   assert.equal(await desktop.evaluate(() => document.documentElement.lang), 'en');
   await desktop.getByText('Israel', { exact: true }).waitFor();
@@ -396,8 +396,8 @@ async function main() {
   await desktop.getByRole('button', { name: 'Settings' }).click();
   await desktop
     .getByRole('dialog', { name: 'Settings' })
-    .getByRole('radio', { name: 'עברית' })
-    .click();
+    .getByRole('combobox', { name: 'Language' })
+    .selectOption('עברית');
   assert.equal(await desktop.evaluate(() => document.documentElement.dir), 'rtl');
   step('desktop: English and Hebrew from the settings, remembered across reloads');
 
@@ -421,7 +421,7 @@ async function main() {
     .evaluate((frame) => getComputedStyle(frame).color);
   assert.equal(frameText, 'rgb(242, 244, 247)', 'the player keeps its dark colours');
   await desktop.getByRole('button', { name: 'הגדרות' }).click();
-  await settings.getByRole('radio', { name: 'לפי המכשיר' }).click();
+  await settings.getByRole('radio', { name: 'אוטומטי' }).click();
   assert.equal(await desktop.evaluate(() => document.documentElement.dataset.theme), undefined);
   assert.equal(await background(), darkBackground, 'auto follows the (dark) device again');
   await settings.getByRole('button', { name: 'סגירה' }).click();
@@ -538,9 +538,9 @@ async function main() {
   step('phone: no channel bar in full screen');
 
   // A Russian or French browser gets its own language, with that language's section open.
-  for (const [locale, own, settingsName] of [
-    ['ru-RU', 'Русский', 'Настройки'],
-    ['fr-FR', 'Français', 'Réglages'],
+  for (const [locale, own] of [
+    ['ru-RU', 'Русский'],
+    ['fr-FR', 'Français'],
   ]) {
     const foreign = await open({ ...devices['iPhone 13'], locale }, locale);
     await foreign.goto(url);
@@ -551,21 +551,40 @@ async function main() {
       .first()
       .waitFor();
     assert.equal(await foreign.evaluate(() => document.documentElement.dir), 'ltr');
-    await foreign.getByRole('button', { name: settingsName }).tap();
-    await foreign.getByRole('radio', { name: 'עברית' }).waitFor();
-    const isWide = await foreign.evaluate(() => {
-      const isCut = (element) => element.scrollWidth > element.clientWidth + 1;
-      const dialog = document.querySelector('dialog[open]');
-      return (
-        isCut(document.documentElement) ||
-        isCut(dialog) ||
-        [...dialog.querySelectorAll('[role=radio]')].some(isCut)
-      );
-    });
-    assert.equal(isWide, false, `${locale}: nothing is cut or scrolls sideways`);
     await foreign.context().close();
   }
-  step('phone: Russian and French open in their language and fit');
+  step('phone: Russian and French open in their language');
+
+  // A narrow phone: in every language each choice stays inside its frame, on one line.
+  for (const [locale, settingsName] of [
+    ['he-IL', 'הגדרות'],
+    ['en-US', 'Settings'],
+    ['ru-RU', 'Настройки'],
+    ['fr-FR', 'Réglages'],
+  ]) {
+    const narrow = await open(
+      { ...devices['iPhone 13'], viewport: { width: 360, height: 740 }, locale },
+      `narrow ${locale}`,
+    );
+    await narrow.goto(url);
+    await narrow.getByRole('button', { name: settingsName }).tap();
+    await narrow.getByRole('radio').first().waitFor();
+    const misfits = await narrow.evaluate(() =>
+      [...document.querySelectorAll('dialog[open] [role=radio]')]
+        .filter((choice) => {
+          const text = document.createRange();
+          text.selectNodeContents(choice);
+          const inner = text.getBoundingClientRect();
+          const frame = choice.parentElement.getBoundingClientRect();
+          const isOutside = inner.left < frame.left + 6 || inner.right > frame.right - 6;
+          return isOutside || text.getClientRects().length > 1;
+        })
+        .map((choice) => choice.textContent),
+    );
+    assert.deepEqual(misfits, [], `${locale}: settings that do not fit a narrow phone`);
+    await narrow.context().close();
+  }
+  step('phone: the settings fit a narrow phone in every language');
 
   await browser.close();
   await new Promise((resolve) => server.httpServer.close(resolve));
