@@ -97,19 +97,28 @@ export async function fetchNowPlaying(stationId: string) {
   return parseNowPlaying(await request(`/now-playing/${encodeURIComponent(stationId)}`));
 }
 
-/** Where the browser goes to sign in with Google; the Worker sends it back to the site. */
-export const GOOGLE_SIGN_IN_URL = `${API_URL ?? ''}/auth/google/start`;
-
-/** Trades the code that came back from signing in with Google for a session. */
-export async function exchangeSignInCode(code: string) {
-  return expect(await request('/session', { method: 'POST', body: { code } }), (data) =>
-    readSignedIn(data),
-  );
+/** Where to sign in with Google, for the browser that holds the secret `device` is the hash of. */
+export function googleSignInUrl(device: string) {
+  return `${API_URL ?? ''}/auth/google?device=${device}`;
 }
 
-/** Who a session belongs to, and whether they are an admin now. */
+/** Trades the code that came back from signing in with Google for a session, once. */
+export async function exchangeSignInCode(code: string, secret: string) {
+  const body = { code, secret };
+  return expect(await request('/auth/session', { method: 'POST', body }), readSignedIn);
+}
+
+export async function endSession(token: string) {
+  await request('/auth/session', { method: 'DELETE', token });
+}
+
+/** The account a session belongs to, and whether it is an admin now. */
 export async function fetchAccount(token: string) {
-  return expect(await request('/session', { token }), parseAccount);
+  return expect(await request('/me', { token }), parseAccount);
+}
+
+export async function deleteAccount(token: string) {
+  await request('/me', { method: 'DELETE', token });
 }
 
 export async function saveChannels(token: string, channels: readonly CatalogChannel[]) {

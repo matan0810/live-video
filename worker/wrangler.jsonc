@@ -28,6 +28,17 @@
       "simple": { "limit": 30, "period": 60 },
     },
   ],
+  // Every ten minutes the Worker deletes what has had its time (src/cleanup.ts).
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "live-video",
+      // Filled in at deploy time by scripts/ensure-d1.ts; leave the placeholder here.
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations",
+    },
+  ],
   "kv_namespaces": [
     {
       "binding": "KV",
@@ -40,6 +51,6 @@
     // Where signing in with Google returns to.
     "SITE_URL": "https://matan0810.github.io/live-video/",
   },
-  // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and ADMIN_EMAILS are secrets, set by
-  // the Deploy Worker workflow from GitHub secrets of the same names.
+  // The Deploy Worker workflow sets the rest: the secrets GOOGLE_CLIENT_ID,
+  // GOOGLE_CLIENT_SECRET and ACCOUNT_PEPPER, and the variable ADMIN_USERS.
 }

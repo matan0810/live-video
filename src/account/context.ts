@@ -8,7 +8,10 @@ export interface AccountState {
   problem: SignInProblem | null;
   /** Back from Google, the session is on its way. */
   isFinishing: boolean;
+  /** Ends the session on this browser; the account stays. */
   signOut: () => void;
+  /** Deletes the account on every device; rejects when the server could not be reached. */
+  deleteAccount: () => Promise<void>;
 }
 
 export const AccountContext = createContext<AccountState>({
@@ -16,6 +19,7 @@ export const AccountContext = createContext<AccountState>({
   problem: null,
   isFinishing: false,
   signOut: () => undefined,
+  deleteAccount: async () => undefined,
 });
 
 export function useAccount() {

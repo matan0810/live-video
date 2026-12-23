@@ -1,22 +1,22 @@
-import { sha256Hex } from './auth';
 import type { Env } from './env';
 import { HttpError } from './http';
+import { keyed } from './pepper';
 
 /** How long to wait for Cloudflare's rate limiter before letting a request through. */
 const LIMITER_WAIT_MS = 1000;
 
 /** A limit over a long window, counted in KV. */
 interface WindowLimit {
-  /** Names the counter, e.g. "login". */
+  /** Names the counter, e.g. "browser". */
   scope: string;
   maxRequests: number;
   windowSeconds: number;
 }
 
-/** The sender's address, hashed with the scope and a secret so it is never kept in the clear. */
+/** The sender's address, hashed with the scope under the Worker's key, never kept in the clear. */
 async function addressKey(request: Request, env: Env, scope: string) {
   const address = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  return (await sha256Hex(`${scope}:${address}:${env.GOOGLE_CLIENT_SECRET ?? ''}`)).slice(0, 32);
+  return (await keyed(env, `${scope}:${address}`)).slice(0, 32);
 }
 
 /**
@@ -31,7 +31,7 @@ export async function enforceBurstLimit(
   scope: string,
 ) {
   const key = await addressKey(request, env, scope);
-  // The limiter is a convenience, not the only guard (logins also have the KV window): if it
+  // The limiter is a convenience, not the only guard: if it
   // fails or is slow somewhere, let the request through rather than hang it.
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => {
@@ -50,7 +50,7 @@ export async function enforceBurstLimit(
 /**
  * Allows `maxRequests` per client address per window, for windows longer than the burst
  * limiter supports. KV is eventually consistent, so the limit is approximate: enough to
- * stop guessing, not exact. The address is stored only as a salted hash, until the window ends.
+ * keep the browser's daily minutes, not exact. The address is stored only as a keyed hash, until the window ends.
  */
 export async function enforceWindowLimit(request: Request, env: Env, limit: WindowLimit) {
   const key = `rate:${limit.scope}:${await addressKey(request, env, limit.scope)}`;

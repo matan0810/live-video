@@ -1,33 +1,36 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { SignInProblem } from '../../shared/account';
-import { ApiError, exchangeSignInCode, fetchAccount } from '../api/client';
+import {
+  ApiError,
+  deleteAccount as requestDeletion,
+  endSession,
+  fetchAccount,
+} from '../api/client';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { readSignedIn, type SignedIn, type SignInReturn } from './account';
+import { readSignedIn, type SignedIn } from './account';
 import { AccountContext } from './context';
+import type { FinishedSignIn } from './signIn';
 
 const STORAGE_KEY = 'live-video:account';
 
 interface AccountProviderProps {
-  /** What came back from Google with this page load, if anything. */
-  returned: SignInReturn | null;
+  /** What this page load brought back from Google, if anything. */
+  finished: FinishedSignIn;
   children: ReactNode;
 }
 
 /** Who is signed in on this browser, for the whole site. */
-export function AccountProvider({ returned, children }: AccountProviderProps) {
-  const [account, setAccount] = useLocalStorage<SignedIn | null>(STORAGE_KEY, null, (stored) =>
-    readSignedIn(stored),
-  );
-  const [problem, setProblem] = useState<SignInProblem | null>(returned?.problem ?? null);
-  const code = returned?.code ?? null;
-  const [isFinishing, setIsFinishing] = useState(code !== null);
-  // The session this page opened with; one that starts later is fresh from the Worker.
-  const [keptToken] = useState(code === null ? (account?.token ?? null) : null);
+export function AccountProvider({ finished, children }: AccountProviderProps) {
+  const { session } = finished;
+  const [account, setAccount] = useLocalStorage<SignedIn | null>(STORAGE_KEY, null, readSignedIn);
+  const [problem, setProblem] = useState(finished.problem);
+  const [isFinishing, setIsFinishing] = useState(session !== null);
+  // The account this page opened with; one that signs in later is fresh from the Worker.
+  const [kept] = useState(session === null ? account : null);
 
   useEffect(() => {
-    if (code === null) return;
+    if (!session) return;
     let isCancelled = false;
-    exchangeSignInCode(code)
+    session
       .then((signedIn) => {
         if (!isCancelled) setAccount(signedIn);
       })
@@ -40,15 +43,15 @@ export function AccountProvider({ returned, children }: AccountProviderProps) {
     return () => {
       isCancelled = true;
     };
-  }, [code, setAccount]);
+  }, [session, setAccount]);
 
   // On each visit: whether they are still an admin, and whether the session still holds.
   useEffect(() => {
-    if (keptToken === null) return;
+    if (!kept) return;
     let isCancelled = false;
-    fetchAccount(keptToken)
+    fetchAccount(kept.token)
       .then((current) => {
-        if (!isCancelled) setAccount({ ...current, token: keptToken });
+        if (!isCancelled) setAccount({ ...kept, ...current });
       })
       .catch((error: unknown) => {
         const isRefused = error instanceof ApiError && error.status === 401;
@@ -57,16 +60,30 @@ export function AccountProvider({ returned, children }: AccountProviderProps) {
     return () => {
       isCancelled = true;
     };
-  }, [keptToken, setAccount]);
+  }, [kept, setAccount]);
 
+  const token = account?.token;
   const signOut = useCallback(() => {
+    // This browser forgets the session whether or not the server can be told now.
+    if (token) endSession(token).catch(() => undefined);
     setAccount(null);
     setProblem(null);
-  }, [setAccount]);
+  }, [token, setAccount]);
+
+  const deleteAccount = useCallback(async () => {
+    if (token) await requestDeletion(token);
+    setAccount(null);
+  }, [token, setAccount]);
 
   const value = useMemo(
-    () => ({ account: isFinishing ? null : account, problem, isFinishing, signOut }),
-    [account, problem, isFinishing, signOut],
+    () => ({
+      account: isFinishing ? null : account,
+      problem,
+      isFinishing,
+      signOut,
+      deleteAccount,
+    }),
+    [account, problem, isFinishing, signOut, deleteAccount],
   );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

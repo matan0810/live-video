@@ -2,9 +2,10 @@
 # Runs on demand, and on pushes to master that change the Worker or the shared code.
 #
 # Needs repository secrets (Settings → Secrets and variables → Actions → Secrets):
-#   CLOUDFLARE_API_TOKEN   an API token from the "Edit Cloudflare Workers" template
+#   CLOUDFLARE_API_TOKEN   an API token from the "Edit Cloudflare Workers" template, with D1 → Edit
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
-#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_EMAILS   signing in with Google (README.md)
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   signing in with Google
+# and the repository variable ADMIN_USERS, the admins' account codes. README.md has the details.
 # Until the Cloudflare ones are set, the deploy job is skipped and the run still passes.
 name: Deploy Worker
 
@@ -62,24 +63,69 @@ jobs:
         if: steps.ready.outputs.ok == 'true'
         run: node scripts/ensure-kv.mjs "$KV_TITLE" worker/wrangler.jsonc
 
-      - name: Deploy
+      # The database is found by its name, and created on the first run. Its id is written
+      # into the config only for this run, so nothing has to be committed.
+      - name: Find or create the D1 database
         if: steps.ready.outputs.ok == 'true'
-        run: npx wrangler deploy --config worker/wrangler.jsonc | tee deploy.log
+        run: node scripts/ensure-d1.ts live-video worker/wrangler.jsonc
 
-      - name: Set the secrets
+      # Append-only migrations (worker/migrations/), applied before the code that needs them.
+      - name: Apply the database migrations
+        if: steps.ready.outputs.ok == 'true'
+        run: npx wrangler d1 migrations apply DB --remote --config worker/wrangler.jsonc
+
+      - name: Hand the Google sign-in secrets to the Worker
         if: steps.ready.outputs.ok == 'true'
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
         run: |
-          for name in GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET ADMIN_EMAILS; do
-            if [ -z "${!name}" ]; then
-              echo "::warning::$name is not set, so signing in or the admin area stays off."
-              continue
-            fi
-            printf '%s' "${!name}" | npx wrangler secret put "$name" --config worker/wrangler.jsonc
-          done
+          if [ -z "$GOOGLE_CLIENT_ID" ] || [ -z "$GOOGLE_CLIENT_SECRET" ]; then
+            echo "::notice::Google sign-in secrets are not set; sign-in stays unavailable."
+            exit 0
+          fi
+          printf '{"GOOGLE_CLIENT_ID":"%s","GOOGLE_CLIENT_SECRET":"%s"}' \
+            "$GOOGLE_CLIENT_ID" "$GOOGLE_CLIENT_SECRET" > secrets.json
+          npx wrangler secret bulk secrets.json --config worker/wrangler.jsonc
+          rm secrets.json
+
+      # The key every stored hash of an id, a token or an address is an HMAC under. Created
+      # once, here, and never replaced: a new one would orphan every account. If the list of
+      # secrets cannot be read, the step fails rather than guess that the key is missing.
+      - name: Create the hashing key once, if the Worker has none
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          npx wrangler secret list --format json --config worker/wrangler.jsonc > "$RUNNER_TEMP/secrets.json"
+          has=$(node -e '
+            const list = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            if (!Array.isArray(list)) throw new Error("Unexpected secret list");
+            console.log(list.some((s) => s && s.name === "ACCOUNT_PEPPER") ? "yes" : "no");
+          ' "$RUNNER_TEMP/secrets.json")
+          if [ "$has" = "yes" ]; then
+            echo "ACCOUNT_PEPPER exists; left as it is."
+          else
+            openssl rand -base64 48 | tr -d '\n' \
+              | npx wrangler secret put ACCOUNT_PEPPER --config worker/wrangler.jsonc
+            echo "::notice::Created ACCOUNT_PEPPER."
+          fi
+
+      # The admins, by account code (shared/account.ts): the repository's Actions variable
+      # ADMIN_USERS, not a secret (a code opens nothing by itself). Anything but codes and
+      # commas is refused, so no admin rather than a wrong one.
+      - name: Deploy
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          ADMIN_USERS: ${{ vars.ADMIN_USERS }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$ADMIN_USERS" | grep -qE '^([0-9a-fA-F -]*)(,[0-9a-fA-F -]*)*$'; then
+            echo "::warning::ADMIN_USERS is not a list of account codes; no admin."
+            ADMIN_USERS=""
+          fi
+          admins=()
+          if [ -n "$ADMIN_USERS" ]; then admins=(--var "ADMIN_USERS:$ADMIN_USERS"); fi
+          npx wrangler deploy --config worker/wrangler.jsonc "${admins[@]}" | tee deploy.log
 
       - name: Report the Worker's address
         if: steps.ready.outputs.ok == 'true'

@@ -1,18 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { ADMIN_HASH } from '../adminHash';
 import dialogStyles from '../components/AboutButton.module.css';
 import { useI18n } from '../i18n/context';
 import styles from './AccountButton.module.css';
+import { AccountDetails } from './AccountDetails';
 import { useAccount } from './context';
 import { GoogleSignIn } from './GoogleSignIn';
 
 /**
  * In the header: "Sign in", or the first letter of whoever is signed in. Opens a small window
- * to sign in with Google, or to sign out; an admin is also offered the admin area.
+ * to sign in with Google, or for what an account has (AccountDetails).
  */
 export function AccountButton() {
   const { t } = useI18n();
-  const { account, problem, isFinishing, signOut } = useAccount();
+  const { account, problem, isFinishing } = useAccount();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const open = () => dialogRef.current?.showModal();
   const close = () => dialogRef.current?.close();
@@ -29,10 +29,10 @@ export function AccountButton() {
           type="button"
           className={styles.avatar}
           aria-label={t.account}
-          title={account.email}
+          title={account.name}
           onClick={open}
         >
-          {account.email.charAt(0).toUpperCase()}
+          {[...account.name][0]?.toUpperCase()}
         </button>
       ) : (
         <button type="button" className={styles.signIn} onClick={open} disabled={isFinishing}>
@@ -52,28 +52,7 @@ export function AccountButton() {
           <h2 id="account-title" className={dialogStyles.title}>
             {account ? t.account : t.signIn}
           </h2>
-          {account ? (
-            <>
-              <bdi className={styles.email}>{account.email}</bdi>
-              {account.isAdmin && (
-                <a className={styles.action} href={ADMIN_HASH}>
-                  {t.adminArea}
-                </a>
-              )}
-              <button
-                type="button"
-                className={styles.action}
-                onClick={() => {
-                  signOut();
-                  close();
-                }}
-              >
-                {t.signOut}
-              </button>
-            </>
-          ) : (
-            <GoogleSignIn />
-          )}
+          {account ? <AccountDetails account={account} onLeft={close} /> : <GoogleSignIn />}
           <div className={dialogStyles.footer}>
             <a className={styles.privacy} href={`${import.meta.env.BASE_URL}privacy.html`}>
               {t.privacy}

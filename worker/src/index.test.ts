@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createSignInCode, exchangeSignInCode } from './auth';
+import { signedIn } from '../test/account';
+import { testDatabase } from '../test/sqlite';
 import type { Env } from './env';
 import worker from './index';
 
@@ -20,7 +21,6 @@ vi.mock('./cloudflareBrowser', () => ({
 }));
 
 const ORIGIN = 'https://site.example';
-const ADMIN = { id: '1', email: 'admin@example.com' };
 
 /** The small part of KV the worker uses, backed by a Map. */
 function createFakeKv() {
@@ -70,9 +70,10 @@ beforeEach(() => {
   kv = createFakeKv();
   env = {
     KV: kv as unknown as Env['KV'],
+    DB: testDatabase(),
     GOOGLE_CLIENT_ID: 'client',
     GOOGLE_CLIENT_SECRET: 'client secret',
-    ADMIN_EMAILS: ADMIN.email,
+    ACCOUNT_PEPPER: 'test-pepper-0123456789abcdef0123456789',
     ALLOWED_ORIGINS: ORIGIN,
     SITE_URL: `${ORIGIN}/`,
     LOGIN_LIMITER: createFakeLimiter(5),
@@ -90,8 +91,11 @@ function call(method: string, path: string, options: { body?: unknown; token?: s
   return worker.fetch(new Request(`https://api.example${path}`, { method, headers, body }), env);
 }
 
-async function signIn(user = ADMIN) {
-  return (await exchangeSignInCode(env, await createSignInCode(env, user))).token;
+/** An admin's session. */
+async function signIn() {
+  const { token, code } = await signedIn(env, 'owner');
+  env.ADMIN_USERS = code;
+  return token;
 }
 
 const channel = {
@@ -154,11 +158,11 @@ describe('admin endpoints', () => {
     ['DELETE', '/admin/reports/some-id'],
   ])('%s %s requires an admin', async (method, path) => {
     expect((await call(method, path, { body: [] })).status).toBe(401);
-    for (const forged of ['9999999999999.forged', '9999999999999.e30.forged']) {
-      expect((await call(method, path, { body: [], token: forged })).status).toBe(401);
-    }
-    const viewer = await signIn({ id: '2', email: 'viewer@example.com' });
-    expect((await call(method, path, { body: [], token: viewer })).status).toBe(403);
+    const forged = 'x'.repeat(43);
+    expect((await call(method, path, { body: [], token: forged })).status).toBe(401);
+    const viewer = await signedIn(env, 'viewer');
+    await signIn();
+    expect((await call(method, path, { body: [], token: viewer.token })).status).toBe(403);
   });
 });
 
@@ -221,17 +225,15 @@ describe('channels', () => {
 });
 
 describe('rate limiter trouble', () => {
-  const code = () => createSignInCode(env, ADMIN);
-
-  it('lets a sign-in through when the limiter throws or never answers', async () => {
-    env.LOGIN_LIMITER = {
+  it('lets a report through when the limiter throws or never answers', async () => {
+    env.REPORT_LIMITER = {
       limit: () => Promise.reject(new Error('limiter down')),
-    } as unknown as Env['LOGIN_LIMITER'];
-    expect((await call('POST', '/session', { body: { code: await code() } })).status).toBe(200);
-    env.LOGIN_LIMITER = {
+    } as unknown as Env['REPORT_LIMITER'];
+    expect((await call('POST', '/reports', { body: report })).status).toBe(201);
+    env.REPORT_LIMITER = {
       limit: () => new Promise(() => undefined),
-    } as unknown as Env['LOGIN_LIMITER'];
-    expect((await call('POST', '/session', { body: { code: await code() } })).status).toBe(200);
+    } as unknown as Env['REPORT_LIMITER'];
+    expect((await call('POST', '/reports', { body: report })).status).toBe(201);
   });
 });
 

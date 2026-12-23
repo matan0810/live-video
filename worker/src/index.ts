@@ -7,17 +7,19 @@ import { parseReportInput } from '../../shared/reports';
 import { findIframes, findStreamLinks, type FoundLink } from '../../shared/streamLinks';
 import { captureStreamRequests } from './browserCapture';
 import { startCloudflareSession } from './cloudflareBrowser';
-import { describeAccount, exchangeSignInCode, requireAdmin, requireUser } from './auth';
+import { requireAdmin } from './admins';
+import { cleanUp } from './cleanup';
 import { finishGoogleSignIn, startGoogleSignIn } from './googleSignIn';
 import { KV_KEYS, type Env } from './env';
 import { corsHeaders, HttpError, json, readJson } from './http';
 import { enforceBurstLimit, enforceWindowLimit } from './rateLimit';
 import { readNowPlaying } from './nowPlaying';
+import { deleteMe, readMe } from './me';
 import { addReport, isReportId, listReports as readReports, removeReport } from './reports';
+import { endSession, startSession } from './session';
 
 const MAX_REPORT_BYTES = 4 * 1024;
 const MAX_CHANNELS_BYTES = 256 * 1024;
-const MAX_SIGN_IN_BYTES = 4 * 1024;
 
 /** The free plan allows 10 browser minutes a day; at ~25 s a search this keeps well inside it. */
 const BROWSER_LIMIT = { scope: 'browser', maxRequests: 15, windowSeconds: 24 * 60 * 60 };
@@ -55,20 +57,6 @@ async function saveChannels(request: Request, env: Env) {
   // The time is kept with the list itself, so the two can never disagree.
   await env.KV.put(KV_KEYS.channels, JSON.stringify(channels), { metadata: { savedAt } });
   return json({ channels, savedAt });
-}
-
-/** The site trades the code it got back from signing in with Google for a session. */
-async function createSession(request: Request, env: Env) {
-  await enforceBurstLimit(request, env, env.LOGIN_LIMITER, 'session');
-  const body = await readJson(request, MAX_SIGN_IN_BYTES);
-  return json(await exchangeSignInCode(env, isRecord(body) ? body.code : null));
-}
-
-/** Who a session belongs to, and whether they are an admin now. */
-async function getSession(request: Request, env: Env) {
-  return json(describeAccount(env, await requireUser(request, env)), 200, {
-    'Cache-Control': 'no-store',
-  });
 }
 
 async function createReport(request: Request, env: Env) {
@@ -191,9 +179,8 @@ function route(request: Request, env: Env): Promise<Response> {
   }
   const endpoint = `${request.method} /${[first, second].filter(Boolean).join('/')}`;
 
-  if (request.method === 'GET' && first === 'auth' && second === 'google') {
-    if (third === 'start') return startGoogleSignIn(request, env);
-    if (third === 'callback') return finishGoogleSignIn(request, env);
+  if (request.method === 'GET' && pathname === '/auth/google/callback') {
+    return finishGoogleSignIn(request, env);
   }
 
   if (third === '') {
@@ -202,10 +189,16 @@ function route(request: Request, env: Env): Promise<Response> {
         return getChannels(env);
       case 'POST /reports':
         return createReport(request, env);
-      case 'POST /session':
-        return createSession(request, env);
-      case 'GET /session':
-        return getSession(request, env);
+      case 'GET /auth/google':
+        return startGoogleSignIn(request, env);
+      case 'POST /auth/session':
+        return startSession(request, env);
+      case 'DELETE /auth/session':
+        return endSession(request, env);
+      case 'GET /me':
+        return readMe(request, env);
+      case 'DELETE /me':
+        return deleteMe(request, env);
       case 'PUT /admin/channels':
         return saveChannels(request, env);
       case 'GET /admin/reports':
@@ -245,5 +238,9 @@ export default {
       `${request.method} ${new URL(request.url).pathname} ${response.status} ${Date.now() - startedAt}ms`,
     );
     return response;
+  },
+  // The cron of wrangler.jsonc: deletions that must happen on time, not on a request.
+  async scheduled(_event, env): Promise<void> {
+    await cleanUp(env.DB);
   },
 } satisfies ExportedHandler<Env>;

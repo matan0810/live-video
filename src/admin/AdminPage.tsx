@@ -48,7 +48,7 @@ export default function AdminPage() {
       <h1 className={styles.heading}>ניהול</h1>
       {account && (
         <p className={styles.error} role="alert">
-          החשבון <bdi>{account.email}</bdi> לא מוגדר כמנהל. אפשר להתחבר עם חשבון אחר.
+          החשבון הזה לא מוגדר כמנהל. הקוד שלו: <bdi className={styles.nowrap}>{account.code}</bdi>
         </p>
       )}
       <GoogleSignIn />

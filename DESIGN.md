@@ -331,11 +331,15 @@ their auto-hiding, gestures and translated labels.
 At `#/admin`, a separate chunk viewers never download.
 
 - **Signing in.** One "Sign in" in the header, for everyone, with a Google account; there are
-  no passwords. The Worker says who is an admin (a list in a Cloudflare secret), and only an
-  admin gets an "Admin" button in the header and in the account window. The button is a
-  shortcut: the Worker checks on every request. Signing in gives a viewer nothing more yet
-  (issue #14), and the whole site works without it. It lasts 30 days, and whether someone is
-  still an admin is asked again on each visit.
+  no passwords. The method is the one of all the owner's sites (`SERVER.md` in
+  [project-template](https://github.com/matan0810/project-template), "Sign-in"). The one
+  difference: where to return to is kept in the browser, since the bookmark's links are too long
+  for an address. Signed in, the header shows the first letter of the name; its window has the
+  account's code, "Sign out" and "Delete account" (which asks first). Signing in gives a viewer
+  nothing more yet (issue #14), and the whole site works without it.
+- **Admins** are accounts whose code is in the repository's variable `ADMIN_USERS`. Only they get
+  an "Admin" button, in the header and in the account window. It is a shortcut: the Worker checks
+  on every request. Another account at `#/admin` sees its own code, to give the owner.
 - **Editor**: a list with a line per channel (tile, name, group and how it is doing: a
   dot from the check just run here, else the daily check if it saw these very links), with
   search and type chips (all, TV, radio, problems). Pressing a line opens it, one at a time,

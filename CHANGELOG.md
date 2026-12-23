@@ -8,7 +8,7 @@ breaking changes are major.
 ## [Unreleased]
 
 ### Added
-- Sign in with a Google account, from the header. The site recognises an admin and offers them the admin area; everything else works without signing in.
+- Sign in with a Google account, from the header. The site recognises an admin and offers them the admin area; everything else works without signing in. The account can be deleted at any time.
 - A privacy page: what the site keeps, and where.
 
 ### Removed

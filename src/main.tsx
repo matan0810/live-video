@@ -3,7 +3,7 @@ import './install';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AccountProvider } from './account/AccountProvider';
-import { takeSignInReturn } from './account/signInReturn';
+import { finishSignIn } from './account/signIn';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { clearOldStorage } from './oldStorage';
 import { Root } from './Root';
@@ -20,7 +20,7 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
 // Before anything reads the address: it may hold what came back from Google.
-const returned = takeSignInReturn();
+const finished = finishSignIn();
 
 // The address is read once: moving between the site and the admin area reloads the page.
 window.addEventListener('hashchange', () => window.location.reload());
@@ -38,7 +38,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
-      <AccountProvider returned={returned}>
+      <AccountProvider finished={finished}>
         <Root />
       </AccountProvider>
     </LanguageProvider>

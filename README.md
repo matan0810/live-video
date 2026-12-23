@@ -101,37 +101,45 @@ is not deployed until its address is set (step 6). It runs on Cloudflare's free 
    pick a `workers.dev` subdomain when asked.
 2. Copy the **Account ID** (on the account home page, or in the Workers & Pages sidebar).
 3. Create an API token: profile icon → **My Profile** → **API Tokens** → **Create Token** →
-   the **Edit Cloudflare Workers** template → choose your account → **Continue to summary**
+   the **Edit Cloudflare Workers** template → choose your account → add the permission
+   **Account → D1 → Edit** → **Continue to summary**
    → **Create Token**. Copy it; it is shown once.
 4. In the GitHub repository: **Settings** → **Secrets and variables** → **Actions** →
-   **Secrets** → **New repository secret**, three times:
-   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `ADMIN_EMAILS`: the admins' Google
-   addresses, separated by commas.
+   **Secrets** → **New repository secret**, twice:
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 5. **Actions** → **Deploy Worker** → **Run workflow**. The run creates the storage, deploys
    the Worker, sets its secrets, and shows the Worker's address in its summary.
 6. **Settings** → **Secrets and variables** → **Actions** → **Variables** → **New repository
    variable**: name `API_URL`, value the address from step 5. (A secret with the same name works too.)
-7. **Actions** → **Deploy** → **Run workflow**. Sign in, open `#/admin`, add the
+7. **Actions** → **Deploy** → **Run workflow**. Set up signing in and an admin (below), open `#/admin`, add the
    channels and save, then run Deploy once more so the site also carries a copy of the list.
 
 The admin link finder can open pages in a real browser (Cloudflare Browser Run (formerly Browser Rendering), free up
 to 10 minutes a day). For that the API token also needs **Account → Browser Run (once called Browser Rendering) →
 Edit**; add it under My Profile → API Tokens → the token → Edit, before the next release.
 
-**Signing in with Google.** All the owner's sites share one Google Cloud project, Mey Apps,
-whose Branding names the shared [home page](https://matan0810.github.io/) and
-[privacy page](https://matan0810.github.io/privacy.html), not this site's. In that project, under
-[Clients](https://console.cloud.google.com/auth/clients), create a client named after this site,
-of type _Web application_, whose redirect address is
-`<the Worker's address>/auth/google/callback`. Add the repository secrets
-`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, as in step 4, and run Deploy Worker. `SITE_URL` in
+**Signing in with Google.** OnAir has a Google Cloud project of its own. In the
+[Google Auth Platform](https://console.cloud.google.com/auth/overview):
+
+- **Branding:** the site's address, its `privacy.html`, and the authorized domains
+  `matan0810.github.io` and `mey-apps.workers.dev`. No logo: one requires Google's review.
+- **Audience:** publish the app.
+- **Clients:** a client of type _Web application_ whose redirect address is
+  `<the Worker's address>/auth/google/callback`.
+
+Add the repository secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, as in step 4, and run
+Deploy Worker, which also makes the accounts' database and their hashing key. `SITE_URL` in
 `worker/wrangler.jsonc` is where signing in returns to.
 
-To add or remove an admin, update `ADMIN_EMAILS` and run Deploy Worker again. Later changes to `worker/` or `shared/` deploy
+**Admins.** Sign in, press the round button in the header and copy the account code. Put it in the
+repository variable `ADMIN_USERS` (as in step 6; several are separated by commas) and run Deploy
+Worker. Taking a code out and running it again ends that admin's access.
+
+Later changes to `worker/` or `shared/` deploy
 the Worker by themselves when they reach `master`.
 
 From a computer, `npm run worker:dev` runs the Worker locally (put
-the three sign-in secrets in `worker/.dev.vars`, which git ignores); `npm run worker:sample` puts
+the Google client, `ACCOUNT_PEPPER` and `ADMIN_USERS` in `worker/.dev.vars`, which git ignores); `npm run worker:sample` puts
 the sample list in its local storage.
 
 ### Token-protected channels

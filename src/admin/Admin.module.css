@@ -295,3 +295,7 @@ textarea.input {
   gap: 6px;
   font-size: 0.875rem;
 }
+
+.nowrap {
+  white-space: nowrap;
+}

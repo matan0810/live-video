@@ -568,29 +568,25 @@ async function main() {
 
   // The way to the admin area shows only to a signed-in admin.
   const adminLink = desktop.locator('header').getByRole('link', { name: 'ניהול' });
-  const signInAs = (expiry, isAdmin) =>
-    desktop.evaluate(
-      (account) => localStorage.setItem('live-video:account', JSON.stringify(account)),
-      { token: `${expiry}.who.abc`, email: 'dana@example.com', isAdmin },
-    );
-  const hour = 3_600_000;
   const avatar = desktop.getByRole('button', { name: 'החשבון שלי' });
-  for (const [who, expiry, isAdmin, isSignedIn] of [
-    ['an ended session', Date.now() - 1000, true, false],
-    ['a viewer', Date.now() + hour, false, true],
-  ]) {
-    await signInAs(expiry, isAdmin);
+  const signInAs = async (account) => {
+    await desktop.evaluate(
+      (kept) => localStorage.setItem('live-video:account', JSON.stringify(kept)),
+      { token: 't'.repeat(43), name: 'דנה', code: '0123-4567-89ab', ...account },
+    );
     await desktop.reload();
     await desktop.locator('aside').waitFor();
-    assert.equal(await adminLink.count(), 0, `no admin button for ${who}`);
-    assert.equal(await avatar.count(), isSignedIn ? 1 : 0, `${who}: signed in or not`);
-  }
-  await signInAs(Date.now() + hour, true);
-  await desktop.reload();
+  };
+  await signInAs({ isAdmin: true, token: 'broken' });
+  assert.equal(await avatar.count(), 0, 'a broken account in storage is no one');
+  await signInAs({ isAdmin: false });
+  await avatar.waitFor();
+  assert.equal(await adminLink.count(), 0, 'no admin button for a viewer');
+  await signInAs({ isAdmin: true });
   await adminLink.waitFor();
   await avatar.click();
   const accountWindow = desktop.getByRole('dialog', { name: 'החשבון שלי' });
-  await accountWindow.getByText('dana@example.com').waitFor();
+  await accountWindow.getByText('0123-4567-89ab').waitFor();
   await accountWindow.getByRole('button', { name: 'התנתקות' }).click();
   await adminLink.waitFor({ state: 'detached' });
   assert.equal(await desktop.evaluate(() => localStorage.getItem('live-video:account')), 'null');

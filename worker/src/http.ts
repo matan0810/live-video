@@ -30,6 +30,10 @@ export function json(body: unknown, status = 200, headers: Record<string, string
   });
 }
 
+export function noContent() {
+  return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+}
+
 /** Reads a JSON body, refusing anything larger than `maxBytes`. */
 export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
   const text = await request.text();

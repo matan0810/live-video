@@ -173,10 +173,17 @@ export const fr: Strings = {
   signIn: 'Connexion',
   account: 'Mon compte',
   signOut: 'Se déconnecter',
+  accountCode: 'Code du compte :',
+  deleteAccount: 'Supprimer le compte',
+  deleteAccountAsk:
+    'Le compte sera supprimé du serveur, sur tous les appareils. Les favoris et les réglages de ce navigateur restent.',
+  deleteAccountYes: 'Supprimer',
+  keepAccount: 'Annuler',
+  deleteAccountFailed: 'La suppression a échoué. Réessayez.',
   signInWithGoogle: 'Se connecter avec Google',
   privacy: 'Confidentialité',
   signInProblems: {
-    'not-set-up': 'La connexion n’est pas encore configurée sur le serveur.',
+    unavailable: 'La connexion n’est pas encore configurée sur le serveur.',
     cancelled: 'La connexion a été annulée.',
     failed: 'La connexion a échoué. Réessayez.',
   },

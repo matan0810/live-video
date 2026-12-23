@@ -1,14 +1,20 @@
+import type { Sql } from './sql';
+
 export interface Env {
   /** Stores the channel list, viewer reports and the long-window rate-limit counters. */
   KV: KVNamespace;
-  /**
-   * Secrets for signing in with Google; without them no one can. The client's secret also signs
-   * sessions and salts the rate limits' address hashes.
-   */
+  /** Accounts and sessions, in D1 (worker/migrations). */
+  DB: Sql;
+  /** Google's client, two secrets; without them no one can sign in. */
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
-  /** Secret. The Google accounts that are admins, separated by commas, spaces or lines. */
-  ADMIN_EMAILS?: string;
+  /**
+   * The key every stored hash of an id, a token or an address is made with: a secret the
+   * deploy creates once and never replaces, since a new one would orphan every account.
+   */
+  ACCOUNT_PEPPER?: string;
+  /** The admins' account codes, separated by commas. Not a secret: a code opens nothing. */
+  ADMIN_USERS?: string;
   /** The site's address, where signing in with Google returns to. */
   SITE_URL: string;
   /** Comma-separated origins allowed to call the API from a browser. */

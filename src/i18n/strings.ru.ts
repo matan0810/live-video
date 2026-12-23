@@ -183,10 +183,17 @@ export const ru: Strings = {
   signIn: 'Войти',
   account: 'Мой аккаунт',
   signOut: 'Выйти',
+  accountCode: 'Код аккаунта:',
+  deleteAccount: 'Удалить аккаунт',
+  deleteAccountAsk:
+    'Аккаунт будет удалён с сервера на всех устройствах. Избранное и настройки в этом браузере останутся.',
+  deleteAccountYes: 'Удалить',
+  keepAccount: 'Отмена',
+  deleteAccountFailed: 'Удалить не удалось. Попробуйте ещё раз.',
   signInWithGoogle: 'Войти через Google',
   privacy: 'Конфиденциальность',
   signInProblems: {
-    'not-set-up': 'Вход ещё не настроен на сервере.',
+    unavailable: 'Вход ещё не настроен на сервере.',
     cancelled: 'Вход отменён.',
     failed: 'Войти не удалось. Попробуйте ещё раз.',
   },
