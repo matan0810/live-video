@@ -7,6 +7,9 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Added
+- Admin: a button to the admin area in the site's header, seen only in a browser signed in to it. Signing in is also reached from the "About the site" window.
+
 ## [2.20.0] - 2026-12-23
 
 ### Added

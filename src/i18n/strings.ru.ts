@@ -179,6 +179,8 @@ export const ru: Strings = {
   bigScreenHint: 'Широкий плеер, крупные каналы под ним и крупный текст. Также клавишей B.',
   on: 'Вкл.',
   off: 'Выкл.',
+  adminArea: 'Управление',
+  adminSignIn: 'Вход администратора',
   about: 'О сайте',
   aboutTitle: 'Добро пожаловать в OnAir',
   aboutIntro:

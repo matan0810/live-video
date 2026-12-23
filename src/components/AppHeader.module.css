@@ -21,6 +21,25 @@
   font-weight: 700;
 }
 
+/* Seen only by a signed-in admin. */
+.admin {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--transition);
+}
+
+.admin:hover {
+  background: var(--color-surface-raised);
+}
+
 @media (max-width: 959px) {
   .header {
     height: 48px;

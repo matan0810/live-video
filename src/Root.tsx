@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
+import { ADMIN_HASH } from './adminSession';
 import { Site } from './Site';
 
-const ADMIN_HASH = '#/admin';
 // The admin area is a separate chunk, so viewers never download it.
 const AdminPage = lazy(() => import('./admin/AdminPage'));
 

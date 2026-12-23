@@ -193,6 +193,8 @@ const he = {
   bigScreenHint: 'נגן רחב, ערוצים גדולים מתחתיו וכיתוב גדול. גם במקש B.',
   on: 'פועל',
   off: 'כבוי',
+  adminArea: 'ניהול',
+  adminSignIn: 'כניסת מנהל',
   about: 'על האתר',
   aboutTitle: 'ברוכים הבאים ל-OnAir',
   aboutIntro:
@@ -404,6 +406,8 @@ const en: Strings = {
   bigScreenHint: 'A wide player, big channels under it and larger text. Also with B.',
   on: 'On',
   off: 'Off',
+  adminArea: 'Admin',
+  adminSignIn: 'Admin sign-in',
   about: 'About the site',
   aboutTitle: 'Welcome to OnAir',
   aboutIntro:

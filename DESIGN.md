@@ -330,6 +330,9 @@ their auto-hiding, gestures and translated labels.
 
 At `#/admin`, a separate chunk viewers never download. One password, a Cloudflare secret.
 
+- **The way in.** A browser signed in to it (30 days) has an "Admin" button in the site's
+  header; everyone else sees only a quiet "Admin sign-in" beside the version in the about
+  window. The button is a shortcut: the Worker checks the session on every request.
 - **Editor**: a list with a line per channel (tile, name, group and how it is doing: a
   dot from the check just run here, else the daily check if it saw these very links), with
   search and type chips (all, TV, radio, problems). Pressing a line opens it, one at a time,

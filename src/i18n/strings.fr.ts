@@ -169,6 +169,8 @@ export const fr: Strings = {
     'Un lecteur large, de grandes chaînes en dessous et des textes plus gros. Aussi avec la touche B.',
   on: 'Activé',
   off: 'Désactivé',
+  adminArea: 'Gestion',
+  adminSignIn: 'Accès administrateur',
   about: 'À propos du site',
   aboutTitle: 'Bienvenue sur OnAir',
   aboutIntro:

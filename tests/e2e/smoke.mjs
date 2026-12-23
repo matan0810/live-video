@@ -566,6 +566,25 @@ async function main() {
   await desktop.locator('aside').waitFor();
   step('desktop: TV mode by key and setting, remembered, with its own TV / radio tabs');
 
+  // The way to the admin area shows only in a browser signed in to it.
+  const adminLink = desktop.getByRole('link', { name: 'ניהול' });
+  const signInAs = (expiry) =>
+    desktop.evaluate(
+      (token) => localStorage.setItem('live-video:admin-token', JSON.stringify(token)),
+      `${expiry}.abc`,
+    );
+  assert.equal(await adminLink.count(), 0, 'viewers see no admin button');
+  await signInAs(Date.now() - 1000);
+  await desktop.reload();
+  await desktop.locator('aside').waitFor();
+  assert.equal(await adminLink.count(), 0, 'nor does an admin whose session ended');
+  await signInAs(Date.now() + 3_600_000);
+  await desktop.reload();
+  await adminLink.click();
+  await desktop.getByRole('heading', { name: 'הניהול לא פעיל' }).waitFor();
+  await desktop.evaluate(() => localStorage.removeItem('live-video:admin-token'));
+  step('desktop: a signed-in admin has a button to the admin area, and only they do');
+
   // ---------- Offline ----------
   // A context of its own: request interception would bypass the service worker.
   const offline = await browser.newContext({ locale: 'he-IL' });

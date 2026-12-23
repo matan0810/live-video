@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
 import { login } from '../api/client';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { storedString } from '../hooks/storedValues';
-
-const STORAGE_KEY = 'live-video:admin-token';
+import { ADMIN_TOKEN_KEY, liveAdminToken } from '../adminSession';
 
 /** The admin's session token, kept in this browser until it expires or they sign out. */
 export function useAdminSession() {
-  const [token, setToken] = useLocalStorage<string | null>(STORAGE_KEY, null, storedString);
+  const [token, setToken] = useLocalStorage<string | null>(ADMIN_TOKEN_KEY, null, (stored) =>
+    liveAdminToken(stored),
+  );
 
   const signIn = useCallback(
     async (password: string) => setToken(await login(password)),
@@ -15,5 +15,5 @@ export function useAdminSession() {
   );
   const signOut = useCallback(() => setToken(null), [setToken]);
 
-  return { token: typeof token === 'string' ? token : null, signIn, signOut };
+  return { token, signIn, signOut };
 }
