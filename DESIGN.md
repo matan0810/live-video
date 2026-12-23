@@ -22,7 +22,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
 
 - **Colour.** Near-black surfaces, light text, and one accent, red `#ff4654`
   (`--color-accent` in `src/styles/global.css`), used for "live", the active channel, the
-  timeline's fill and primary buttons. Nothing else is red.
+  timeline's fill and primary buttons. Nothing else is red: a marked favourite's star is amber
+  (`--color-favorite`).
 - **Light and dark.** The look follows the device (light or dark) unless the viewer picks
   one in the settings; the choice is kept on the device and applied before the first paint.
   The light look has the same tokens with light values (accent `#e0313f`, a darker red that
@@ -30,6 +31,14 @@ Quiet and made for watching: the video is the brightest thing on the page.
   (`data-surface="dark"`): pictures look best on black, and its controls are drawn over
   video. The shadow around the player follows the page; on a phone, where the video runs
   edge to edge, there is none.
+- **Light around the picture.** A soft glow in the main colour of the channel's logo (the
+  tiles' own tint), changing with the channel: around the player on a computer, on the row
+  under the picture on a phone. It never touches the picture. A black and white logo has no
+  glow, and neither does multi-view. A radio station's card takes the same colour.
+- **Start screen.** The site returns to the channel last watched by itself, so the empty
+  player is seen on a first visit. It offers four channels to start from, one tap away: the
+  favourites, then the leading channels in the interface's language, only ones with a link
+  (`src/channels/startPicks.ts`).
 - **Type.** Heebo (variable), bundled with the site: no font host.
 - **Channel tiles.** A logo sits on a light card tinted with the logo's own main colour
   (`src/channels/logoTint.ts`), so the list is not a column of white squares; a channel
@@ -41,10 +50,10 @@ Quiet and made for watching: the video is the brightest thing on the page.
   their labels stay in the site's language.
 - **Restraint.** A control earns its place only if it cannot be a default (CLAUDE.md).
 
-- **Settings.** A gear in the header opens a small window with the only three settings:
+- **Settings.** A gear in the header opens a small window with the site's few settings:
   language (a drop-down list, so any number fits; each language by its own name), look (auto, which
-  follows the device / light / dark) and TV mode
-  (off / on). Each is a row of choices with the chosen one marked, kept on the device.
+  follows the device / light / dark), the channel list (rows / logos), TV mode
+  (off / on) and how long a place in a broadcast is kept. Each is a row of choices with the chosen one marked, kept on the device.
 - **TV mode** (the "big screen" layout in the code). For a TV seen from across the room (the setting, or B): the channel list
   is hidden, the player is centred and sized so the TV / Radio tabs and a large channel
   bar (the open tab's channels, 72px logos, names on up to two lines) fit under it on the
@@ -55,8 +64,9 @@ Quiet and made for watching: the video is the brightest thing on the page.
   רדיו / בשידור חי, במקום אחד" with the red dot. No channel logos: the card must not look
   endorsed by the broadcasters. The tags come from `vite.config.ts` (one address, one
   description); the icon is unchanged.
-- **About.** A small, borderless "i" in the header, beside the version, opens a short
-  welcome: what the site is, five tips and the keyboard shortcuts (not on touch screens).
+- **About.** A small, borderless "i" in the header opens a short
+  welcome: what the site is, a few tips, the keyboard shortcuts (not on touch screens) and the
+  version.
   It never opens by itself. Where the browser offers installing the site as an app (Chrome),
   it has an Install button; on an iPhone it says how (Share, then Add to Home Screen); once
   installed, neither shows.
@@ -72,6 +82,11 @@ Quiet and made for watching: the video is the brightest thing on the page.
   so a longer list stays short; the one in the interface's own language comes first among
   them and starts open. Radio languages stay together. A section folds from its heading,
   and the choice is remembered; a folded section shows how many channels it holds.
+- **Two layouts**, chosen in the settings and kept on the device: **rows** (the default), a
+  line for each channel with its star, and **logos**, a wall of large logos with the name
+  under each, four across on a phone and three beside the player. On the wall the star (and
+  removing an own channel) shows on the logo's corner under a mouse; on touch it is only
+  under the player, so a tap on a logo always plays it.
 - **Search**, a box above the list ("/" jumps to it): matches either name, the short label
   or the id, ignoring case, spaces, accents and Hebrew vowel marks. From three letters it also
   matches the start of the channel's country, area or language ("Iran", "north", "Russian"),
@@ -154,7 +169,7 @@ their auto-hiding, gestures and translated labels.
   channels), a divider, then previous / next channel (up and down arrows), picture in
   picture, theatre mode (wide screens, where the list sits beside the player), full screen.
   Time moves sideways and channels move up and down, as the keys do: ← → and ↑ ↓.
-  Under the video only the channel's name, share and report remain.
+  Under the video: the channel's logo and name, its star, multi-view, report and share.
 - **A channel that fails** says so over the picture, with "try again now". Pressing it shows
   "Trying…" for 1.2 seconds, so a retry that fails at once still looks answered. The message
   keeps clear of the controls bar, whose shade lets taps through; only its buttons catch them.

@@ -155,6 +155,8 @@ export const ru: Strings = {
   settingsLanguage: 'Язык',
   settingsTheme: 'Оформление',
   themes: { auto: 'Авто', light: 'Светлое', dark: 'Тёмное' },
+  settingsListLayout: 'Список каналов',
+  listLayouts: { rows: 'Строки', logos: 'Логотипы' },
   settingsResume: 'Запоминать место в эфире',
   resumeHint:
     'При возврате на канал с перемоткой продолжать с того места, где вы остановились, если прошло не больше:',

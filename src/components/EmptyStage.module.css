@@ -8,25 +8,99 @@
   max-height: calc(100dvh - 190px);
   width: 100%;
   padding: 16px;
-  border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background:
+    radial-gradient(circle at 50% 35%, var(--color-accent-soft), transparent 65%),
+    var(--color-surface);
   text-align: center;
 }
 
 .title {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
 .hint {
   color: var(--color-text-muted);
 }
 
+.picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 112px));
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-text);
+  transition: transform var(--transition);
+}
+
+.pick:hover {
+  transform: translateY(-3px);
+}
+
+.pick > .tile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  border-radius: var(--radius-lg);
+  font-size: 1.25rem;
+}
+
+.pick > .tile img {
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
 @media (max-width: 959px) {
+  /* As tall as it needs: a phone's 16:9 is too short for the question and the channels. */
   .empty {
-    max-height: 40dvh;
-    border-inline: none;
+    aspect-ratio: auto;
+    max-height: none;
+    padding: 24px 16px;
     border-radius: 0;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .hint {
+    font-size: 0.875rem;
+  }
+
+  .picks {
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .name {
+    font-size: 0.8125rem;
   }
 }

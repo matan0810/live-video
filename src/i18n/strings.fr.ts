@@ -144,6 +144,8 @@ export const fr: Strings = {
   settingsLanguage: 'Langue',
   settingsTheme: 'Apparence',
   themes: { auto: 'Auto', light: 'Clair', dark: 'Sombre' },
+  settingsListLayout: 'Liste des chaînes',
+  listLayouts: { rows: 'Lignes', logos: 'Logos' },
   settingsResume: 'Reprendre où je m’étais arrêté',
   resumeHint:
     'En revenant sur une chaîne qui permet le retour en arrière, reprendre là où vous étiez, si l’absence n’a pas dépassé :',

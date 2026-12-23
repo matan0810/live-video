@@ -4,14 +4,17 @@ import { languageBadge } from '../channels/languageBadge';
 import { shownLimits } from '../channels/shownLimits';
 import { canPlayHevc } from '../device';
 import { useI18n } from '../i18n/context';
+import type { ListLayout } from '../listLayout';
 import { ChannelLimits } from './ChannelLimits';
 import { ChannelTile } from './ChannelTile';
+import { FavoriteButton } from './FavoriteButton';
 import { IconButton } from './IconButton';
-import { CloseIcon, StarIcon } from './icons';
+import { CloseIcon } from './icons';
 import styles from './ChannelCard.module.css';
 
 interface ChannelCardProps {
   channel: Channel;
+  layout: ListLayout;
   /** The language its section is named after, which its tag need not repeat. */
   sectionLanguage?: ChannelLanguage;
   isActive: boolean;
@@ -25,6 +28,7 @@ interface ChannelCardProps {
 
 export function ChannelCard({
   channel,
+  layout,
   sectionLanguage,
   isActive,
   isUnavailable,
@@ -38,7 +42,12 @@ export function ChannelCard({
   // Only what concerns this viewer; otherwise the card reads as usual ("playing now").
   const limits = shownLimits(channel.limits ?? [], { canPlayHevc: canPlayHevc() });
   return (
-    <div className={styles.card} data-active={isActive} data-unavailable={isUnavailable}>
+    <div
+      className={styles.card}
+      data-layout={layout}
+      data-active={isActive}
+      data-unavailable={isUnavailable}
+    >
       <button
         type="button"
         className={styles.select}
@@ -74,15 +83,12 @@ export function ChannelCard({
             <CloseIcon />
           </IconButton>
         )}
-        <IconButton
+        <FavoriteButton
           variant="ghost"
-          className={isFavorite ? styles.favorite : undefined}
-          label={isFavorite ? t.removeFavorite(name) : t.addFavorite(name)}
-          isPressed={isFavorite}
-          onClick={() => onToggleFavorite(channel.id)}
-        >
-          <StarIcon isFilled={isFavorite} />
-        </IconButton>
+          name={name}
+          isFavorite={isFavorite}
+          onToggle={() => onToggleFavorite(channel.id)}
+        />
       </div>
     </div>
   );

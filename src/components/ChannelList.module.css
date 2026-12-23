@@ -12,7 +12,7 @@
 
 .heading {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -26,18 +26,18 @@
   padding: 0;
   border: none;
   background: none;
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font: inherit;
   text-align: start;
-  transition: color var(--transition);
 }
 
-.toggle:hover {
+.toggle:hover .chevron {
   color: var(--color-text);
 }
 
 .chevron {
   flex: none;
+  color: var(--color-text-muted);
   width: 7px;
   height: 7px;
   /* Physical borders on purpose: the arrow's direction is set by rotation below. */
@@ -58,6 +58,8 @@
 
 .count {
   margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 
@@ -91,6 +93,18 @@
 @media (min-width: 960px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* The wall: as many logos in a row as fit, four on a phone and three beside the player. */
+.grid[data-layout='logos'] {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 14px 10px;
+}
+
+@media (min-width: 960px) {
+  .grid[data-layout='logos'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

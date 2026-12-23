@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
+import { LIST_LAYOUTS, type ListLayout } from '../listLayout';
 import { RESUME_CHOICES, type ResumeChoice } from '../player/resumeSetting';
 import { THEMES, type Theme } from '../theme';
 import { IconButton } from './IconButton';
@@ -11,16 +12,20 @@ import styles from './AboutButton.module.css';
 interface SettingsButtonProps {
   theme: Theme;
   onTheme: (theme: Theme) => void;
+  listLayout: ListLayout;
+  onListLayout: (layout: ListLayout) => void;
   isBigScreen: boolean;
   onBigScreen: (isBigScreen: boolean) => void;
   resume: ResumeChoice;
   onResume: (resume: ResumeChoice) => void;
 }
 
-/** A gear in the header opening the site's few settings: language, look, big screen. */
+/** A gear in the header opening the site's few settings: language, look, list, big screen. */
 export function SettingsButton({
   theme,
   onTheme,
+  listLayout,
+  onListLayout,
   isBigScreen,
   onBigScreen,
   resume,
@@ -61,6 +66,12 @@ export function SettingsButton({
             value={theme}
             options={THEMES.map((id) => ({ id, label: t.themes[id] }))}
             onChange={onTheme}
+          />
+          <SettingChoice
+            label={t.settingsListLayout}
+            value={listLayout}
+            options={LIST_LAYOUTS.map((id) => ({ id, label: t.listLayouts[id] }))}
+            onChange={onListLayout}
           />
           <SettingChoice
             label={t.settingsBigScreen}

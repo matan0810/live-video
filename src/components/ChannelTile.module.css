@@ -19,6 +19,8 @@
   position: relative;
   overflow: hidden;
   background: #f4f5f7;
+  /* So that a white logo card still has an edge on the light page. */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
   transition: background-color 300ms ease;
 }
 

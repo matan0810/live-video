@@ -7,6 +7,18 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Added
+- The channel list as a wall of logos: choose rows or logos in the settings. Rows stay the default.
+- A soft light around the player in the channel's own colour, on TV and radio.
+- A first visit offers four channels to start from, one tap away.
+- A star under the player adds the playing channel to the favourites.
+
+### Changed
+- Calmer layout: clearer section titles, less empty space, and the channel's logo beside its name. The version moved to the "About the site" window.
+
+### Fixed
+- The star of a favourite is amber, as intended, and no longer red like the channel playing now.
+
 ## [2.19.1] - 2026-12-23
 
 ### Changed

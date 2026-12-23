@@ -1,11 +1,14 @@
 import { ChannelLimits } from '../components/ChannelLimits';
+import { ChannelTile } from '../components/ChannelTile';
 import { Container, createPlayer } from '@videojs/react';
 import { I18nProvider } from '@videojs/react/i18n';
 import { Video, videoFeatures } from '@videojs/react/video';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { Channel, ChannelGroup } from '../channels';
 import { isRadio } from '../channels/isRadio';
 import { isAppleMobile } from '../device';
+import { logoUrl } from '../channels/logoUrl';
+import { useLogoTint } from '../hooks/useLogoTint';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { displayName } from '../channels/displayName';
 import { useI18n } from '../i18n/context';
@@ -51,6 +54,9 @@ interface PlayerProps {
   resumeMaxAgeMs: number;
 }
 
+/** The logo's own colour, for the light around the picture. */
+const hueStyle = (hue: number) => ({ '--channel-hue': hue }) as CSSProperties;
+
 export function Player({
   channel,
   onStatusChange,
@@ -79,6 +85,7 @@ export function Player({
   const { t, language } = useI18n();
   const name = displayName(channel, language);
   const radio = isRadio(channel);
+  const hue = useLogoTint(channel.logo ? logoUrl(channel.logo) : null) ?? null;
   useMediaSession(videoRef, { title: name, logo: channel.logo, onStep });
   const menu = usePlayerMenu(videoRef, hlsRef, channel.id, dvr);
   useAutoPictureInPicture(videoRef, !radio && status === 'playing');
@@ -118,7 +125,11 @@ export function Player({
   }, [status, retry, hasNoLink, isUnsupportedFormat]);
 
   return (
-    <div className={styles.player}>
+    <div
+      className={styles.player}
+      data-tinted={hue !== null}
+      style={hue === null ? undefined : hueStyle(hue)}
+    >
       <MediaPlayer>
         {/* Video.js's own labels (play, mute, volume) follow the site's language. */}
         <I18nProvider locale={language}>
@@ -197,6 +208,7 @@ export function Player({
 
       <div className={styles.bar}>
         <div className={styles.heading}>
+          <ChannelTile channel={channel} className={styles.logo} />
           <h2 className={styles.title}>
             <bdi>{name}</bdi>
           </h2>

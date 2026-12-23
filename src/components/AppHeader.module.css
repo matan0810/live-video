@@ -16,15 +16,9 @@
 
 .brand {
   margin: 0;
-  font-size: 1.0625rem;
+  margin-inline-end: auto;
+  font-size: 1.1875rem;
   font-weight: 700;
-}
-
-.version {
-  margin-inline-start: auto;
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 959px) {

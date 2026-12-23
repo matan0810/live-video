@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { isRadio } from './channels/isRadio';
 import { isCustomChannelId } from './channels/customChannels';
 import type { Channel } from './channels';
+import { startPicks } from './channels/startPicks';
 import type { ChannelKind } from './channels/channelKinds';
 import { AddChannelForm } from './components/AddChannelForm';
 import { AppHeader } from './components/AppHeader';
@@ -18,6 +19,7 @@ import { useChannelLists } from './hooks/useChannelLists';
 import { useBigScreen } from './hooks/useBigScreen';
 import { useChannelShortcuts } from './hooks/useChannelShortcuts';
 import { useResumeSetting } from './hooks/useResumeSetting';
+import { useListLayout } from './hooks/useListLayout';
 import { useTheme } from './hooks/useTheme';
 import { resumeMaxAgeMs } from './player/resumeSetting';
 import { useCustomChannels } from './hooks/useCustomChannels';
@@ -39,6 +41,7 @@ export function App() {
   const { customChannels, addCustomChannel, removeCustomChannel } = useCustomChannels();
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [theme, setTheme] = useTheme();
+  const [listLayout, setListLayout] = useListLayout();
   const [isBigScreen, setBigScreen] = useBigScreen();
   const [resume, setResume] = useResumeSetting();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -87,6 +90,8 @@ export function App() {
       <AppHeader
         theme={theme}
         onTheme={setTheme}
+        listLayout={listLayout}
+        onListLayout={setListLayout}
         isBigScreen={isBigScreen}
         onBigScreen={setBigScreen}
         resume={resume}
@@ -133,12 +138,17 @@ export function App() {
                 <PlayerActions
                   channel={activeChannel}
                   canMultiView={!isRadio(activeChannel)}
+                  isFavorite={favoriteIds.includes(activeChannel.id)}
+                  onToggleFavorite={toggleFavorite}
                   onStartMultiView={() => multiView.start(activeChannel.id)}
                 />
               }
             />
           ) : (
-            <EmptyStage />
+            <EmptyStage
+              picks={startPicks(lists.tabSections, language, unavailableChannelIds)}
+              onSelect={chooseChannel}
+            />
           )}
           {isBigScreen && !multiView.view && (
             <BigScreenBar
@@ -166,6 +176,7 @@ export function App() {
           />
           <ChannelList
             sections={shownSections}
+            layout={listLayout}
             isSearching={lists.searchQuery.trim() !== ''}
             activeChannelId={currentChannelId}
             unavailableChannelIds={unavailableChannelIds}

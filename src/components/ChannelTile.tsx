@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
 import type { Channel } from '../channels';
+import { logoUrl } from '../channels/logoUrl';
 import { tileHue } from '../channels/tileHue';
 import { useLogoTint } from '../hooks/useLogoTint';
 import styles from './ChannelTile.module.css';
@@ -9,10 +10,6 @@ interface ChannelTileProps {
   /** Short language tag shown in the tile's corner, e.g. "AR". */
   badge?: string | null;
   className?: string;
-}
-
-function logoUrl(logo: string) {
-  return logo.startsWith('https://') ? logo : `${import.meta.env.BASE_URL}${logo}`;
 }
 
 /**

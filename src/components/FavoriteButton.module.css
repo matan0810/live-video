@@ -1,0 +1,5 @@
+/* `button` makes this win over the pressed colour every icon button has: red is only for
+   what plays now. */
+button.star[aria-pressed='true'] {
+  color: var(--color-favorite);
+}

@@ -3,6 +3,7 @@ import type { ChannelGroup, ChannelLanguage, ChannelLimit } from '../../shared/c
 import type { CustomChannelError } from '../channels/customChannels';
 import type { ReportReason } from '../../shared/reports';
 import type { ResumeChoice } from '../player/resumeSetting';
+import type { ListLayout } from '../listLayout';
 import type { Theme } from '../theme';
 import { fr } from './strings.fr';
 import { ru } from './strings.ru';
@@ -164,6 +165,8 @@ const he = {
   settingsLanguage: 'שפה',
   settingsTheme: 'מראה',
   themes: { auto: 'אוטומטי', light: 'בהיר', dark: 'כהה' } satisfies Record<Theme, string>,
+  settingsListLayout: 'סידור הרשימה',
+  listLayouts: { rows: 'שורות', logos: 'לוגואים' } satisfies Record<ListLayout, string>,
   settingsResume: 'זכירת המקום בשידור',
   resumeHint: 'חוזרים לערוץ שאפשר לגלול בו אחורה, וממשיכים מהמקום שעצרתם בו, אם עבר לכל היותר:',
   resumeChoices: {
@@ -361,6 +364,8 @@ const en: Strings = {
   settingsLanguage: 'Language',
   settingsTheme: 'Look',
   themes: { auto: 'Auto', light: 'Light', dark: 'Dark' },
+  settingsListLayout: 'Channel list',
+  listLayouts: { rows: 'Rows', logos: 'Logos' },
   settingsResume: 'Remember my place in a broadcast',
   resumeHint:
     'Coming back to a channel you can rewind, pick up where you stopped, if no more than this has passed:',

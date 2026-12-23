@@ -9,11 +9,7 @@
   justify-content: center;
   gap: 14px;
   padding-block-end: 48px;
-  background: radial-gradient(
-    circle at 50% 40%,
-    color-mix(in srgb, var(--color-accent) 14%, #15181d),
-    #0b0d10 70%
-  );
+  background: radial-gradient(circle at 50% 40%, hsl(var(--channel-hue, 355) 45% 17%), #0b0d10 70%);
   pointer-events: none;
 }
 

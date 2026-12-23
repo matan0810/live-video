@@ -13,6 +13,16 @@
   border-radius: var(--radius-lg);
   background: #000;
   box-shadow: var(--shadow-stage);
+  transition: box-shadow 600ms ease;
+}
+
+/* A soft light in the channel's own colour, as a television throws on the wall behind it. */
+.player[data-tinted='true'] {
+  --glow: hsl(var(--channel-hue) 80% 48% / var(--glow-strength));
+}
+
+.player[data-tinted='true'] .frame {
+  box-shadow: 0 24px 110px -6px var(--glow);
 }
 
 .frame:fullscreen {
@@ -162,9 +172,14 @@
   min-width: 0;
 }
 
+.logo {
+  width: 40px;
+  height: 40px;
+}
+
 .title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 600;
 }
 
@@ -190,12 +205,21 @@
     box-shadow: none;
   }
 
+  .player[data-tinted='true'] .frame {
+    box-shadow: none;
+  }
+
+  /* There the light falls on the row under the picture instead. */
+  .player[data-tinted='true'] {
+    background: linear-gradient(var(--glow), transparent) bottom / 100% 64px no-repeat;
+  }
+
   .bar {
     padding: 0 16px;
   }
 
   .title {
-    font-size: 1.0625rem;
+    font-size: 1.1875rem;
   }
 }
 

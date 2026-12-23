@@ -2,6 +2,7 @@ import type { Channel, ChannelGroup, ChannelLanguage } from '../channels';
 import { areaParts } from '../channels/areaParts';
 import { useI18n } from '../i18n/context';
 import { useCollapsedSections } from '../hooks/useCollapsedSections';
+import type { ListLayout } from '../listLayout';
 import { ChannelCard } from './ChannelCard';
 import styles from './ChannelList.module.css';
 
@@ -20,6 +21,7 @@ export interface ChannelSection {
 
 interface ChannelListProps {
   sections: readonly ChannelSection[];
+  layout: ListLayout;
   /** While searching, every section is open and an empty result says so. */
   isSearching?: boolean;
   activeChannelId: string | null;
@@ -34,6 +36,7 @@ interface ChannelListProps {
 
 export function ChannelList({
   sections,
+  layout,
   isSearching = false,
   activeChannelId,
   unavailableChannelIds,
@@ -46,11 +49,12 @@ export function ChannelList({
   const { t } = useI18n();
   const { isCollapsed, toggle } = useCollapsedSections();
   const cards = (channels: ChannelSection['channels'], language?: ChannelLanguage) => (
-    <ul className={styles.grid}>
+    <ul className={styles.grid} data-layout={layout}>
       {channels.map((channel) => (
         <li key={channel.id}>
           <ChannelCard
             channel={channel}
+            layout={layout}
             sectionLanguage={language}
             isActive={channel.id === activeChannelId}
             isUnavailable={unavailableChannelIds.has(channel.id)}

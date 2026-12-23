@@ -67,13 +67,17 @@ async function main() {
     'שפות נוספות',
   ]);
   const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url)));
-  await desktop.getByText(`v${version}`, { exact: true }).waitFor();
+  await desktop.getByRole('button', { name: 'על האתר' }).click();
+  await desktop.getByText(`גרסה ${version}`, { exact: true }).waitFor();
+  await desktop.keyboard.press('Escape');
   await desktop.getByText('בחרו ערוץ מהרשימה').waitFor();
   const policy = await desktop
     .locator('meta[http-equiv="Content-Security-Policy"]')
     .getAttribute('content');
   assert.match(policy ?? '', /default-src 'none'/, 'the page carries its CSP');
   assert.match(policy ?? '', /require-trusted-types-for 'script'/, 'with Trusted Types');
+  const picks = desktop.getByRole('list', { name: 'מה רואים עכשיו?' }).getByRole('button');
+  assert.equal(await picks.count(), 4, 'a few channels to start from');
   step('desktop: channel list, empty state, version and the CSP');
 
   // A link to the site shows a card in chats: its tags, and the image they point at.
@@ -88,7 +92,8 @@ async function main() {
   );
   step('desktop: a share card for links to the site');
 
-  await desktop.getByRole('button', { name: 'כאן 11', exact: true }).click();
+  // From the start screen, one tap away.
+  await picks.filter({ hasText: 'כאן 11' }).click();
   await desktop.getByRole('alert').getByText('כאן 11 לא זמין כרגע').waitFor();
   assert.match(desktop.url(), /[?&]ch=kan11/);
   await desktop.getByRole('button', { name: 'כאן 11 לא זמין כרגע' }).waitFor();
@@ -183,7 +188,17 @@ async function main() {
 
   await desktop.getByRole('button', { name: 'הוספת CNN International למועדפים' }).click();
   assert.equal((await sectionTitles(desktop))[0], 'מועדפים');
-  step('desktop: favourites come first');
+  // Amber: red is only for what plays now.
+  const star = desktop
+    .locator('aside')
+    .getByRole('button', { name: 'הסרת CNN International מהמועדפים' });
+  await star.waitFor();
+  await desktop.mouse.move(600, 300);
+  await desktop.waitForFunction(
+    (element) => getComputedStyle(element).color === 'rgb(201, 133, 0)',
+    await star.elementHandle(),
+  );
+  step('desktop: favourites come first, with an amber star');
 
   const arabic = desktop.getByRole('button', { name: 'קיפול: ערבית' });
   await arabic.click();
@@ -401,6 +416,18 @@ async function main() {
   assert.equal(await desktop.evaluate(() => document.documentElement.dir), 'rtl');
   step('desktop: English and Hebrew from the settings, remembered across reloads');
 
+  // The list: rows until the viewer chooses the wall of logos, which is remembered.
+  const tileWidth = async () =>
+    (await desktop.locator('#section-israel li [data-logo]').first().boundingBox())?.width ?? 0;
+  assert.ok((await tileWidth()) < 50, 'rows by default');
+  await settings.getByRole('radio', { name: 'לוגואים' }).click();
+  await desktop.reload();
+  await desktop.locator('#section-israel li').first().waitFor();
+  assert.ok((await tileWidth()) > 80, 'a wall of logos, after a reload too');
+  await desktop.getByRole('button', { name: 'הגדרות' }).click();
+  await settings.getByRole('radio', { name: 'שורות' }).click();
+  step('desktop: the list as rows or as a wall of logos');
+
   // The look: the device's by default, or chosen; the player stays dark either way.
   const background = () => desktop.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await desktop.emulateMedia({ colorScheme: 'dark' });
@@ -484,7 +511,7 @@ async function main() {
   });
   await offline.setOffline(true);
   await off.reload();
-  await off.getByRole('button', { name: 'כאן 11', exact: true }).waitFor();
+  await off.locator('aside').getByRole('button', { name: 'כאן 11', exact: true }).waitFor();
   const shown = await off.evaluate(() => ({
     logos: [...document.images].filter((image) => image.complete && image.naturalWidth > 0).length,
     font: document.fonts.check('16px "Heebo Variable"', 'שלום'),

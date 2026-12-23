@@ -75,6 +75,79 @@
   padding-inline-end: 4px;
 }
 
-.favorite {
-  color: #f5b83d;
+/* The wall of logos: the logo large, the name under it, no box around them. */
+.card[data-layout='logos'] {
+  position: relative;
+  min-height: 0;
+  border: none;
+  background: none;
+}
+
+.card[data-layout='logos'] .select {
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+}
+
+.card[data-layout='logos'] .tile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 6 / 5;
+  border-radius: 14px;
+  font-size: 1.125rem;
+}
+
+.card[data-layout='logos'] .tile img {
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+}
+
+.card[data-layout='logos'][data-active='true'] .tile {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.card[data-layout='logos'] .text {
+  align-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.card[data-layout='logos'] .name {
+  font-size: 0.8125rem;
+}
+
+.card[data-layout='logos'] .state {
+  font-size: 0.6875rem;
+}
+
+/* On the logo's corner, and only while a mouse or the keyboard is on the channel. On touch
+   the star is under the player, so a tap on a logo always plays it. */
+.card[data-layout='logos'] .actions {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.card[data-layout='logos']:hover .actions,
+.card[data-layout='logos'] .actions:focus-within {
+  opacity: 1;
+}
+
+.card[data-layout='logos'] .actions button {
+  width: 28px;
+  height: 28px;
+}
+
+@media (hover: none) {
+  .card[data-layout='logos'] .actions {
+    display: none;
+  }
 }
