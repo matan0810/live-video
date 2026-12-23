@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
-import { LANGUAGES } from '../i18n/strings';
+import { LANGUAGE_LABELS, LANGUAGES } from '../i18n/strings';
 import { RESUME_CHOICES, type ResumeChoice } from '../player/resumeSetting';
 import { THEMES, type Theme } from '../theme';
 import { IconButton } from './IconButton';
@@ -16,8 +16,6 @@ interface SettingsButtonProps {
   resume: ResumeChoice;
   onResume: (resume: ResumeChoice) => void;
 }
-
-const LANGUAGE_NAMES = { he: 'עברית', en: 'English' } as const;
 
 /** A gear in the header opening the site's few settings: language, look, big screen. */
 export function SettingsButton({
@@ -54,7 +52,7 @@ export function SettingsButton({
           <SettingChoice
             label={t.settingsLanguage}
             value={language}
-            options={LANGUAGES.map((id) => ({ id, label: LANGUAGE_NAMES[id], lang: id }))}
+            options={LANGUAGES.map((id) => ({ id, label: LANGUAGE_LABELS[id], lang: id }))}
             onChange={setLanguage}
           />
           <SettingChoice

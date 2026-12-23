@@ -9,7 +9,7 @@ change together: a change to a rule, a number or a behaviour updates the section
 | ------------------------------------------------------------ | ----------------------------------------------------- |
 | Live news channels and radio, Israeli and international      | Recordings, programme guides, on-demand video         |
 | Rewind on channels whose stream keeps past minutes           | Recording or downloading video                        |
-| Hebrew (right to left) and English                           | Other interface languages                             |
+| Hebrew (right to left), English, Russian and French          | Other interface languages                             |
 | Favourites and the viewer's own channels, kept on the device | Accounts, comments, anything shared between viewers   |
 | One owner who edits channels in an admin area                | More than one admin, roles                            |
 | Viewer reports of broken channels                            | Replies to viewers                                    |
@@ -42,7 +42,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
 - **Restraint.** A control earns its place only if it cannot be a default (CLAUDE.md).
 
 - **Settings.** A gear in the header opens a small window with the only three settings:
-  language (Hebrew / English), look (like the device / light / dark) and TV mode
+  language (Hebrew / English / Russian / French, each by its own name), look (like the device / light / dark) and TV mode
   (off / on). Each is a row of choices with the chosen one marked, kept on the device.
 - **TV mode** (the "big screen" layout in the code). For a TV seen from across the room (the setting, or B): the channel list
   is hidden, the player is centred and sized so the TV / Radio tabs and a large channel
@@ -66,11 +66,22 @@ Quiet and made for watching: the video is the brightest thing on the page.
   each tab has its own sections, favourites and search ("Search stations" on Radio). The
   list opens on the tab of the channel last watched, or the one a shared link opens.
 - **Sections**, in this order: favourites (when there are any), the viewer's own channels,
-  Israel, World in English, In Arabic, Other languages. A section folds from its heading,
+  Israel, World in English, In Arabic, a section for each language with three channels or
+  more (`src/channels/languageSections.ts`), Other languages. Language sections start folded,
+  so a longer list stays short; the one in the interface's own language comes first among
+  them and starts open. Radio languages stay together. A section folds from its heading,
   and the choice is remembered; a folded section shows how many channels it holds.
 - **Search**, a box above the list ("/" jumps to it): matches either name, the short label
-  or the id, ignoring case, spaces, accents and Hebrew vowel marks; every section opens
+  or the id, ignoring case, spaces, accents and Hebrew vowel marks. From three letters it also
+  matches the start of the channel's country, area or language ("Iran", "north", "Russian"),
+  in the interface language, by the browser's own names plus a few everyday ones
+  (`src/channels/placeNames.ts`). This is instead of a region filter; every section opens
   while searching, Enter plays the first channel found and Escape clears it.
+- **Place** (`place` in the channel list, a closed list in `shared/channels/places.ts`): the
+  country a channel broadcasts from or, when it is made for one other country (the Persian
+  channels), that one; for a local station, its part of Israel.
+- **Names.** Hebrew shows a channel's own name; the other languages show its English name, and
+  a channel in the viewer's language by its own name.
 - **Order within a section** is by importance, as the owner sets it in the list.
   Al Jazeera (English and Arabic) is at the bottom of its section by the owner's choice.
 - **Unavailable.** A channel is marked "unavailable" when it failed to play in this visit,
@@ -224,7 +235,8 @@ their auto-hiding, gestures and translated labels.
   in the Radio tab as its sections: **National** (Galgalatz, Kan Bet, Galei Tzahal, Kan
   Gimel, then Kan's smaller stations), **Regional**, **Other languages** (Arabic, Russian;
   tagged) and **World** (BBC World Service and NPR, then news and talk stations: English first, then French, German and Spanish, tagged). BBC Radio 4 and 5 Live are not offered: the BBC keeps them to the UK. The two tabs share their words: "Other
-  languages" in both, and "World" (not "abroad") for anything from outside Israel. Within National and Regional,
+  languages" in both, and "World" (not "abroad") for anything from outside Israel. Regional is listed under quiet subheadings by area (center, Jerusalem, Haifa, north, south), and
+  stations of no certain area last, under "More stations". Within National and each area,
   stations are ordered by weekday listening in the TGI survey (July 2025 to June 2026);
   stations it does not report follow, the North's and the South's together. They came
   from a public catalog of Israeli stations (issue #12). Every station has a logo, stored with the

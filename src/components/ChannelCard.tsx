@@ -1,4 +1,4 @@
-import type { Channel } from '../channels';
+import type { Channel, ChannelLanguage } from '../channels';
 import { displayName } from '../channels/displayName';
 import { languageBadge } from '../channels/languageBadge';
 import { shownLimits } from '../channels/shownLimits';
@@ -12,6 +12,8 @@ import styles from './ChannelCard.module.css';
 
 interface ChannelCardProps {
   channel: Channel;
+  /** The language its section is named after, which its tag need not repeat. */
+  sectionLanguage?: ChannelLanguage;
   isActive: boolean;
   isUnavailable: boolean;
   isFavorite: boolean;
@@ -23,6 +25,7 @@ interface ChannelCardProps {
 
 export function ChannelCard({
   channel,
+  sectionLanguage,
   isActive,
   isUnavailable,
   isFavorite,
@@ -42,7 +45,11 @@ export function ChannelCard({
         aria-pressed={isActive}
         onClick={() => onSelect(channel.id)}
       >
-        <ChannelTile channel={channel} badge={languageBadge(channel)} className={styles.tile} />
+        <ChannelTile
+          channel={channel}
+          badge={languageBadge(channel, sectionLanguage)}
+          className={styles.tile}
+        />
         <span className={styles.text}>
           <span className={styles.name}>
             <bdi>{name}</bdi>

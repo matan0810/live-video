@@ -1,13 +1,24 @@
-import type { ChannelGroup, ChannelLimit } from '../../shared/channels/types';
+import type { Area } from '../../shared/channels/places';
+import type { ChannelGroup, ChannelLanguage, ChannelLimit } from '../../shared/channels/types';
 import type { CustomChannelError } from '../channels/customChannels';
 import type { ReportReason } from '../../shared/reports';
 import type { ResumeChoice } from '../player/resumeSetting';
 import type { Theme } from '../theme';
+import { fr } from './strings.fr';
+import { ru } from './strings.ru';
 
-export const LANGUAGES = ['he', 'en'] as const;
+export const LANGUAGES = ['he', 'en', 'ru', 'fr'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-/** Every piece of interface text, in Hebrew. English must provide the same keys. */
+/** Each language by its own name, as a language picker should show it. */
+export const LANGUAGE_LABELS: Record<Language, string> = {
+  he: 'עברית',
+  en: 'English',
+  ru: 'Русский',
+  fr: 'Français',
+};
+
+/** Every piece of interface text, in Hebrew. The other languages must provide the same keys. */
 const he = {
   dir: 'rtl',
   brand: 'OnAir',
@@ -21,6 +32,27 @@ const he = {
     'radio-languages': 'שפות נוספות',
     'radio-world': 'עולם',
   } satisfies Record<ChannelGroup, string>,
+  /** Titles of the sections a language gets when it has enough channels. */
+  inLanguage: {
+    he: 'בעברית',
+    en: 'באנגלית',
+    ar: 'בערבית',
+    fr: 'בצרפתית',
+    es: 'בספרדית',
+    de: 'בגרמנית',
+    it: 'באיטלקית',
+    ru: 'ברוסית',
+    fa: 'בפרסית',
+    tr: 'בטורקית',
+  } satisfies Record<ChannelLanguage, string>,
+  areas: {
+    center: 'מרכז',
+    jerusalem: 'ירושלים',
+    haifa: 'חיפה',
+    north: 'צפון',
+    south: 'דרום',
+  } satisfies Record<Area, string>,
+  noArea: 'תחנות נוספות',
   listTabs: 'סוג',
   tabTv: 'טלוויזיה',
   tabRadio: 'רדיו',
@@ -196,6 +228,26 @@ const en: Strings = {
     'radio-languages': 'Other languages',
     'radio-world': 'World',
   },
+  inLanguage: {
+    he: 'In Hebrew',
+    en: 'In English',
+    ar: 'In Arabic',
+    fr: 'In French',
+    es: 'In Spanish',
+    de: 'In German',
+    it: 'In Italian',
+    ru: 'In Russian',
+    fa: 'In Persian',
+    tr: 'In Turkish',
+  },
+  areas: {
+    center: 'Center',
+    jerusalem: 'Jerusalem',
+    haifa: 'Haifa',
+    north: 'North',
+    south: 'South',
+  },
+  noArea: 'More stations',
   listTabs: 'Kind',
   tabTv: 'TV',
   tabRadio: 'Radio',
@@ -354,13 +406,18 @@ const en: Strings = {
   },
 };
 
-export const STRINGS: Record<Language, Strings> = { he, en };
+export const STRINGS: Record<Language, Strings> = { he, en, ru, fr };
 
 export function isLanguage(value: unknown): value is Language {
   return LANGUAGES.some((language) => language === value);
 }
 
-/** Hebrew for Hebrew browsers, English for everyone else. */
+/**
+ * Hebrew wherever the browser lists it, else the first of the browser's languages the site
+ * speaks, else English.
+ */
 export function defaultLanguage(browserLanguages: readonly string[]): Language {
-  return browserLanguages.some((language) => language.toLowerCase().startsWith('he')) ? 'he' : 'en';
+  const codes = browserLanguages.map((language) => language.toLowerCase().split('-')[0]);
+  if (codes.includes('he')) return 'he';
+  return codes.find(isLanguage) ?? 'en';
 }

@@ -1,24 +1,19 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
+import { isFolded, withFoldToggled } from '../channels/foldedSections';
+import type { ChannelSection } from '../components/ChannelList';
 import { storedStrings } from './storedValues';
 import { useLocalStorage } from './useLocalStorage';
 
 const STORAGE_KEY = 'live-video:collapsed-sections';
 const NONE: readonly string[] = [];
 
-/** Which channel-list sections the viewer folded away, remembered across visits. */
+/** Which channel-list sections are folded away: the viewer's choice, remembered across visits. */
 export function useCollapsedSections() {
   const [stored, setStored] = useLocalStorage<readonly string[]>(STORAGE_KEY, NONE, storedStrings);
-  const collapsed = useMemo<ReadonlySet<string>>(() => new Set(stored), [stored]);
-
+  const isCollapsed = useCallback((section: ChannelSection) => isFolded(section, stored), [stored]);
   const toggle = useCallback(
-    (sectionId: string) => {
-      const next = new Set(collapsed);
-      if (next.has(sectionId)) next.delete(sectionId);
-      else next.add(sectionId);
-      setStored([...next]);
-    },
-    [collapsed, setStored],
+    (section: ChannelSection) => setStored(withFoldToggled(section, stored)),
+    [stored, setStored],
   );
-
-  return { collapsed, toggle };
+  return { isCollapsed, toggle };
 }

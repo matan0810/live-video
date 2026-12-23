@@ -32,7 +32,7 @@ import { Player } from './player/Player';
 import styles from './App.module.css';
 
 export function App() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const catalogChannels = useCatalog();
   const [activeChannelId, selectChannel] = useActiveChannel();
   const { favoriteIds, toggleFavorite } = useFavorites();
@@ -42,7 +42,14 @@ export function App() {
   const [isBigScreen, setBigScreen] = useBigScreen();
   const [resume, setResume] = useResumeSetting();
   const searchRef = useRef<HTMLInputElement>(null);
-  const lists = useChannelLists(catalogChannels, customChannels, favoriteIds, activeChannelId, t);
+  const lists = useChannelLists(
+    catalogChannels,
+    customChannels,
+    favoriteIds,
+    activeChannelId,
+    t,
+    language,
+  );
   const { orderedChannels, shownSections, tab } = lists;
   const activeChannel = orderedChannels.find((channel) => channel.id === activeChannelId) ?? null;
   const maxTiles = useMediaQuery('(min-width: 600px)') ? MAX_CHANNELS_WIDE : MAX_CHANNELS_NARROW;

@@ -7,7 +7,7 @@ Live at https://matan0810.github.io/live-video
 
 ## Features
 
-- Hebrew and English, with the page direction following the language.
+- Hebrew, English, Russian and French, with the page direction following the language.
 - One click to switch channel; the last channel is restored on the next visit.
 - Rewind on streams that keep past segments, with a button back to live.
 - Automatic fallback to a backup link, and automatic retry when a channel is down.
@@ -66,15 +66,17 @@ A channel looks like this:
 }
 ```
 
-| Field     | Meaning                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------- |
-| `id`      | Unique and permanent: lowercase letters, digits and dashes                                  |
-| `name`    | The name shown                                                                              |
-| `nameEn`  | Optional English name, when it differs from `name`                                          |
-| `short`   | Short label for the channel tile (`11`, `CNN`)                                              |
-| `logo`    | Optional logo: `logos/<file>` from `public/logos`, or an https address                      |
-| `group`   | `israel`, `world`, `arabic` or `languages`                                                  |
-| `sources` | https HLS (`.m3u8`) links in priority order: primary first, then backups; or a `mako:` path |
+| Field      | Meaning                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `id`       | Unique and permanent: lowercase letters, digits and dashes                                  |
+| `name`     | The name shown                                                                              |
+| `nameEn`   | Optional English name, when it differs from `name`                                          |
+| `short`    | Short label for the channel tile (`11`, `CNN`)                                              |
+| `logo`     | Optional logo: `logos/<file>` from `public/logos`, or an https address                      |
+| `language` | Optional broadcast language, as an ISO 639-1 code (`shared/channels/types.ts`)              |
+| `place`    | Optional country code or part of Israel (`shared/channels/places.ts`)                       |
+| `group`    | `israel`, `world`, `arabic`, `languages` or a radio group (`shared/channels/types.ts`)      |
+| `sources`  | https HLS (`.m3u8`) links in priority order: primary first, then backups; or a `mako:` path |
 
 An important channel with no working link is not deleted: give it an empty `sources` list
 (or clear its links in the admin area). Viewers see it marked as unavailable, the daily

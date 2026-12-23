@@ -1,3 +1,5 @@
+import type { Place } from './places.ts';
+
 export const CHANNEL_GROUPS = [
   'israel',
   'world',
@@ -18,7 +20,18 @@ export const RADIO_GROUPS = [
 ] as const satisfies readonly (typeof CHANNEL_GROUPS)[number][];
 
 /** Broadcast languages, as ISO 639-1 codes. */
-export const CHANNEL_LANGUAGES = ['he', 'en', 'ar', 'fr', 'es', 'de', 'it', 'ru'] as const;
+export const CHANNEL_LANGUAGES = [
+  'he',
+  'en',
+  'ar',
+  'fr',
+  'es',
+  'de',
+  'it',
+  'ru',
+  'fa',
+  'tr',
+] as const;
 
 export type ChannelLanguage = (typeof CHANNEL_LANGUAGES)[number];
 
@@ -47,6 +60,8 @@ export interface Channel {
   logo?: string;
   /** The language it broadcasts in. */
   language?: ChannelLanguage;
+  /** The country or, for a local station, the part of Israel it belongs to. */
+  place?: Place;
   /** How it works only in part, if it does; absent when it works fully. */
   limits?: ChannelLimit[];
   /**

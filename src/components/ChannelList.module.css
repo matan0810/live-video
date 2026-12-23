@@ -65,6 +65,20 @@
   color: var(--color-accent);
 }
 
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Quieter than the section's own heading: where in the country, not another section. */
+.area {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -80,8 +94,8 @@
   }
 }
 
-/* `display: grid` above would otherwise override the hidden attribute. */
-.grid[hidden] {
+/* `display: flex` above would otherwise override the hidden attribute. */
+.parts[hidden] {
   display: none;
 }
 

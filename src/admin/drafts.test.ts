@@ -25,6 +25,7 @@ describe('drafts', () => {
         nameEn: 'Two',
         logo: 'https://a.example/two.svg',
         language: 'ar' as const,
+        place: 'LB' as const,
         limits: ['no-sound' as const, 'low-quality' as const],
       },
     ];

@@ -60,6 +60,10 @@ async function main() {
     'ישראל',
     'עולם באנגלית',
     'בערבית',
+    'ברוסית',
+    'בצרפתית',
+    'בספרדית',
+    'בפרסית',
     'שפות נוספות',
   ]);
   const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url)));
@@ -183,12 +187,18 @@ async function main() {
 
   const arabic = desktop.getByRole('button', { name: 'קיפול: בערבית' });
   await arabic.click();
-  await desktop.getByRole('button', { name: 'הרחבה: בערבית' }).getByText('3 ערוצים').waitFor();
+  await desktop.getByRole('button', { name: 'הרחבה: בערבית' }).getByText('10 ערוצים').waitFor();
   assert.equal(await desktop.locator('#section-arabic').isHidden(), true);
   await desktop.reload();
   assert.equal(await desktop.locator('#section-arabic').isHidden(), true, 'folding is remembered');
   await desktop.getByRole('button', { name: 'הרחבה: בערבית' }).click();
   assert.equal(await desktop.locator('#section-arabic').isVisible(), true);
+  // A language's own section starts folded; opening it is remembered too.
+  assert.equal(await desktop.locator('#section-language-ru').isHidden(), true);
+  await desktop.getByRole('button', { name: 'הרחבה: ברוסית' }).click();
+  await desktop.reload();
+  await desktop.locator('#section-language-ru').getByText('Настоящее Время').waitFor();
+  await desktop.getByRole('button', { name: 'קיפול: ברוסית' }).click();
   step('desktop: sections fold and unfold, and it is remembered');
 
   assert.equal(
@@ -210,7 +220,7 @@ async function main() {
 
   // Search: "/" jumps to the box, matching is by either name, Enter plays the first.
   await desktop.keyboard.press('Slash');
-  await desktop.keyboard.type('internat');
+  await desktop.keyboard.type('cnn int');
   // CNN International is a favourite by now, so it is found under favourites.
   assert.deepEqual(await sectionTitles(desktop), ['מועדפים']);
   await desktop.getByRole('button', { name: 'CNN International', exact: true }).waitFor();
@@ -220,6 +230,11 @@ async function main() {
   await desktop.getByText('לא נמצא ערוץ בשם הזה').waitFor();
   await desktop.getByRole('searchbox', { name: 'חיפוש ערוץ' }).press('Escape');
   assert.equal((await sectionTitles(desktop)).length > 3, true, 'Escape clears the search');
+  // By country, too: folded sections open while searching.
+  await desktop.getByRole('searchbox', { name: 'חיפוש ערוץ' }).fill('איראן');
+  await desktop.locator('aside').getByText('BBC Persian', { exact: true }).waitFor();
+  assert.deepEqual(await sectionTitles(desktop), ['בפרסית']);
+  await desktop.getByRole('searchbox', { name: 'חיפוש ערוץ' }).press('Escape');
   step('desktop: channel search');
 
   await desktop.getByRole('button', { name: 'על האתר' }).click();
@@ -253,6 +268,14 @@ async function main() {
   await desktop.getByRole('tab', { name: 'רדיו' }).click();
   await desktop.getByRole('searchbox', { name: 'חיפוש תחנה' }).waitFor();
   assert.deepEqual(await sectionTitles(desktop), ['ארציות', 'אזוריות', 'שפות נוספות', 'עולם']);
+  assert.deepEqual(await desktop.locator('#section-radio-regional h3').allInnerTexts(), [
+    'מרכז',
+    'ירושלים',
+    'חיפה',
+    'צפון',
+    'דרום',
+    'תחנות נוספות',
+  ]);
   assert.equal(await desktop.locator('aside').getByRole('button', { name: 'כאן 11' }).count(), 0);
   await desktop.locator('aside').getByRole('button', { name: 'רדיו 103FM', exact: true }).click();
   await desktop.getByRole('heading', { name: 'רדיו 103FM' }).waitFor();
@@ -276,7 +299,7 @@ async function main() {
   );
   assert.equal(await desktop.getByRole('button', { name: 'צפייה מרובה' }).count(), 0);
   await desktop.keyboard.press('ArrowDown');
-  await desktop.getByRole('heading', { name: 'גלי ישראל' }).waitFor();
+  await desktop.getByRole('heading', { name: 'רדיוס 100FM' }).waitFor();
   // R switches between the tabs.
   await desktop.keyboard.press('KeyR');
   await desktop.getByRole('tab', { name: 'טלוויזיה', selected: true }).waitFor();
@@ -328,6 +351,10 @@ async function main() {
     'ישראל',
     'עולם באנגלית',
     'בערבית',
+    'ברוסית',
+    'בצרפתית',
+    'בספרדית',
+    'בפרסית',
     'שפות נוספות',
   ]);
   await desktop.getByRole('button', { name: 'מחיקת בדיקה' }).click();
@@ -336,6 +363,10 @@ async function main() {
     'ישראל',
     'עולם באנגלית',
     'בערבית',
+    'ברוסית',
+    'בצרפתית',
+    'בספרדית',
+    'בפרסית',
     'שפות נוספות',
   ]);
   step('desktop: choices survive a reload; a custom channel can be deleted');
@@ -505,6 +536,36 @@ async function main() {
     'no channel bar in full screen on a touch screen',
   );
   step('phone: no channel bar in full screen');
+
+  // A Russian or French browser gets its own language, with that language's section open.
+  for (const [locale, own, settingsName] of [
+    ['ru-RU', 'На русском', 'Настройки'],
+    ['fr-FR', 'En français', 'Réglages'],
+  ]) {
+    const foreign = await open({ ...devices['iPhone 13'], locale }, locale);
+    await foreign.goto(url);
+    const titles = await sectionTitles(foreign);
+    assert.equal(titles[3], own, `${locale}: its language comes first after Arabic`);
+    await foreign
+      .locator(`#section-language-${locale.slice(0, 2)} li`)
+      .first()
+      .waitFor();
+    assert.equal(await foreign.evaluate(() => document.documentElement.dir), 'ltr');
+    await foreign.getByRole('button', { name: settingsName }).tap();
+    await foreign.getByRole('radio', { name: 'עברית' }).waitFor();
+    const isWide = await foreign.evaluate(() => {
+      const isCut = (element) => element.scrollWidth > element.clientWidth + 1;
+      const dialog = document.querySelector('dialog[open]');
+      return (
+        isCut(document.documentElement) ||
+        isCut(dialog) ||
+        [...dialog.querySelectorAll('[role=radio]')].some(isCut)
+      );
+    });
+    assert.equal(isWide, false, `${locale}: nothing is cut or scrolls sideways`);
+    await foreign.context().close();
+  }
+  step('phone: Russian and French open in their language and fit');
 
   await browser.close();
   await new Promise((resolve) => server.httpServer.close(resolve));

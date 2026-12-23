@@ -7,6 +7,16 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Added
+- Twenty TV channels. Arabic: Asharq News, BBC, France 24, i24NEWS, DW, Al Arabiya Business and TRT. Russian: Current Time and Euronews. French: BFM TV, i24NEWS, Euronews and Africanews. Spanish: France 24 and DW. Persian: Iran International, BBC and VOA. Turkish: TRT Haber and Halk TV.
+- The site speaks Russian and French too, chosen by the browser's language or in the settings.
+- Search finds channels by country, area and language as well: "איראן", "צפון", "רוסית".
+- Admin area: a channel's place, a country or a part of Israel.
+
+### Changed
+- A language with three TV channels or more has a section of its own (Russian, French, Spanish, Persian), folded until opened. The section in the site's language is open and comes first among them.
+- Regional radio is listed by area: center, Jerusalem, Haifa, north and south.
+
 ## [2.18.0] - 2026-11-27
 
 ### Changed

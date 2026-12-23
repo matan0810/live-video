@@ -20,7 +20,7 @@ describe('parseChannels', () => {
     expect(parseChannels([{ ...valid, nameEn: 'Demo EN' }])).toEqual([
       { ...valid, nameEn: 'Demo EN' },
     ]);
-    const withLogo = { ...valid, logo: 'logos/demo.svg', language: 'fr' };
+    const withLogo = { ...valid, logo: 'logos/demo.svg', language: 'fr', place: 'FR' };
     expect(parseChannels([withLogo])).toEqual([withLogo]);
   });
 
@@ -52,6 +52,7 @@ describe('parseChannels', () => {
     ['a logo outside logos/', [{ ...valid, logo: '../secret.svg' }]],
     ['an http logo', [{ ...valid, logo: 'http://a.example/logo.png' }]],
     ['an unknown language', [{ ...valid, language: 'xx' }]],
+    ['an unknown place', [{ ...valid, place: 'XX' }]],
     ['a non-https source', [{ ...valid, sources: ['http://example.com/live.m3u8'] }]],
     ['a malformed source', [{ ...valid, sources: ['not a url'] }]],
     ['duplicate ids', [valid, valid]],

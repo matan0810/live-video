@@ -22,11 +22,29 @@ describe('normalizeForSearch', () => {
 
 describe('matchesChannel', () => {
   it('finds a channel by its Hebrew or English name, short label or id', () => {
-    expect(matchesChannel(kan, 'כאן')).toBe(true);
-    expect(matchesChannel(kan, 'kan11')).toBe(true);
-    expect(matchesChannel(cnn, 'cnn')).toBe(true);
-    expect(matchesChannel(cnn, 'international')).toBe(true);
-    expect(matchesChannel(cnn, 'כאן')).toBe(false);
+    expect(matchesChannel(kan, 'כאן', 'he')).toBe(true);
+    expect(matchesChannel(kan, 'kan11', 'he')).toBe(true);
+    expect(matchesChannel(cnn, 'cnn', 'he')).toBe(true);
+    expect(matchesChannel(cnn, 'international', 'he')).toBe(true);
+    expect(matchesChannel(cnn, 'כאן', 'he')).toBe(false);
+  });
+});
+
+describe('search by place and language', () => {
+  const iran = { ...channel('iran-international', 'Iran International'), place: 'IR' as const };
+  const persian = { ...iran, language: 'fa' as const };
+
+  it('finds a channel by its country, area or language, from the start of the word', () => {
+    expect(matchesChannel(iran, 'איראן', 'he')).toBe(true);
+    expect(matchesChannel(persian, 'פרסית', 'he')).toBe(true);
+    expect(matchesChannel(persian, 'персид', 'ru')).toBe(true);
+    expect(matchesChannel({ ...kan, place: 'north' }, 'צפון', 'he')).toBe(true);
+    expect(matchesChannel({ ...cnn, place: 'US' }, 'ארה"ב', 'he')).toBe(true);
+    expect(matchesChannel({ ...kan, place: 'US' }, 'צות', 'he')).toBe(false);
+  });
+
+  it('takes a query of one or two letters as a name only', () => {
+    expect(matchesChannel({ ...kan, place: 'RU' }, 'רו', 'he')).toBe(false);
   });
 });
 
@@ -38,11 +56,11 @@ describe('filterSections', () => {
   ];
 
   it('keeps matching channels, favourites included, and drops empty sections', () => {
-    expect(filterSections(sections, 'cnn')).toEqual([{ id: 'favorites', channels: [cnn] }]);
-    expect(filterSections(sections, 'כאן')).toEqual([{ id: 'israel', channels: [kan] }]);
+    expect(filterSections(sections, 'cnn', 'he')).toEqual([{ id: 'favorites', channels: [cnn] }]);
+    expect(filterSections(sections, 'כאן', 'he')).toEqual([{ id: 'israel', channels: [kan] }]);
   });
 
   it('leaves everything as it is without a query', () => {
-    expect(filterSections(sections, '  ')).toEqual(sections);
+    expect(filterSections(sections, '  ', 'he')).toEqual(sections);
   });
 });

@@ -3,7 +3,7 @@ import { buildSections } from '../channels/buildSections';
 import { kindOf, sectionsOfKind, type ChannelKind } from '../channels/channelKinds';
 import { filterSections } from '../channels/searchChannels';
 import type { CatalogChannel, Channel } from '../channels';
-import type { Strings } from '../i18n/strings';
+import type { Language, Strings } from '../i18n/strings';
 
 /**
  * The channel list as the sidebar shows it: sections, the open tab (TV or radio) and the
@@ -15,6 +15,7 @@ export function useChannelLists(
   favoriteIds: readonly string[],
   activeChannelId: string | null,
   t: Strings,
+  language: Language,
 ) {
   const [searchQuery, setSearchQuery] = useState('');
   // The tab opens on the kind of the channel last watched (or the one a shared link opens).
@@ -24,14 +25,14 @@ export function useChannelLists(
   });
 
   const sections = useMemo(
-    () => buildSections(catalogChannels, customChannels, favoriteIds, t),
-    [catalogChannels, customChannels, favoriteIds, t],
+    () => buildSections(catalogChannels, customChannels, favoriteIds, t, language),
+    [catalogChannels, customChannels, favoriteIds, t, language],
   );
   /** The open tab's sections, and as shown: only matching channels while searching. */
   const tabSections = useMemo(() => sectionsOfKind(sections, tab), [sections, tab]);
   const shownSections = useMemo(
-    () => filterSections(tabSections, searchQuery),
-    [tabSections, searchQuery],
+    () => filterSections(tabSections, searchQuery, language),
+    [tabSections, searchQuery, language],
   );
   /** Every channel once, in the order it appears on screen. */
   const orderedChannels = useMemo(

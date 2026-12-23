@@ -1,4 +1,5 @@
 import { parseChannels } from '../../shared/channels/parseChannels';
+import type { Place } from '../../shared/channels/places';
 import type {
   CatalogChannel,
   ChannelGroup,
@@ -19,6 +20,8 @@ export interface DraftChannel {
   logo: string;
   /** Empty when the channel's language is the one its group implies. */
   language: ChannelLanguage | '';
+  /** Empty when no place is known. */
+  place: Place | '';
   /** Empty when the channel works fully. */
   limits: ChannelLimit[];
   group: ChannelGroup;
@@ -26,12 +29,21 @@ export interface DraftChannel {
 }
 
 export function toDraft(channel: CatalogChannel): DraftChannel {
-  const { sources, nameEn = '', logo = '', language = '', limits = [], ...rest } = channel;
+  const {
+    sources,
+    nameEn = '',
+    logo = '',
+    language = '',
+    place = '',
+    limits = [],
+    ...rest
+  } = channel;
   return {
     ...rest,
     nameEn,
     logo,
     language,
+    place,
     limits,
     key: crypto.randomUUID(),
     sourcesText: sources.join('\n'),
@@ -47,6 +59,7 @@ export function createEmptyDraft(sourcesText = '', name = ''): DraftChannel {
     short: '',
     logo: '',
     language: '',
+    place: '',
     limits: [],
     group: 'israel',
     sourcesText,
@@ -70,6 +83,7 @@ export function draftsToChannels(drafts: readonly DraftChannel[]): CatalogChanne
       short: draft.short.trim(),
       ...(draft.logo.trim() ? { logo: draft.logo.trim() } : {}),
       ...(draft.language ? { language: draft.language } : {}),
+      ...(draft.place ? { place: draft.place } : {}),
       ...(draft.limits.length > 0 ? { limits: draft.limits } : {}),
       group: draft.group,
       sources: draftSources(draft),

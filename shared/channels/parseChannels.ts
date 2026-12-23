@@ -7,6 +7,7 @@ import {
   type ChannelLanguage,
   type ChannelLimit,
 } from './types.ts';
+import { isPlace } from './places.ts';
 import { isStreamSource } from './sources.ts';
 import { isHttpsUrl } from './url.ts';
 
@@ -49,7 +50,7 @@ function parseChannel(value: unknown, position: number): CatalogChannel {
   };
 
   if (!isRecord(value)) return fail('must be an object');
-  const { id, name, nameEn, short, logo, language, limits, group, sources } = value;
+  const { id, name, nameEn, short, logo, language, place, limits, group, sources } = value;
 
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) {
     return fail('"id" must contain only lowercase letters, digits and dashes');
@@ -81,6 +82,10 @@ function parseChannel(value: unknown, position: number): CatalogChannel {
     return fail(`"language" must be one of: ${CHANNEL_LANGUAGES.join(', ')} (id: ${id})`);
   }
 
+  if (place !== undefined && !isPlace(place)) {
+    return fail(`"place" must be a known area or country code (id: ${id})`);
+  }
+
   if (limits !== undefined && !isLimitList(limits)) {
     return fail(`"limits" must list some of: ${CHANNEL_LIMITS.join(', ')}, once each (id: ${id})`);
   }
@@ -92,6 +97,7 @@ function parseChannel(value: unknown, position: number): CatalogChannel {
     short,
     ...(logo === undefined ? {} : { logo }),
     ...(language === undefined ? {} : { language }),
+    ...(place === undefined ? {} : { place }),
     ...(limits === undefined ? {} : { limits }),
     group,
     sources,

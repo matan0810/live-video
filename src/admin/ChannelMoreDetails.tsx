@@ -2,6 +2,7 @@ import { CHANNEL_LANGUAGES } from '../../shared/channels/types';
 import { LANGUAGE_NAMES } from './languageNames';
 import { LimitsField } from './LimitsField';
 import { LogoPreview } from './LogoPreview';
+import { PlaceField } from './PlaceField';
 import type { DraftChannel } from './drafts';
 import styles from './Admin.module.css';
 import layout from './ChannelEditor.module.css';
@@ -70,6 +71,7 @@ export function ChannelMoreDetails({
             ))}
           </select>
         </label>
+        <PlaceField place={draft.place} onChange={(place) => onChange({ place })} />
         <label className={styles.field}>
           <span className={styles.label}>קישור ללוגו (לא חובה)</span>
           <input

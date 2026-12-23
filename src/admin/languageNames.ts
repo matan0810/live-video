@@ -10,4 +10,6 @@ export const LANGUAGE_NAMES: Record<ChannelLanguage, string> = {
   de: 'גרמנית',
   it: 'איטלקית',
   ru: 'רוסית',
+  fa: 'פרסית',
+  tr: 'טורקית',
 };
