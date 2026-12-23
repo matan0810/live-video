@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import rawChannels from '../../src/channels/channels.json';
+import rawChannels from '../../tests/fixtures/channels.json';
 import { parseChannels } from './parseChannels';
 
 const valid = {
@@ -11,7 +11,7 @@ const valid = {
 };
 
 describe('parseChannels', () => {
-  it('accepts the bundled channel list', () => {
+  it('accepts a full channel list', () => {
     expect(parseChannels(rawChannels).length).toBeGreaterThan(0);
   });
 

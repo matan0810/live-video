@@ -3,10 +3,10 @@ import { parseLinkStatus } from '../../shared/linkStatus';
 import { isRecord } from '../../shared/isRecord';
 import { parseNowPlaying } from '../../shared/nowPlaying';
 import type { ReportInput } from '../../shared/reports';
-import { parseExtractedLinks, parseRemoteChannels, parseReports, parseToken } from './responses';
+import { parseSavedList, type SavedList } from '../../shared/channels/savedList';
+import { parseExtractedLinks, parseReports, parseToken } from './responses';
 
-import type { RemoteChannels } from './responses';
-export type { BrowserOutcome, ExtractedLinks, RemoteChannels } from './responses';
+export type { BrowserOutcome, ExtractedLinks } from './responses';
 
 const configuredUrl: string | undefined = import.meta.env.VITE_API_URL;
 
@@ -68,13 +68,22 @@ function expect<T>(data: unknown, parse: (data: unknown) => T | null): T {
   return parsed;
 }
 
+/** The copy of the list that the last deploy published with the site, on the site's own host. */
+export async function fetchPublishedList(): Promise<SavedList> {
+  const response = await fetch(`${import.meta.env.BASE_URL}channels.json`, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new ApiError(response.status, `HTTP ${response.status}`);
+  return expect(await response.json(), parseSavedList);
+}
+
 /**
- * The remotely managed channel list. `fresh` skips the browser's one-minute copy: the
+ * The channel list, from the Worker. `fresh` skips the browser's one-minute copy: the
  * admin area must never edit a stale list.
  */
-export async function fetchRemoteChannels({ fresh = false } = {}): Promise<RemoteChannels> {
+export async function fetchSavedList({ fresh = false } = {}): Promise<SavedList> {
   const options: RequestOptions = fresh ? { cache: 'no-cache' } : {};
-  return expect(await request('/channels', options), parseRemoteChannels);
+  return expect(await request('/channels', options), parseSavedList);
 }
 
 export async function submitReport(report: ReportInput) {
@@ -91,8 +100,7 @@ export async function login(password: string) {
 }
 
 export async function saveChannels(token: string, channels: readonly CatalogChannel[]) {
-  const body = { channels, appVersion: __APP_VERSION__ };
-  await request('/admin/channels', { method: 'PUT', body, token });
+  await request('/admin/channels', { method: 'PUT', body: { channels }, token });
 }
 
 export async function fetchReports(token: string) {

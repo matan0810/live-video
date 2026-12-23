@@ -23,6 +23,7 @@ breaking changes are major.
 - Two business channels: Yahoo Finance and BFM Business.
 
 ### Changed
+- One channel list. It lives only on the server and is edited in the admin area; a new version of the site no longer replaces what was saved there. If the server is down, the site opens with the list from your last visit.
 - Adding your own channel: a plus beside the tabs, in place of the button under the whole list.
 - Newer playback libraries: a live channel resumes after its broadcaster restarts the stream, and stalls less.
 - The channel bar no longer drops over the picture when the mouse moves near the top.

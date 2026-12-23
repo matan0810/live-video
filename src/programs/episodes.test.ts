@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bundledChannels } from '../channels';
+import { sampleChannels } from '../../tests/fixtures/sampleChannels';
 import { isRadio } from '../channels/isRadio';
 import { latestEpisodes, parseEpisodes, type Episode } from './episodes';
 import { programsOf, STATION_PROGRAMS } from './stationPrograms';
@@ -60,7 +60,7 @@ describe('latestEpisodes', () => {
 
 describe('STATION_PROGRAMS', () => {
   it('belongs to radio stations on the list', () => {
-    const stations = bundledChannels.filter(isRadio).map((channel) => channel.id);
+    const stations = sampleChannels.filter(isRadio).map((channel) => channel.id);
     for (const id of Object.keys(STATION_PROGRAMS)) expect(stations).toContain(id);
   });
 

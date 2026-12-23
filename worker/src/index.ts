@@ -1,6 +1,6 @@
-import { isVersion } from '../../shared/channels/listVersion';
 import { parseChannels } from '../../shared/channels/parseChannels';
 import { isHttpsUrl } from '../../shared/channels/url';
+import { isRecord } from '../../shared/isRecord';
 import { parseLinkStatus } from '../../shared/linkStatus';
 import { hasNowPlaying } from '../../shared/nowPlaying';
 import { parseReportInput } from '../../shared/reports';
@@ -29,13 +29,11 @@ const PAGE_TIMEOUT_MS = 10_000;
 const PAGE_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; OnAir link finder)' };
 
 async function getChannels(env: Env) {
-  const [channels, appVersion] = await Promise.all([
-    env.KV.get(KV_KEYS.channels, 'json'),
-    env.KV.get(KV_KEYS.channelsVersion),
-  ]);
-  // Null channels tell the site to keep the list it was built with; the version tells it
-  // whether this list is newer than that one (see shared/channels/listVersion.ts).
-  return json({ channels, appVersion: isVersion(appVersion) ? appVersion : null }, 200, {
+  const saved = await env.KV.getWithMetadata<unknown, { savedAt?: string }>(
+    KV_KEYS.channels,
+    'json',
+  );
+  return json({ channels: saved.value, savedAt: saved.metadata?.savedAt ?? null }, 200, {
     'Cache-Control': 'public, max-age=60',
   });
 }
@@ -43,24 +41,21 @@ async function getChannels(env: Env) {
 async function saveChannels(request: Request, env: Env) {
   await requireAdmin(request, env);
   const body = await readJson(request, MAX_CHANNELS_BYTES);
-  // Sites before 2.7.1 send the bare list; newer ones add the version they run.
-  const isWrapped = typeof body === 'object' && body !== null && !Array.isArray(body);
-  const list = isWrapped && 'channels' in body ? body.channels : body;
-  const appVersion = isWrapped && 'appVersion' in body ? body.appVersion : null;
-  if (appVersion !== null && !isVersion(appVersion)) throw new HttpError(400, 'Invalid version');
   let channels;
   try {
-    channels = parseChannels(list);
+    channels = parseChannels(isRecord(body) ? body.channels : null);
   } catch (error) {
     throw new HttpError(400, error instanceof Error ? error.message : 'Invalid channel list');
   }
+  // This is the only list there is: a mistake must not leave viewers with nothing.
+  if (channels.length === 0) throw new HttpError(400, 'The channel list cannot be empty');
 
   const previous = await env.KV.get(KV_KEYS.channels);
   if (previous) await env.KV.put(KV_KEYS.previousChannels, previous);
-  await env.KV.put(KV_KEYS.channels, JSON.stringify(channels));
-  if (appVersion === null) await env.KV.delete(KV_KEYS.channelsVersion);
-  else await env.KV.put(KV_KEYS.channelsVersion, appVersion);
-  return json({ channels, appVersion });
+  const savedAt = new Date().toISOString();
+  // The time is kept with the list itself, so the two can never disagree.
+  await env.KV.put(KV_KEYS.channels, JSON.stringify(channels), { metadata: { savedAt } });
+  return json({ channels, savedAt });
 }
 
 async function login(request: Request, env: Env) {
@@ -179,7 +174,7 @@ async function extractStreams(request: Request, env: Env) {
 async function getNowPlaying(request: Request, env: Env, stationId: string) {
   if (!hasNowPlaying(stationId)) throw new HttpError(404, 'Not found');
   await enforceBurstLimit(request, env, env.NOW_PLAYING_LIMITER, 'now-playing');
-  return json({ nowPlaying: await readNowPlaying(stationId) }, 200, {
+  return json({ nowPlaying: await readNowPlaying(stationId, env) }, 200, {
     'Cache-Control': 'public, max-age=15',
   });
 }

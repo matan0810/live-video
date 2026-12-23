@@ -132,20 +132,26 @@ Quiet and made for watching: the video is the brightest thing on the page.
 
 ## 4. Where the channel list comes from
 
-- **Two lists.** `src/channels/channels.json` is built into each release. The admin area
-  saves a list in the Worker's storage (KV), which reaches viewers within a minute.
-- **Which one viewers get** (`shared/channels/listVersion.ts`): a saved list records the
-  site version it was saved on. It wins until a newer release ships; that release's own
-  list takes over at once, and the next save in the admin area wins again.
-- **Nothing saved is lost:** the admin's list is copied into the code before every release
-  (CLAUDE.md, section 8) and weekly by the Sync channels workflow, which copies only a list
-  saved on the code's version or later.
-- **Logos are stored with the site** (`public/logos`), since Wikimedia refuses hotlinked
-  images. A logo added with an outside address is copied in by the Sync channels workflow
-  (`scripts/copy-logos.ts`): a real image by its content, at most 300 KB, an SVG with no
-  scripts or outside references.
-- **Versions.** A change to channels, links or logos is a patch; a change to the site's
-  behaviour that viewers notice is a minor version (CLAUDE.md, section 7).
+- **One list, in the Worker's storage (KV).** It is edited in the admin area and reaches
+  viewers within a minute, with no release. No channel links are kept in the code; the list
+  in `tests/fixtures` is a sample with made-up links, for tests and local development.
+- **Each browser keeps the last list it got** and opens with it, so a server that is down
+  is not noticed by anyone who has been here before (`src/channels/refreshList.ts`).
+- **Each deploy publishes a copy beside the site** (`channels.json` on the site's own
+  address, made by `scripts/publish-list.ts`, never committed). It is for browsers that
+  block the Worker's address (section 10) and for a first visit while the Worker is down.
+  Such a browser sees a change to the list after the next deploy. The newer of the copy and
+  the browser's own list wins; the Worker's answer beats both.
+- **Nothing at all to show** (a first visit with no connection): the page says the list did
+  not load, with a button to try again.
+- **An empty list cannot be saved**, and the list before the last save is kept
+  (`channels:previous`).
+- **Logos are files of the site** (`public/logos`), since Wikimedia refuses hotlinked
+  images: added to the code, released, then named in the admin area. A test checks that each
+  is a real image, at most 300 KB, an SVG with no scripts or outside references. An outside
+  address works too, but depends on that host.
+- **Versions.** A change to the list needs none. A change to the site's behaviour that viewers
+  notice is a minor version (CLAUDE.md, section 7).
 
 ## 5. Player
 
@@ -268,7 +274,7 @@ their auto-hiding, gestures and translated labels.
 
 ### Radio
 
-- **Stations** are channels in four radio groups (`src/channels/channels.json`), shown only
+- **Stations** are channels in four radio groups (`shared/channels/types.ts`), shown only
   in the Radio tab as its sections: **National** (Galgalatz, Kan Bet, Galei Tzahal, Kan
   Gimel, then Kan's smaller stations), **Regional**, **Other languages** (Arabic, Russian;
   tagged) and **World** (BBC World Service and NPR, then news and talk stations: English first, then French, German and Spanish, tagged). BBC Radio 4 and 5 Live are not offered: the BBC keeps them to the UK. The two tabs share their words: "Other
@@ -368,7 +374,6 @@ At `#/admin`, a separate chunk viewers never download. One password, a Cloudflar
   counts as working when it answers with an audio type (its headers alone are read). Kan's
   hosts refuse anyone abroad and are listed as not checkable. Channels with no link are
   listed apart. Each run is also saved to the Worker for the admin's status board.
-- **Weekly Sync channels**: the admin's list and outside logos into the code (section 4).
 
 ## 8. Addresses
 
@@ -385,7 +390,7 @@ and are never touched.
 
 ## 10. Worker
 
-A Cloudflare Worker (`worker/`) holds the saved channel list, reports and the admin API.
+A Cloudflare Worker (`worker/`) holds the channel list, reports and the admin API.
 
 - Per-minute limits by Cloudflare's rate limiter, which stores nothing: logins 5, reports
   3, link searches 10; logins also 5 per 15 minutes in KV. If the limiter is slow or down,
@@ -394,4 +399,4 @@ A Cloudflare Worker (`worker/`) holds the saved channel list, reports and the ad
 - One log line per request (method, path, status, duration) and errors; never addresses,
   tokens or bodies.
 - Some browsers' tracker blocking refuses `workers.dev` addresses: on those, reports and
-  the admin area fail while the site itself works (the owner's regular phone browser).
+  the admin area fail while the site itself works, with the published copy of the list (section 4) (the owner's regular phone browser).

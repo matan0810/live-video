@@ -47,9 +47,10 @@ npm run dev
 | `npm run check`         | Types, ESLint, Prettier and unit tests; must pass before a push |
 | `npm run e2e`           | Browser smoke test (needs a prior `npm run build`)              |
 | `npm run format`        | Rewrite files with Prettier                                     |
-| `npm run check:links`   | Check that every stream in `channels.json` answers              |
+| `npm run check:links`   | Check that every channel's stream answers (needs `API_URL`)     |
 | `npm run bump -- minor` | Prepare a release: version and CHANGELOG (see CLAUDE.md)        |
 | `npm run worker:dev`    | Run the Worker locally on http://localhost:8787                 |
+| `npm run worker:sample` | Put the sample channel list in the local Worker's storage       |
 | `npm run worker:deploy` | Deploy the Worker to Cloudflare                                 |
 
 ## Channels
@@ -82,33 +83,18 @@ An important channel with no working link is not deleted: give it an empty `sour
 (or clear its links in the admin area). Viewers see it marked as unavailable, the daily
 check lists it apart without opening an issue, and it returns once a link is added.
 
-There are two ways to change the list:
+The list lives in the Worker's storage and is changed in the **admin area**: open `#/admin`,
+edit, save. The site picks the change up within a minute, with no deploy, and each link can
+be tested before saving. How viewers get it, and what happens when the Worker is down or
+blocked, is in [DESIGN.md](DESIGN.md), section 4.
 
-1. **Admin area** (once the Worker is set up): open `#/admin`, edit, save. The site picks
-   the change up within a minute, with no deploy. Each link can be tested before saving.
-2. **The file** [`src/channels/channels.json`](src/channels/channels.json): the list the
-   site is built with, used until the admin saves a list and whenever the Worker cannot be
-   reached. An invalid file fails the checks and is not deployed.
-
-Which one viewers get is decided by version (`shared/channels/listVersion.ts`): a list
-saved in the admin area records the site version it was saved on. It wins until a newer
-release ships; that release's own `channels.json` then takes over at once, with no step in
-the admin area, and the next save there wins again. So nothing saved is lost, the admin's
-list is copied into the code before every release (CLAUDE.md, section 8):
-
-- The _Sync channels_ workflow (`.github/workflows/sync-channels.yml`, weekly and by hand
-  from the Actions tab) copies the saved list into `channels.json` on `dev` after every
-  check passes, and git keeps its history. It copies only a list saved on the code's
-  version or later, so it never undoes changes made in code. It needs the `API_URL`
-  variable, as the deploy does. It also runs `scripts/copy-logos.ts`, which copies any
-  logo still loaded from another host into `public/logos` (checking it is a real image and,
-  for SVG, that it holds no scripts or outside references) and points the channel at the
-  copy. Wikimedia throttles cloud sessions, but not GitHub's runners.
+In development `npm run dev` serves a sample list with made-up links
+(`tests/fixtures/channels.json`), so nothing in it plays.
 
 ## Setting up the Worker
 
-The Worker (`worker/`) is optional. Without it the site is fully static and the report
-button and admin area are hidden. It runs on Cloudflare's free plan and is deployed by the
+The Worker (`worker/`) holds the channel list, viewers' reports and the admin API. The site
+is not deployed until its address is set (step 6). It runs on Cloudflare's free plan and is deployed by the
 **Deploy Worker** workflow, so everything below can be done from a phone browser.
 
 1. Create a free account at https://dash.cloudflare.com. Open **Workers & Pages** once and
@@ -125,7 +111,8 @@ button and admin area are hidden. It runs on Cloudflare's free plan and is deplo
    the Worker, sets the password, and shows the Worker's address in its summary.
 6. **Settings** → **Secrets and variables** → **Actions** → **Variables** → **New repository
    variable**: name `API_URL`, value the address from step 5. (A secret with the same name works too.)
-7. **Actions** → **Deploy** → **Run workflow**. The report button and `#/admin` are now active.
+7. **Actions** → **Deploy** → **Run workflow**. Open `#/admin`, add the
+   channels and save, then run Deploy once more so the site also carries a copy of the list.
 
 The admin link finder can open pages in a real browser (Cloudflare Browser Run (formerly Browser Rendering), free up
 to 10 minutes a day). For that the API token also needs **Account → Browser Run (once called Browser Rendering) →
@@ -136,7 +123,8 @@ every existing admin session is signed out. Later changes to `worker/` or `share
 the Worker by themselves when they reach `master`.
 
 From a computer, `npm run worker:dev` runs the Worker locally (put
-`ADMIN_PASSWORD=...` in `worker/.dev.vars`, which git ignores).
+`ADMIN_PASSWORD=...` in `worker/.dev.vars`, which git ignores); `npm run worker:sample` puts
+the sample list in its local storage.
 
 ### Token-protected channels
 
@@ -147,9 +135,8 @@ viewer's browser, so no Worker is involved. N12 only plays from Israel.
 
 ## Link checks
 
-`.github/workflows/check-links.yml` runs `npm run check:links` daily against the list
-viewers actually get: the one saved in the admin area, or `channels.json` when none is
-saved or the Worker cannot be reached (the report says which). Besides whether a link
+`.github/workflows/check-links.yml` runs `npm run check:links` daily against the
+channel list in the Worker's storage. Besides whether a link
 answers, it flags links that answer but cannot be watched: no sound, below 360p, HEVC
 only, a recording instead of live, or a server that refuses to serve the site
 (`shared/streamProblems.ts`). When a channel cannot be watched it opens an issue with a
@@ -169,7 +156,7 @@ public/                      favicon, icons, manifest.webmanifest, logos, sw.js 
                              saved copy that opens the site at once and offline)
 shared/                      code used by both the site and the Worker: channel and
                              report validation
-src/channels/                channels.json, custom channels, share links
+src/channels/                loading the list, custom channels, share links
 src/player/                  the player: hls.js playback with fallback and recovery (ours), controls on Video.js 10
 src/components/              channel list, dialogs, buttons, icons
 src/hooks/                   catalog, favourites, custom channels, active channel, shortcuts
@@ -179,9 +166,10 @@ src/admin/                   the admin area (a separate chunk, loaded only at #/
 src/api/                     client for the Worker API
 src/styles/                  design tokens and global styles
 worker/                      Cloudflare Worker: channel list, reports, admin API, streams
-scripts/                     link checker, KV setup for the Worker deploy, version
-                             bump and release plan, past releases
+scripts/                     link checker, KV setup, the published copy of the
+                             list, version bump and release plan, past releases
 tests/e2e/                   browser smoke test
+tests/fixtures/              a sample channel list with made-up links
 .github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml,
                              check-links.yml
 ```

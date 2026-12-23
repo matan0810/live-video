@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseExtractedLinks, parseRemoteChannels, parseReports, parseToken } from './responses';
+import { parseExtractedLinks, parseReports, parseToken } from './responses';
 
 const report = {
   id: 'r1',
@@ -39,13 +39,5 @@ describe('Worker answers', () => {
       browser: 'not-needed',
     });
     expect(parseExtractedLinks({ links: [], pagesScanned: 1, browser: 'teleport' })).toBeNull();
-  });
-
-  it('passes the saved channel list on for the list rules to check', () => {
-    expect(parseRemoteChannels({ channels: null, appVersion: '2.13.0' })).toEqual({
-      channels: null,
-      appVersion: '2.13.0',
-    });
-    expect(parseRemoteChannels('nope')).toBeNull();
   });
 });

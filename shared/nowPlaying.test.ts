@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { bundledChannels } from '../src/channels';
+import { sampleChannels } from '../tests/fixtures/sampleChannels';
 import { cleanTitle, NOW_PLAYING_STATIONS, parseNowPlaying } from './nowPlaying';
 
 describe('NOW_PLAYING_STATIONS', () => {
   it('names stations that are on the list', () => {
-    const ids = bundledChannels.map((channel) => channel.id);
+    const ids = sampleChannels.map((channel) => channel.id);
     for (const id of Object.keys(NOW_PLAYING_STATIONS)) expect(ids).toContain(id);
   });
 });

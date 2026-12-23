@@ -18,10 +18,9 @@ export interface Env {
 }
 
 export const KV_KEYS = {
+  /** The site's channel list, the only one there is. */
   channels: 'channels',
   previousChannels: 'channels:previous',
-  /** The site version the list was saved on. */
-  channelsVersion: 'channels:version',
   /** The latest daily link check, written by the Check links workflow (shared/linkStatus.ts). */
   linkStatus: 'links:status',
 } as const;

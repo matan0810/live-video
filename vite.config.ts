@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
-import type { Plugin } from 'vite';
+import type { Connect, Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
@@ -46,6 +46,8 @@ function securityMeta(): Plugin {
   };
 }
 
+const BASE = '/live-video/';
+
 /** Where the site lives, and how a link to it introduces it. */
 const SITE_URL = 'https://matan0810.github.io/live-video/';
 const DESCRIPTION = 'ערוצי חדשות ותחנות רדיו בשידור חי, במקום אחד';
@@ -79,12 +81,31 @@ function shareMeta(): Plugin {
   };
 }
 
+/**
+ * The sample channel list (tests/fixtures), served where a deploy publishes a copy of the
+ * real one, so development and the browser test have channels without a Worker.
+ */
+function sampleList(): Plugin {
+  const sample = new URL('./tests/fixtures/channels.json', import.meta.url);
+  const serve: Connect.NextHandleFunction = (_request, response) => {
+    const channels: unknown = JSON.parse(readFileSync(sample, 'utf8'));
+    response.setHeader('Content-Type', 'application/json');
+    response.end(JSON.stringify({ channels, savedAt: null }));
+  };
+  const path = `${BASE}channels.json`;
+  return {
+    name: 'sample-list',
+    configureServer: ({ middlewares }) => void middlewares.use(path, serve),
+    configurePreviewServer: ({ middlewares }) => void middlewares.use(path, serve),
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), securityMeta(), shareMeta()],
+  plugins: [react(), securityMeta(), shareMeta(), sampleList()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },
-  base: '/live-video/',
+  base: BASE,
   test: {
     environment: 'node',
   },

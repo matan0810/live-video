@@ -5,13 +5,13 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
 
 ## What is stored
 
-- **In each viewer's browser:** the last channel, favourites, their own channels, a copy
-  of the channel list, the moment being watched on channels they rewound (for up to 12
+- **In each viewer's browser:** the last channel, favourites, their own channels, the
+  last channel list it got, the moment being watched on channels they rewound (for up to 12
   hours), the channels in multi-view, and a saved copy of the site's own files (`public/sw.js`: the page,
   its scripts, styles, fonts, icons and logos), so it opens at once. The saved copy holds
   nothing from other hosts: no video, nothing from the Worker. Nothing about a viewer is
   sent anywhere unless they file a report.
-- **In the Worker's storage (Cloudflare KV):** the channel list and its previous version,
+- **In the Worker's storage (Cloudflare KV):** the channel list, when it was saved, and its previous version,
   and viewer reports: channel, reason, optional note, optional suggested link and the time.
   Each report is its own entry and deletes itself after 90 days; the admin sees the newest 200. There are no accounts and no viewer identifiers.
   The latest daily link check (channels, their public stream links and what was found),
@@ -30,7 +30,7 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
 
 Keys in each viewer's browser (`localStorage`), each parsed and checked when read back, never
 cast: `live-video:active-channel`, `:favorites`, `:custom-channels`, `:collapsed-sections`,
-`:language`, `:theme`, `:list-layout`, `:big-screen`, `:resume-age` (the setting), `:remote-channels`, `:logo-tints`, `:resume`, `:multi-view`, and in the admin's browser only
+`:language`, `:theme`, `:list-layout`, `:big-screen`, `:resume-age` (the setting), `:channel-list`, `:logo-tints`, `:resume`, `:multi-view`, and in the admin's browser only
 `:admin-token`.
 
 ## Hosts
@@ -43,7 +43,7 @@ cast: `live-video:active-channel`, `:favorites`, `:custom-channels`, `:collapsed
 | `mass.mako.co.il`                                               | A playback ticket for `mako:` links (N12)                                                      | those watching        |
 | `www.omnycontent.com`, `traffic.omny.fm` and its delivery hosts | Stations' recorded programmes: the feeds when the list is opened, the audio when one is played | viewers who open them |
 | `glzxml.blob.core.windows.net` and listed radio streams         | The song on now, read by the Worker; the viewer's address is not passed on                     | the Worker            |
-| Logo hosts                                                      | Only until Sync channels copies a logo in (Known limits)                                       | every viewer          |
+| Logo hosts                                                      | Only for a logo given as an outside address (Known limits)                                     | every viewer          |
 | `iptv-org.github.io`                                            | The public stream directory, for the link finder                                               | the admin only        |
 | Cloudflare Browser Run, pages being searched                    | The link finder, from the Worker                                                               | the admin only        |
 
@@ -85,21 +85,21 @@ change to the policy and a line here.
 
 ## Threats and what answers them
 
-| Threat                                      | Answer                                                                                                      | Checked by                                                                    |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Script injection (XSS)                      | Viewer and channel text rendered as React text; CSP allows only the site's scripts; Trusted Types on        | e2e: CSP present, no violations; unit (`trustedTypes.test.ts`)                |
-| A forged or stolen admin session            | Signed tokens, 30-day expiry, all revoked by a new password                                                 | unit (`worker/src/index.test.ts`: every admin endpoint refuses)               |
-| Guessing the admin password                 | Five tries per minute and per 15 minutes; constant-time compare                                             | unit (`index.test.ts`: lockout)                                               |
-| A malicious channel list or report          | Validated against closed lists, lengths capped, links https only                                            | unit (`parseChannels.test.ts`, `reports.test.ts`, `index.test.ts`)            |
-| A flood of reports                          | Three per address per minute, counted without writing to KV                                                 | unit (`index.test.ts`)                                                        |
-| The Worker used to fetch any address        | "On now" takes a station id from a closed list; the addresses are in the code                               | unit (`index.test.ts`, `nowPlaying.test.ts`)                                  |
-| Hostile text in a feed or a stream          | Read as plain text, cleaned and shown as React text; recordings must be https                               | unit (`xmlText.test.ts`, `episodes.test.ts`)                                  |
-| The Worker used to fetch arbitrary pages    | Admin only, https only, time, size and daily browser limits                                                 | unit (`index.test.ts`: link finder)                                           |
-| Tampered data on the device or from the API | Parsed and checked; a bad value means the default                                                           | unit (`customChannels`, `resumePositions`, `linkStatus`, `listVersion` tests) |
-| A logo that runs script                     | Copied in only as a real image, an SVG without scripts or outside references                                | unit (`scripts/logoFiles.test.ts`)                                            |
-| A compromised dependency                    | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts (`.npmrc`)                 | CI                                                                            |
-| A compromised workflow step                 | Least permissions per workflow; checkouts keep no token; Cloudflare secrets only in the steps that use them | review                                                                        |
-| A forged release                            | Releases only from the deploy workflow; version, commit and date checked                                    | unit (`scripts/changelog.test.ts`)                                            |
+| Threat                                      | Answer                                                                                                      | Checked by                                                                  |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Script injection (XSS)                      | Viewer and channel text rendered as React text; CSP allows only the site's scripts; Trusted Types on        | e2e: CSP present, no violations; unit (`trustedTypes.test.ts`)              |
+| A forged or stolen admin session            | Signed tokens, 30-day expiry, all revoked by a new password                                                 | unit (`worker/src/index.test.ts`: every admin endpoint refuses)             |
+| Guessing the admin password                 | Five tries per minute and per 15 minutes; constant-time compare                                             | unit (`index.test.ts`: lockout)                                             |
+| A malicious channel list or report          | Validated against closed lists, lengths capped, links https only                                            | unit (`parseChannels.test.ts`, `reports.test.ts`, `index.test.ts`)          |
+| A flood of reports                          | Three per address per minute, counted without writing to KV                                                 | unit (`index.test.ts`)                                                      |
+| The Worker used to fetch any address        | "On now" takes a station id from a closed list; the addresses are in the code or the admin's list           | unit (`index.test.ts`, `nowPlaying.test.ts`)                                |
+| Hostile text in a feed or a stream          | Read as plain text, cleaned and shown as React text; recordings must be https                               | unit (`xmlText.test.ts`, `episodes.test.ts`)                                |
+| The Worker used to fetch arbitrary pages    | Admin only, https only, time, size and daily browser limits                                                 | unit (`index.test.ts`: link finder)                                         |
+| Tampered data on the device or from the API | Parsed and checked; a bad value means the default                                                           | unit (`customChannels`, `resumePositions`, `linkStatus`, `savedList` tests) |
+| A logo that runs script                     | Every logo file is a real image; an SVG has no scripts or outside references                                | unit (`scripts/logoFiles.test.ts`)                                          |
+| A compromised dependency                    | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts (`.npmrc`)                 | CI                                                                          |
+| A compromised workflow step                 | Least permissions per workflow; checkouts keep no token; Cloudflare secrets only in the steps that use them | review                                                                      |
+| A forged release                            | Releases only from the deploy workflow; version, commit and date checked                                    | unit (`scripts/changelog.test.ts`)                                          |
 
 Downloads: the site offers none, so file-name and CSV-formula rules do not apply.
 
@@ -113,14 +113,17 @@ Downloads: the site offers none, so file-name and CSV-formula rules do not apply
 - The admin token lives in browser storage: anyone with access to the admin's unlocked
   browser profile can use it until it expires.
 - Channel logos are stored with the site (`public/logos`). A logo added with an address
-  on another host loads from there, and that host sees the viewer's address, until the
-  Sync channels workflow copies it in (`scripts/copy-logos.ts`). A copy must be a real
-  image by its content, at most 300 KB, and an SVG must contain no scripts, event handlers
-  or outside references, since one opened directly would run on the site's origin.
+  on another host loads from there, and that host sees the viewer's address, until
+  the file is added to the site. A test holds every stored logo to being a real image by its
+  content, at most 300 KB, and an SVG to having no scripts, event handlers or outside
+  references, since one opened directly would run on the site's origin.
 - To play N12 the browser asks `mass.mako.co.il` for a playback ticket. The request
   carries only the stream path, nothing about the viewer.
 - Streams come from third parties. The site plays them as they are and has no control over
   their content or availability.
+- The channel list is public: every viewer's browser gets it, from the Worker and from the copy
+  published with the site. Keeping it out of the code does not make its links secret, and
+  lists from before 2.20.0 remain in the git history.
 - GitHub Pages sends no headers, so the policy is a `<meta>` tag and cannot forbid framing.
 - The policy lets video, requests and images reach any https host (stream and logo hosts are
   not a closed list), so it guards against foreign scripts, not against a request leaving

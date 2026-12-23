@@ -24,16 +24,6 @@ export interface ExtractedLinks {
   browser: BrowserOutcome;
 }
 
-/** The list saved in the admin area (checked later, by the list rules) and its version. */
-export interface RemoteChannels {
-  channels: unknown;
-  appVersion: unknown;
-}
-
-export function parseRemoteChannels(data: unknown): RemoteChannels | null {
-  return isRecord(data) ? { channels: data.channels, appVersion: data.appVersion } : null;
-}
-
 export function parseToken(data: unknown): string | null {
   return isRecord(data) && typeof data.token === 'string' && data.token ? data.token : null;
 }

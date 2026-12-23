@@ -105,7 +105,7 @@ function parseChannel(value: unknown, position: number): CatalogChannel {
 }
 
 /**
- * Validates raw channel data (from the bundled JSON today, from a remote API later)
+ * Validates raw channel data (from the Worker, the published copy or storage)
  * and returns it as typed channels. Throws a descriptive error on the first problem.
  */
 export function parseChannels(data: unknown): CatalogChannel[] {

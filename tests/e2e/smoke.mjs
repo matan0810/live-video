@@ -47,7 +47,11 @@ async function main() {
     return page;
   };
   const step = (name) => console.log(`ok  ${name}`);
-  const sectionTitles = (page) => page.locator('nav [data-section-title]').allInnerTexts();
+  const sectionTitles = async (page) => {
+    const titles = page.locator('nav [data-section-title]');
+    await titles.first().waitFor(); // The list loads after the page.
+    return titles.allInnerTexts();
+  };
 
   // ---------- Desktop ----------
   const desktop = await open(
@@ -586,6 +590,22 @@ async function main() {
   assert.ok(shown.logos > 0, `logos show offline: ${JSON.stringify(shown)}`);
   await offline.close();
   step('offline: the site opens from the saved copy, with its logos');
+
+  // ---------- No channel list ----------
+  // A first visit with nothing to show says so, and trying again brings the site.
+  const first = await open({ ...devices['iPhone 13'], locale: 'he-IL' }, 'first visit');
+  await first.route('**/channels.json', (route) => route.abort());
+  await first.goto(url);
+  await first.getByRole('alert').getByText('רשימת הערוצים לא נטענה').waitFor();
+  await first.unroute('**/channels.json');
+  await first.getByRole('button', { name: 'נסה שוב עכשיו' }).tap();
+  await first.getByRole('tab', { name: 'רדיו' }).waitFor();
+  // From then on the list is kept in the browser: the next visit does not need it to load.
+  await first.route('**/channels.json', (route) => route.abort());
+  await first.reload();
+  await first.getByRole('tab', { name: 'רדיו' }).waitFor();
+  await first.context().close();
+  step('first visit: a list that does not load says so, can be retried, and is then kept');
 
   // ---------- Phone ----------
   const phone = await open({ ...devices['iPhone 13'], locale: 'he-IL' }, 'phone');

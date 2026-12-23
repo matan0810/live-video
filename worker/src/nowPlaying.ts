@@ -1,4 +1,5 @@
-import { bundledSource } from './bundledChannels';
+import { KV_KEYS, type Env } from './env';
+import { parseChannels } from '../../shared/channels/parseChannels';
 import { cleanTitle, NOW_PLAYING_STATIONS, type NowPlaying } from '../../shared/nowPlaying';
 import { xmlText } from '../../shared/xmlText';
 
@@ -73,15 +74,24 @@ async function readStream(url: string): Promise<NowPlaying | null> {
   }
 }
 
+/** A station's first link in the channel list. */
+async function savedSource(stationId: string, env: Pick<Env, 'KV'>): Promise<string | undefined> {
+  const channels = parseChannels(await env.KV.get(KV_KEYS.channels, 'json'));
+  return channels.find((channel) => channel.id === stationId)?.sources[0];
+}
+
 /** What a listed station plays now; null when it does not say, or cannot be reached. */
-export async function readNowPlaying(stationId: string): Promise<NowPlaying | null> {
+export async function readNowPlaying(
+  stationId: string,
+  env: Pick<Env, 'KV'>,
+): Promise<NowPlaying | null> {
   const station = Object.hasOwn(NOW_PLAYING_STATIONS, stationId)
     ? NOW_PLAYING_STATIONS[stationId]
     : undefined;
   if (!station) return null;
   try {
     if (station.from === 'feed') return await readFeed(station.feed);
-    const url = bundledSource(stationId);
+    const url = await savedSource(stationId, env);
     return url ? await readStream(url) : null;
   } catch {
     // A station that does not answer simply has no title for now.

@@ -7,9 +7,7 @@
     "logo": "logos/kan11.svg",
     "language": "he",
     "group": "israel",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/kan11/live.livx/playlist.m3u8"
-    ]
+    "sources": ["https://streams.example/kan11.m3u8"]
   },
   {
     "id": "n12",
@@ -28,9 +26,7 @@
     "logo": "logos/reshet13.svg",
     "language": "he",
     "group": "israel",
-    "sources": [
-      "https://d2xg1g9o5vns8m.cloudfront.net/out/v1/0855d703f7d5436fae6a9c7ce8ca5075/index.m3u8"
-    ]
+    "sources": ["https://streams.example/reshet13.m3u8"]
   },
   {
     "id": "now14",
@@ -40,7 +36,7 @@
     "logo": "logos/now14.png",
     "language": "he",
     "group": "israel",
-    "sources": ["https://r.il.cdn-redge.media/livehls/oil/ch14/live/ch14/live.livx/playlist.m3u8"]
+    "sources": ["https://streams.example/now14.m3u8"]
   },
   {
     "id": "i24news",
@@ -50,7 +46,7 @@
     "logo": "logos/i24news.svg",
     "language": "he",
     "group": "israel",
-    "sources": ["https://i24newshebrew-cdn.encoders.immergo.tv/master.m3u8"]
+    "sources": ["https://streams.example/i24news.m3u8"]
   },
   {
     "id": "say16",
@@ -60,7 +56,7 @@
     "logo": "logos/say16.png",
     "language": "he",
     "group": "israel",
-    "sources": ["https://ch16israel-cdn.encoders.immergo.tv/master.m3u8"]
+    "sources": ["https://streams.example/say16.m3u8"]
   },
   {
     "id": "knesset",
@@ -70,7 +66,7 @@
     "logo": "logos/knesset.png",
     "language": "he",
     "group": "israel",
-    "sources": ["https://kneset.gostreaming.tv/p2-kneset/_definst_/myStream/chunklist.m3u8"]
+    "sources": ["https://streams.example/knesset.m3u8"]
   },
   {
     "id": "makan33",
@@ -80,9 +76,7 @@
     "logo": "logos/makan33.png",
     "language": "ar",
     "group": "israel",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/makan/live.livx/playlist.m3u8"
-    ]
+    "sources": ["https://streams.example/makan33.m3u8"]
   },
   {
     "id": "channel9",
@@ -92,7 +86,7 @@
     "logo": "logos/channel9.png",
     "language": "ru",
     "group": "israel",
-    "sources": ["https://contact.gostreaming.tv/Con-11/index.m3u8"]
+    "sources": ["https://streams.example/channel9.m3u8"]
   },
   {
     "id": "comedy",
@@ -102,10 +96,7 @@
     "logo": "logos/comedy.jpg",
     "language": "he",
     "group": "israel",
-    "sources": [
-      "https://d15ds134q59udk.cloudfront.net/out/v1/fbba879221d045598540ee783b140fe2/index.m3u8",
-      "https://d15ds134q59udk.cloudfront.net/media/3b45de9e-c944-4fdc-a344-7c3042b5b104/profile/1/profileManifest.m3u8?_uid=942a06d5-6c6d-42d3-a980-cd7e46ebb2e7&rK=a2&_did=d08df654dedf5609e7d0943be084337edb50cdd7"
-    ]
+    "sources": ["https://streams.example/comedy.m3u8"]
   },
   {
     "id": "kan-educational",
@@ -125,10 +116,7 @@
     "language": "en",
     "place": "US",
     "group": "world",
-    "sources": [
-      "https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8",
-      "https://d2sybdl23b9psq.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-bocx3i7bjz0dg/CNNFAST_GB.m3u8"
-    ]
+    "sources": ["https://streams.example/cnn-international.m3u8"]
   },
   {
     "id": "bbc-news",
@@ -138,10 +126,7 @@
     "language": "en",
     "place": "GB",
     "group": "world",
-    "sources": [
-      "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_hd_abr_v2.m3u8",
-      "https://pb-iiczlgfysam0q.akamaized.net/v1/amcnetworks_bbcnews_1/samsungheadend_us/latest/main/hls/playlist.m3u8"
-    ]
+    "sources": ["https://streams.example/bbc-news.m3u8"]
   },
   {
     "id": "sky-news",
@@ -161,10 +146,7 @@
     "language": "en",
     "place": "FR",
     "group": "world",
-    "sources": [
-      "https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8",
-      "https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8"
-    ]
+    "sources": ["https://streams.example/france-24.m3u8"]
   },
   {
     "id": "dw",
@@ -174,10 +156,7 @@
     "language": "en",
     "place": "DE",
     "group": "world",
-    "sources": [
-      "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/master.m3u8",
-      "https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/stream05/streamPlaylist.m3u8"
-    ]
+    "sources": ["https://streams.example/dw.m3u8"]
   },
   {
     "id": "euronews",
@@ -187,7 +166,7 @@
     "language": "en",
     "place": "FR",
     "group": "world",
-    "sources": ["https://cdn-euronews.akamaized.net/live/eds/euronews-en/25002/index.m3u8"]
+    "sources": ["https://streams.example/euronews.m3u8"]
   },
   {
     "id": "i24news-en",
@@ -197,10 +176,7 @@
     "language": "en",
     "place": "IL",
     "group": "world",
-    "sources": [
-      "https://i24newsenglish-cdn.encoders.immergo.tv/master.m3u8",
-      "https://hlspackager.akamaized.net/live/DB/i24_ENGLISH/HLS/i24_ENGLISH.m3u8"
-    ]
+    "sources": ["https://streams.example/i24news-en.m3u8"]
   },
   {
     "id": "reuters",
@@ -210,11 +186,7 @@
     "language": "en",
     "place": "GB",
     "group": "world",
-    "sources": [
-      "https://d5bxknkoxytmb.cloudfront.net/playlist/amg00453-reuters-reuters-samsunggb/playlist.m3u8",
-      "https://amg00453-reuters-amg00453c1-samsung-gb-2113.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-samsunggb/playlist.m3u8",
-      "https://amg00453-reuters-amg00453c1-rakuten-uk-2110.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-rakutenuk/playlist.m3u8"
-    ]
+    "sources": ["https://streams.example/reuters.m3u8"]
   },
   {
     "id": "bloomberg",
@@ -224,10 +196,7 @@
     "language": "en",
     "place": "US",
     "group": "world",
-    "sources": [
-      "https://www.bloomberg.com/media-manifest/streams/us.m3u8",
-      "https://www.bloomberg.com/media-manifest/streams/eu.m3u8"
-    ]
+    "sources": ["https://streams.example/bloomberg.m3u8"]
   },
   {
     "id": "yahoo-finance",
@@ -237,10 +206,7 @@
     "language": "en",
     "place": "US",
     "group": "world",
-    "sources": [
-      "https://d1ewctnvcwvvvu.cloudfront.net/playlist.m3u8",
-      "https://yahoo-samsung.amagi.tv/playlist.m3u8"
-    ]
+    "sources": ["https://streams.example/yahoo-finance.m3u8"]
   },
   {
     "id": "nbc-news",
@@ -250,7 +216,7 @@
     "language": "en",
     "place": "US",
     "group": "world",
-    "sources": ["https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master.m3u8"]
+    "sources": ["https://streams.example/nbc-news.m3u8"]
   },
   {
     "id": "abc-news",
@@ -261,7 +227,7 @@
     "place": "US",
     "limits": ["hevc"],
     "group": "world",
-    "sources": ["https://pb-0n3n2ej0w8pl9.akamaized.net/ABCNewsLive_Disney.m3u8"]
+    "sources": ["https://streams.example/abc-news.m3u8"]
   },
   {
     "id": "cbs-news",
@@ -271,9 +237,7 @@
     "language": "en",
     "place": "US",
     "group": "world",
-    "sources": [
-      "https://cbsn-us.cbsnstream.cbsnews.com/out/v1/55a8648e8f134e82a470f83d562deeca/master.m3u8"
-    ]
+    "sources": ["https://streams.example/cbs-news.m3u8"]
   },
   {
     "id": "fox-news",
@@ -284,7 +248,7 @@
     "place": "US",
     "limits": ["no-sound"],
     "group": "world",
-    "sources": ["https://247preview.foxnews.com/hls/live/2020027/fncv3preview/index.m3u8"]
+    "sources": ["https://streams.example/fox-news.m3u8"]
   },
   {
     "id": "livenow-fox",
@@ -294,10 +258,7 @@
     "language": "en",
     "place": "US",
     "group": "world",
-    "sources": [
-      "https://pb-k5p02dtnr2162.akamaized.net/LiveNOW_from_FOX.m3u8",
-      "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg00488-foxdigital-livenowbyfox-lgus/playlist.m3u8"
-    ]
+    "sources": ["https://streams.example/livenow-fox.m3u8"]
   },
   {
     "id": "gb-news",
@@ -307,7 +268,7 @@
     "language": "en",
     "place": "GB",
     "group": "world",
-    "sources": ["https://hlspackager.akamaized.net/live/DB/GB_NEWS/HLS/GB_NEWS.m3u8"]
+    "sources": ["https://streams.example/gb-news.m3u8"]
   },
   {
     "id": "newsmax",
@@ -317,7 +278,7 @@
     "language": "en",
     "place": "US",
     "group": "world",
-    "sources": ["https://nmx1ota.akamaized.net/hls/live/2107010/Live_1/index.m3u8"]
+    "sources": ["https://streams.example/newsmax.m3u8"]
   },
   {
     "id": "nhk-world",
@@ -327,10 +288,7 @@
     "language": "en",
     "place": "JP",
     "group": "world",
-    "sources": [
-      "https://media-tyo.hls.nhkworld.jp/hls/w/live/master.m3u8",
-      "https://masterpl.hls.nhkworld.jp/hls/w/live/smarttv.m3u8"
-    ]
+    "sources": ["https://streams.example/nhk-world.m3u8"]
   },
   {
     "id": "cna",
@@ -340,7 +298,7 @@
     "language": "en",
     "place": "SG",
     "group": "world",
-    "sources": ["https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8"]
+    "sources": ["https://streams.example/cna.m3u8"]
   },
   {
     "id": "al-arabiya",
@@ -350,7 +308,7 @@
     "language": "en",
     "place": "SA",
     "group": "world",
-    "sources": ["https://live.alarabiya.net/alarabiapublish/english/playlist_dvr.m3u8"]
+    "sources": ["https://streams.example/al-arabiya.m3u8"]
   },
   {
     "id": "rt",
@@ -360,10 +318,7 @@
     "language": "en",
     "place": "RU",
     "group": "world",
-    "sources": [
-      "https://rt-glb.rttv.com/dvr/rtnews/playlist.m3u8",
-      "https://rt-glb.rttv.com/live/rtnews/playlist_4500Kb.m3u8"
-    ]
+    "sources": ["https://streams.example/rt.m3u8"]
   },
   {
     "id": "al-jazeera",
@@ -373,10 +328,7 @@
     "language": "en",
     "place": "QA",
     "group": "world",
-    "sources": [
-      "https://live-hls-web-aje-fa.thehlive.com/AJE/index.m3u8",
-      "https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8"
-    ]
+    "sources": ["https://streams.example/al-jazeera.m3u8"]
   },
   {
     "id": "al-arabiya-arabic",
@@ -387,7 +339,7 @@
     "language": "ar",
     "place": "SA",
     "group": "arabic",
-    "sources": ["https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8"]
+    "sources": ["https://streams.example/al-arabiya-arabic.m3u8"]
   },
   {
     "id": "sky-news-arabia",
@@ -398,7 +350,7 @@
     "language": "ar",
     "place": "AE",
     "group": "arabic",
-    "sources": ["https://stream.skynewsarabia.com/hls/sna.m3u8"]
+    "sources": ["https://streams.example/sky-news-arabia.m3u8"]
   },
   {
     "id": "asharq-news",
@@ -409,7 +361,7 @@
     "language": "ar",
     "place": "SA",
     "group": "arabic",
-    "sources": ["https://live-news.asharq.com/asharq.m3u8"]
+    "sources": ["https://streams.example/asharq-news.m3u8"]
   },
   {
     "id": "bbc-arabic",
@@ -420,9 +372,7 @@
     "language": "ar",
     "place": "GB",
     "group": "arabic",
-    "sources": [
-      "https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_arabic_tv/mobile_wifi_main_hd_abr_v2.m3u8"
-    ]
+    "sources": ["https://streams.example/bbc-arabic.m3u8"]
   },
   {
     "id": "france-24-ar",
@@ -433,10 +383,7 @@
     "language": "ar",
     "place": "FR",
     "group": "arabic",
-    "sources": [
-      "https://live.france24.com/hls/live/2037222/F24_AR_HI_HLS/master_5000.m3u8",
-      "https://live.france24.com/hls/live/2037222-b/F24_AR_HI_HLS/master_5000.m3u8"
-    ]
+    "sources": ["https://streams.example/france-24-ar.m3u8"]
   },
   {
     "id": "i24news-ar",
@@ -447,7 +394,7 @@
     "language": "ar",
     "place": "IL",
     "group": "arabic",
-    "sources": ["https://hlspackager.akamaized.net/live/DB/i24_ARABIC/HLS/i24_ARABIC.m3u8"]
+    "sources": ["https://streams.example/i24news-ar.m3u8"]
   },
   {
     "id": "dw-arabic",
@@ -458,7 +405,7 @@
     "language": "ar",
     "place": "DE",
     "group": "arabic",
-    "sources": ["https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/master.m3u8"]
+    "sources": ["https://streams.example/dw-arabic.m3u8"]
   },
   {
     "id": "al-arabiya-business",
@@ -469,7 +416,7 @@
     "language": "ar",
     "place": "SA",
     "group": "arabic",
-    "sources": ["https://live.alarabiya.net/alarabiapublish/aswaaq.smil/playlist.m3u8"]
+    "sources": ["https://streams.example/al-arabiya-business.m3u8"]
   },
   {
     "id": "trt-arabi",
@@ -480,7 +427,7 @@
     "language": "ar",
     "place": "TR",
     "group": "arabic",
-    "sources": ["https://tv-trtarabi.medya.trt.com.tr/master.m3u8"]
+    "sources": ["https://streams.example/trt-arabi.m3u8"]
   },
   {
     "id": "al-jazeera-arabic",
@@ -491,10 +438,7 @@
     "language": "ar",
     "place": "QA",
     "group": "arabic",
-    "sources": [
-      "https://live-hls-web-aja.getaj.net/AJA/index.m3u8",
-      "https://live-hls-web-aja-fa.thehlive.com/AJA/index.m3u8"
-    ]
+    "sources": ["https://streams.example/al-jazeera-arabic.m3u8"]
   },
   {
     "id": "dw-russian",
@@ -505,7 +449,7 @@
     "language": "ru",
     "place": "DE",
     "group": "languages",
-    "sources": ["https://dwamdstream110.akamaized.net/hls/live/2017971/dwstream110/master.m3u8"]
+    "sources": ["https://streams.example/dw-russian.m3u8"]
   },
   {
     "id": "current-time",
@@ -516,7 +460,7 @@
     "language": "ru",
     "place": "CZ",
     "group": "languages",
-    "sources": ["https://rfe-ingest.akamaized.net/hls/live/2033043/tvmc05/master.m3u8"]
+    "sources": ["https://streams.example/current-time.m3u8"]
   },
   {
     "id": "euronews-ru",
@@ -527,7 +471,7 @@
     "language": "ru",
     "place": "FR",
     "group": "languages",
-    "sources": ["https://cdn-euronews.akamaized.net/live/eds/euronews-ru/25071/index.m3u8"]
+    "sources": ["https://streams.example/euronews-ru.m3u8"]
   },
   {
     "id": "france-24-fr",
@@ -537,10 +481,7 @@
     "language": "fr",
     "place": "FR",
     "group": "languages",
-    "sources": [
-      "https://live.france24.com/hls/live/2037179/F24_FR_HI_HLS/master_5000.m3u8",
-      "https://live.france24.com/hls/live/2037179-b/F24_FR_HI_HLS/master_5000.m3u8"
-    ]
+    "sources": ["https://streams.example/france-24-fr.m3u8"]
   },
   {
     "id": "bfm-tv",
@@ -550,7 +491,7 @@
     "language": "fr",
     "place": "FR",
     "group": "languages",
-    "sources": ["https://live-cdn-stream-euw1.bfmtv.bct.nextradiotv.com/master.m3u8"]
+    "sources": ["https://streams.example/bfm-tv.m3u8"]
   },
   {
     "id": "bfm-business",
@@ -560,7 +501,7 @@
     "language": "fr",
     "place": "FR",
     "group": "languages",
-    "sources": ["https://live-cdn-stream-euw1.bfmb.bct.nextradiotv.com/master.m3u8"]
+    "sources": ["https://streams.example/bfm-business.m3u8"]
   },
   {
     "id": "i24news-fr",
@@ -571,7 +512,7 @@
     "language": "fr",
     "place": "IL",
     "group": "languages",
-    "sources": ["https://i24newsfrench-cdn.encoders.immergo.tv/master.m3u8"]
+    "sources": ["https://streams.example/i24news-fr.m3u8"]
   },
   {
     "id": "euronews-fr",
@@ -582,9 +523,7 @@
     "language": "fr",
     "place": "FR",
     "group": "languages",
-    "sources": [
-      "https://2f6c5bf4.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmxheHhUVi1ldV9FdXJvbmV3c0ZyYW5jYWlzX0hMUw/playlist.m3u8"
-    ]
+    "sources": ["https://streams.example/euronews-fr.m3u8"]
   },
   {
     "id": "africanews-fr",
@@ -595,7 +534,7 @@
     "language": "fr",
     "place": "CG",
     "group": "languages",
-    "sources": ["https://cdn-euronews.akamaized.net/live/eds/africanews-fr/25050/index.m3u8"]
+    "sources": ["https://streams.example/africanews-fr.m3u8"]
   },
   {
     "id": "rtve-24h",
@@ -605,10 +544,7 @@
     "language": "es",
     "place": "ES",
     "group": "languages",
-    "sources": [
-      "https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8",
-      "https://ztnr.rtve.es/ztnr/1694255.m3u8"
-    ]
+    "sources": ["https://streams.example/rtve-24h.m3u8"]
   },
   {
     "id": "cnn-espanol",
@@ -618,9 +554,7 @@
     "language": "es",
     "place": "US",
     "group": "languages",
-    "sources": [
-      "https://amg00803-cnnfast-amg00803c3-lg-es-5477.playouts.now.amagi.tv/playlist.m3u8"
-    ]
+    "sources": ["https://streams.example/cnn-espanol.m3u8"]
   },
   {
     "id": "france-24-es",
@@ -631,10 +565,7 @@
     "language": "es",
     "place": "FR",
     "group": "languages",
-    "sources": [
-      "https://live.france24.com/hls/live/2037220/F24_ES_HI_HLS/master_5000.m3u8",
-      "https://live.france24.com/hls/live/2037220-b/F24_ES_HI_HLS/master_5000.m3u8"
-    ]
+    "sources": ["https://streams.example/france-24-es.m3u8"]
   },
   {
     "id": "dw-spanish",
@@ -645,7 +576,7 @@
     "language": "es",
     "place": "DE",
     "group": "languages",
-    "sources": ["https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8"]
+    "sources": ["https://streams.example/dw-spanish.m3u8"]
   },
   {
     "id": "iran-international",
@@ -655,9 +586,7 @@
     "language": "fa",
     "place": "IR",
     "group": "languages",
-    "sources": [
-      "https://hlspackager.akamaized.net/live/DB/IRAN_INTERNATIONAL/HLS/IRAN_INTERNATIONAL.m3u8"
-    ]
+    "sources": ["https://streams.example/iran-international.m3u8"]
   },
   {
     "id": "bbc-persian",
@@ -667,9 +596,7 @@
     "language": "fa",
     "place": "IR",
     "group": "languages",
-    "sources": [
-      "https://vs-hls-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_persian_tv/mobile_wifi_main_hd_abr_v2.m3u8"
-    ]
+    "sources": ["https://streams.example/bbc-persian.m3u8"]
   },
   {
     "id": "voa-persian",
@@ -679,7 +606,7 @@
     "language": "fa",
     "place": "IR",
     "group": "languages",
-    "sources": ["https://voa-ingest.akamaized.net/hls/live/2033876/tvmc07/playlist.m3u8"]
+    "sources": ["https://streams.example/voa-persian.m3u8"]
   },
   {
     "id": "trt-haber",
@@ -689,7 +616,7 @@
     "language": "tr",
     "place": "TR",
     "group": "languages",
-    "sources": ["https://tv-trthaber.medya.trt.com.tr/master.m3u8"]
+    "sources": ["https://streams.example/trt-haber.m3u8"]
   },
   {
     "id": "halk-tv",
@@ -699,7 +626,7 @@
     "language": "tr",
     "place": "TR",
     "group": "languages",
-    "sources": ["https://halktv-live.daioncdn.net/halktv/halktv.m3u8"]
+    "sources": ["https://streams.example/halk-tv.m3u8"]
   },
   {
     "id": "tagesschau24",
@@ -709,9 +636,7 @@
     "language": "de",
     "place": "DE",
     "group": "languages",
-    "sources": [
-      "https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8"
-    ]
+    "sources": ["https://streams.example/tagesschau24.m3u8"]
   },
   {
     "id": "rai-news-24",
@@ -721,7 +646,7 @@
     "language": "it",
     "place": "IT",
     "group": "languages",
-    "sources": ["https://d3k8wzt41aflvx.cloudfront.net/RAINEWS24/Live.m3u8"]
+    "sources": ["https://streams.example/rai-news-24.m3u8"]
   },
   {
     "id": "bundestag",
@@ -733,7 +658,7 @@
     "place": "DE",
     "limits": ["low-quality"],
     "group": "parliaments",
-    "sources": ["https://cldf-hlsgw.r53.cdn.tv1.eu/1000153copo/hk1.m3u8"]
+    "sources": ["https://streams.example/bundestag.m3u8"]
   },
   {
     "id": "lcp-france",
@@ -744,7 +669,7 @@
     "language": "fr",
     "place": "FR",
     "group": "parliaments",
-    "sources": ["https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/lcp/live.livx/playlist.m3u8"]
+    "sources": ["https://streams.example/lcp-france.m3u8"]
   },
   {
     "id": "senate-italy",
@@ -755,7 +680,7 @@
     "language": "it",
     "place": "IT",
     "group": "parliaments",
-    "sources": ["https://senato-live.morescreens.com/SENATO_1_001/playlist.m3u8"]
+    "sources": ["https://streams.example/senate-italy.m3u8"]
   },
   {
     "id": "congress-spain",
@@ -766,9 +691,7 @@
     "language": "es",
     "place": "ES",
     "group": "parliaments",
-    "sources": [
-      "https://congresodirecto.akamaized.net/hls/live/2037973/canalparlamento/master.m3u8"
-    ]
+    "sources": ["https://streams.example/congress-spain.m3u8"]
   },
   {
     "id": "tweede-kamer",
@@ -779,10 +702,7 @@
     "language": "nl",
     "place": "NL",
     "group": "parliaments",
-    "sources": [
-      "https://livestreaming.b67buv2.tweedekamer.nl/live/plenairezaal/index.m3u8?hd=1&keyframes=1&subtitles=live",
-      "https://livestreaming.b67buv2.tweedekamer.nl/live/evenementenkanaal/index.m3u8?hd=1&keyframes=1&subtitles=live"
-    ]
+    "sources": ["https://streams.example/tweede-kamer.m3u8"]
   },
   {
     "id": "lok-sabha-india",
@@ -793,9 +713,7 @@
     "language": "hi",
     "place": "IN",
     "group": "parliaments",
-    "sources": [
-      "https://d2lk5u59tns74c.cloudfront.net/out/v1/fff8f20221d5456e8922e689d71dedc3/index.m3u8"
-    ]
+    "sources": ["https://streams.example/lok-sabha-india.m3u8"]
   },
   {
     "id": "rajya-sabha-india",
@@ -806,9 +724,7 @@
     "language": "hi",
     "place": "IN",
     "group": "parliaments",
-    "sources": [
-      "https://d2lk5u59tns74c.cloudfront.net/out/v1/e4182054dce340da9e0ff38b6b3658a4/index.m3u8"
-    ]
+    "sources": ["https://streams.example/rajya-sabha-india.m3u8"]
   },
   {
     "id": "radio-galgalatz",
@@ -818,7 +734,7 @@
     "logo": "logos/radio-galgalatz.png",
     "language": "he",
     "group": "radio-national",
-    "sources": ["https://api.bynetcdn.com/Redirector/glz/glglz/ICE-LIVE"]
+    "sources": ["https://streams.example/radio-galgalatz.mp3"]
   },
   {
     "id": "radio-kan-bet",
@@ -828,9 +744,7 @@
     "logo": "logos/radio-kan-bet.png",
     "language": "he",
     "group": "radio-national",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/radio/kan_reshet_bet/live.livx/playlist.m3u8?renditions&fmp4"
-    ]
+    "sources": ["https://streams.example/radio-kan-bet.m3u8"]
   },
   {
     "id": "radio-galei-zahal",
@@ -840,7 +754,7 @@
     "logo": "logos/radio-galei-zahal.jpg",
     "language": "he",
     "group": "radio-national",
-    "sources": ["https://glzwizzlv.bynetcdn.com/glz_mp3"]
+    "sources": ["https://streams.example/radio-galei-zahal.mp3"]
   },
   {
     "id": "radio-kan-gimel",
@@ -850,9 +764,7 @@
     "logo": "logos/radio-kan-gimel.png",
     "language": "he",
     "group": "radio-national",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/radio/kan_gimel/live.livx/playlist.m3u8?renditions&fmp4"
-    ]
+    "sources": ["https://streams.example/radio-kan-gimel.m3u8"]
   },
   {
     "id": "radio-kan-88",
@@ -862,9 +774,7 @@
     "logo": "logos/radio-kan-88.svg",
     "language": "he",
     "group": "radio-national",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/radio/kan_88/live.livx/playlist.m3u8?renditions&fmp4"
-    ]
+    "sources": ["https://streams.example/radio-kan-88.m3u8"]
   },
   {
     "id": "radio-kan-tarbut",
@@ -874,9 +784,7 @@
     "logo": "logos/radio-kan-tarbut.png",
     "language": "he",
     "group": "radio-national",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/radio/kan_tarbut/live.livx/playlist.m3u8?renditions&fmp4"
-    ]
+    "sources": ["https://streams.example/radio-kan-tarbut.m3u8"]
   },
   {
     "id": "radio-kan-classical",
@@ -886,9 +794,7 @@
     "logo": "logos/radio-kan-classical.png",
     "language": "he",
     "group": "radio-national",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/radio/kan_kol_hamuzika/live.livx/playlist.m3u8?renditions&fmp4"
-    ]
+    "sources": ["https://streams.example/radio-kan-classical.m3u8"]
   },
   {
     "id": "radio-kan-moreshet",
@@ -898,9 +804,7 @@
     "logo": "logos/radio-kan-moreshet.png",
     "language": "he",
     "group": "radio-national",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/radio/kan_moreshet/live.livx/playlist.m3u8?renditions&fmp4"
-    ]
+    "sources": ["https://streams.example/radio-kan-moreshet.m3u8"]
   },
   {
     "id": "radio-kan-reka",
@@ -910,9 +814,7 @@
     "logo": "logos/radio-kan-reka.png",
     "language": "he",
     "group": "radio-national",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/radio/kan_reka/live.livx/playlist.m3u8?renditions&fmp4"
-    ]
+    "sources": ["https://streams.example/radio-kan-reka.m3u8"]
   },
   {
     "id": "radio-eco99",
@@ -923,7 +825,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://eco01.livecdn.biz/ecolive/99fm_aac/icecast.audio"]
+    "sources": ["https://streams.example/radio-eco99.mp3"]
   },
   {
     "id": "radio-103fm",
@@ -934,7 +836,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/103FM/Live/icecast.audio"]
+    "sources": ["https://streams.example/radio-103fm.mp3"]
   },
   {
     "id": "radio-galei-israel",
@@ -944,7 +846,7 @@
     "logo": "logos/radio-galei-israel.png",
     "language": "he",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Galei_Israel/Live/icecast.audio"]
+    "sources": ["https://streams.example/radio-galei-israel.mp3"]
   },
   {
     "id": "radio-radius-100",
@@ -955,7 +857,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Radios_100FM_Website/Audio/icecast.audio"]
+    "sources": ["https://streams.example/radio-radius-100.mp3"]
   },
   {
     "id": "radio-kol-chai",
@@ -966,7 +868,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://live.kcm.fm/live-new"]
+    "sources": ["https://streams.example/radio-kol-chai.mp3"]
   },
   {
     "id": "radio-kol-barama",
@@ -976,7 +878,7 @@
     "logo": "logos/radio-kol-barama.png",
     "language": "he",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Kol_Barama/Live_Audio/icecast.audio"]
+    "sources": ["https://streams.example/radio-kol-barama.mp3"]
   },
   {
     "id": "radio-tel-aviv-102",
@@ -987,7 +889,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://102.livecdn.biz/102fm_aac"]
+    "sources": ["https://streams.example/radio-tel-aviv-102.mp3"]
   },
   {
     "id": "radio-jerusalem",
@@ -998,7 +900,7 @@
     "language": "he",
     "place": "jerusalem",
     "group": "radio-regional",
-    "sources": ["https://radio.streamgates.net/stream/101fm"]
+    "sources": ["https://streams.example/radio-jerusalem.mp3"]
   },
   {
     "id": "radio-lev-hamedina",
@@ -1009,7 +911,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Lev_Hamedina/Audio/icecast.audio"]
+    "sources": ["https://streams.example/radio-lev-hamedina.mp3"]
   },
   {
     "id": "radio-90",
@@ -1020,7 +922,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Emtza_Haderech/Live_Audio/icecast.audio"]
+    "sources": ["https://streams.example/radio-90.mp3"]
   },
   {
     "id": "radio-tzafon-1045",
@@ -1031,7 +933,7 @@
     "language": "he",
     "place": "north",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Tzafon_NonStop/Live_Audio/icecast.audio"]
+    "sources": ["https://streams.example/radio-tzafon-1045.mp3"]
   },
   {
     "id": "radio-hatachana",
@@ -1042,7 +944,7 @@
     "language": "he",
     "place": "north",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Hatahana_1015/Live_Audio/icecast.audio"]
+    "sources": ["https://streams.example/radio-hatachana.mp3"]
   },
   {
     "id": "radio-kol-rega",
@@ -1053,7 +955,7 @@
     "language": "he",
     "place": "north",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Kol_Rega/Live_Audio/icecast.audio"]
+    "sources": ["https://streams.example/radio-kol-rega.mp3"]
   },
   {
     "id": "radio-darom-97",
@@ -1064,7 +966,7 @@
     "language": "he",
     "place": "south",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Darom_97FM/Live/icecast.audio"]
+    "sources": ["https://streams.example/radio-darom-97.mp3"]
   },
   {
     "id": "radio-darom-1015",
@@ -1075,7 +977,7 @@
     "language": "he",
     "place": "south",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Darom_1015FM/Live/icecast.audio"]
+    "sources": ["https://streams.example/radio-darom-1015.mp3"]
   },
   {
     "id": "radio-haifa",
@@ -1086,7 +988,7 @@
     "language": "he",
     "place": "haifa",
     "group": "radio-regional",
-    "sources": ["https://cdn88.mediacast.co.il/1075-hfa-live/radiohaifa/icecast.audio"]
+    "sources": ["https://streams.example/radio-haifa.mp3"]
   },
   {
     "id": "radio-eilat",
@@ -1097,7 +999,7 @@
     "language": "he",
     "place": "south",
     "group": "radio-regional",
-    "sources": ["https://cdn.cybercdn.live/Eilat_Radio/Live/icecast.audio"]
+    "sources": ["https://streams.example/radio-eilat.mp3"]
   },
   {
     "id": "radio-kol-kinneret",
@@ -1108,7 +1010,7 @@
     "language": "he",
     "place": "north",
     "group": "radio-regional",
-    "sources": ["https://radio.streamgates.net/stream/kinneret"]
+    "sources": ["https://streams.example/radio-kol-kinneret.mp3"]
   },
   {
     "id": "radio-kol-yezreel",
@@ -1119,7 +1021,7 @@
     "language": "he",
     "place": "north",
     "group": "radio-regional",
-    "sources": ["https://radio.streamgates.net/stream/yezreel"]
+    "sources": ["https://streams.example/radio-kol-yezreel.mp3"]
   },
   {
     "id": "radio-kol-hashfela",
@@ -1130,7 +1032,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://radio.streamgates.net/stream/1036kh"]
+    "sources": ["https://streams.example/radio-kol-hashfela.mp3"]
   },
   {
     "id": "radio-nostalgia-963",
@@ -1141,7 +1043,7 @@
     "language": "he",
     "place": "center",
     "group": "radio-regional",
-    "sources": ["https://cdna.streamgates.net/radios-audio/Nostalgia_963fm/icecast.audio"]
+    "sources": ["https://streams.example/radio-nostalgia-963.mp3"]
   },
   {
     "id": "radio-hamesh-995",
@@ -1152,7 +1054,7 @@
     "language": "he",
     "place": "haifa",
     "group": "radio-regional",
-    "sources": ["https://995.livecdn.biz/995fm"]
+    "sources": ["https://streams.example/radio-hamesh-995.mp3"]
   },
   {
     "id": "radio-kzradio",
@@ -1162,7 +1064,7 @@
     "logo": "logos/radio-kzradio.png",
     "language": "he",
     "group": "radio-regional",
-    "sources": ["https://kzradio.mediacast.co.il/kzradio_live/kzradio/icecast.audio"]
+    "sources": ["https://streams.example/radio-kzradio.mp3"]
   },
   {
     "id": "radio-kol-galim",
@@ -1172,7 +1074,7 @@
     "logo": "logos/radio-kol-galim.png",
     "language": "he",
     "group": "radio-regional",
-    "sources": ["https://live.ecast.co.il/stream/galimlive"]
+    "sources": ["https://streams.example/radio-kol-galim.mp3"]
   },
   {
     "id": "radio-makan",
@@ -1182,9 +1084,7 @@
     "logo": "logos/makan33.png",
     "language": "ar",
     "group": "radio-languages",
-    "sources": [
-      "https://kancdn.medonecdn.net/livehls/oil/kancdn-live/live/radio/radio_makan/live.livx/playlist.m3u8?renditions&fmp4"
-    ]
+    "sources": ["https://streams.example/radio-makan.m3u8"]
   },
   {
     "id": "radio-ashams",
@@ -1194,7 +1094,7 @@
     "logo": "logos/radio-ashams.png",
     "language": "ar",
     "group": "radio-languages",
-    "sources": ["https://cdna.streamgates.net/Ashams/Live/icecast.audio"]
+    "sources": ["https://streams.example/radio-ashams.mp3"]
   },
   {
     "id": "radio-nas",
@@ -1204,7 +1104,7 @@
     "logo": "logos/radio-nas.jpg",
     "language": "ar",
     "group": "radio-languages",
-    "sources": ["https://live1.nasapp.net/nas/live_audio.m3u8"]
+    "sources": ["https://streams.example/radio-nas.m3u8"]
   },
   {
     "id": "radio-pervoye-891",
@@ -1214,7 +1114,7 @@
     "logo": "logos/radio-pervoye-891.png",
     "language": "ru",
     "group": "radio-languages",
-    "sources": ["https://cdn.cybercdn.live/Pervoia/Audio/icecast.audio"]
+    "sources": ["https://streams.example/radio-pervoye-891.mp3"]
   },
   {
     "id": "radio-bbc-world-service",
@@ -1224,7 +1124,7 @@
     "language": "en",
     "place": "GB",
     "group": "radio-world",
-    "sources": ["https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"]
+    "sources": ["https://streams.example/radio-bbc-world-service.mp3"]
   },
   {
     "id": "radio-npr",
@@ -1234,7 +1134,7 @@
     "language": "en",
     "place": "US",
     "group": "radio-world",
-    "sources": ["https://npr-ice.streamguys1.com/live.mp3"]
+    "sources": ["https://streams.example/radio-npr.mp3"]
   },
   {
     "id": "radio-lbc",
@@ -1243,7 +1143,7 @@
     "logo": "logos/radio-lbc.svg",
     "place": "GB",
     "group": "radio-world",
-    "sources": ["https://media-ssl.musicradio.com/LBCUK"]
+    "sources": ["https://streams.example/radio-lbc.mp3"]
   },
   {
     "id": "radio-lbc-news",
@@ -1252,7 +1152,7 @@
     "logo": "logos/radio-lbc-news.png",
     "place": "GB",
     "group": "radio-world",
-    "sources": ["https://media-ssl.musicradio.com/LBCNewsUK"]
+    "sources": ["https://streams.example/radio-lbc-news.mp3"]
   },
   {
     "id": "radio-times",
@@ -1261,7 +1161,7 @@
     "logo": "logos/radio-times.png",
     "place": "GB",
     "group": "radio-world",
-    "sources": ["https://timesradio.wireless.radio/stream"]
+    "sources": ["https://streams.example/radio-times.mp3"]
   },
   {
     "id": "radio-bloomberg",
@@ -1270,7 +1170,7 @@
     "logo": "logos/radio-bloomberg.png",
     "place": "US",
     "group": "radio-world",
-    "sources": ["https://playerservices.streamtheworld.com/api/livestream-redirect/WBBRAMAAC.aac"]
+    "sources": ["https://streams.example/radio-bloomberg.mp3"]
   },
   {
     "id": "radio-wnyc",
@@ -1279,7 +1179,7 @@
     "logo": "logos/radio-wnyc.svg",
     "place": "US",
     "group": "radio-world",
-    "sources": ["https://fm939.wnyc.org/wnycfm-web"]
+    "sources": ["https://streams.example/radio-wnyc.mp3"]
   },
   {
     "id": "radio-cbc-one",
@@ -1288,7 +1188,7 @@
     "logo": "logos/radio-cbc-one.svg",
     "place": "CA",
     "group": "radio-world",
-    "sources": ["https://cbcradiolive.akamaized.net/hls/live/2041036/ES_R1ETR/master.m3u8"]
+    "sources": ["https://streams.example/radio-cbc-one.m3u8"]
   },
   {
     "id": "radio-abc-newsradio",
@@ -1297,7 +1197,7 @@
     "logo": "logos/radio-abc-newsradio.png",
     "place": "AU",
     "group": "radio-world",
-    "sources": ["https://mediaserviceslive.akamaized.net/hls/live/2038311/newsradio/master.m3u8"]
+    "sources": ["https://streams.example/radio-abc-newsradio.m3u8"]
   },
   {
     "id": "radio-franceinfo",
@@ -1307,7 +1207,7 @@
     "language": "fr",
     "place": "FR",
     "group": "radio-world",
-    "sources": ["https://icecast.radiofrance.fr/franceinfo-midfi.mp3"]
+    "sources": ["https://streams.example/radio-franceinfo.mp3"]
   },
   {
     "id": "radio-rfi",
@@ -1317,7 +1217,7 @@
     "language": "fr",
     "place": "FR",
     "group": "radio-world",
-    "sources": ["https://rfimonde64k.ice.infomaniak.ch/rfimonde-64.mp3"]
+    "sources": ["https://streams.example/radio-rfi.mp3"]
   },
   {
     "id": "radio-dlf",
@@ -1327,7 +1227,7 @@
     "language": "de",
     "place": "DE",
     "group": "radio-world",
-    "sources": ["https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3"]
+    "sources": ["https://streams.example/radio-dlf.mp3"]
   },
   {
     "id": "radio-rne",
@@ -1337,6 +1237,6 @@
     "language": "es",
     "place": "ES",
     "group": "radio-world",
-    "sources": ["https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8"]
+    "sources": ["https://streams.example/radio-rne.m3u8"]
   }
 ]

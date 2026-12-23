@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { isRadio } from './channels/isRadio';
-import type { Channel } from './channels';
+import type { CatalogChannel, Channel } from './channels';
 import { startPicks } from './channels/startPicks';
 import type { ChannelKind } from './channels/channelKinds';
 import { AppHeader } from './components/AppHeader';
@@ -9,7 +9,6 @@ import { ChannelPanel } from './components/ChannelPanel';
 import { EmptyStage } from './components/EmptyStage';
 import { PlayerActions } from './components/PlayerActions';
 import { useActiveChannel } from './hooks/useActiveChannel';
-import { useCatalog } from './hooks/useCatalog';
 import { useChannelChoice } from './hooks/useChannelChoice';
 import { useChannelLists } from './hooks/useChannelLists';
 import { useBigScreen } from './hooks/useBigScreen';
@@ -28,9 +27,13 @@ import { MultiViewGrid } from './multiview/MultiViewGrid';
 import { Player } from './player/Player';
 import styles from './App.module.css';
 
-export function App() {
+interface AppProps {
+  /** The channel list; never empty. */
+  catalogChannels: readonly CatalogChannel[];
+}
+
+export function App({ catalogChannels }: AppProps) {
   const { t, language } = useI18n();
-  const catalogChannels = useCatalog();
   const [activeChannelId, selectChannel] = useActiveChannel();
   const { favoriteIds, toggleFavorite } = useFavorites();
   const { customChannels, addCustomChannel, removeCustomChannel } = useCustomChannels();

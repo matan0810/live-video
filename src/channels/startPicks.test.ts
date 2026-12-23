@@ -3,7 +3,7 @@ import type { Language } from '../i18n/strings';
 import { STRINGS } from '../i18n/strings';
 import { buildSections } from './buildSections';
 import { sectionsOfKind, type ChannelKind } from './channelKinds';
-import { bundledChannels } from './index';
+import { sampleChannels } from '../../tests/fixtures/sampleChannels';
 import { START_PICKS, startPicks } from './startPicks';
 
 function picks(
@@ -18,14 +18,14 @@ function picks(
     kind?: ChannelKind;
   } = {},
 ) {
-  const sections = buildSections(bundledChannels, [], favorites, STRINGS[language], language);
+  const sections = buildSections(sampleChannels, [], favorites, STRINGS[language], language);
   return startPicks(sectionsOfKind(sections, kind), language, new Set(unavailable)).map(
     (channel) => channel.id,
   );
 }
-const channel = (id: string) => bundledChannels.find((entry) => entry.id === id);
+const channel = (id: string) => sampleChannels.find((entry) => entry.id === id);
 
-describe('startPicks (the real channel list)', () => {
+describe('startPicks (a full list)', () => {
   it('offers playable Israeli channels to a Hebrew viewer', () => {
     const ids = picks('he');
     expect(ids).toHaveLength(START_PICKS);

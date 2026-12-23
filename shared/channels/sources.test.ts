@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isHlsSource, isStreamSource, resolveStreamUrl } from './sources';
 
-const MAKO = 'mako:/stream/hls/live/2033791/k12n12wad/index.m3u8';
+const MAKO = 'mako:/stream/hls/live/1/demo/index.m3u8';
 
 function fakeFetch(status: number, body: unknown): typeof fetch {
   return async () => new Response(JSON.stringify(body), { status });
@@ -28,7 +28,7 @@ describe('isHlsSource', () => {
     ['https://a.example/LIVE.M3U8', true],
     [MAKO, true],
     ['https://eco01.livecdn.biz/ecolive/99fm_aac/icecast.audio', false],
-    ['https://npr-ice.streamguys1.com/live.mp3', false],
+    ['https://radio.example/live.mp3', false],
     ['https://a.example/m3u8/stream', false],
     ['https://a.example/x.mp3?file=.m3u8', false],
   ])('%s → %s', (value, expected) => {
@@ -46,7 +46,7 @@ describe('resolveStreamUrl', () => {
   it('adds a fresh ticket to mako sources', async () => {
     const fetcher = fakeFetch(200, { tickets: [{ ticket: 'hdnea=st%3D1~exp%3D2' }] });
     await expect(resolveStreamUrl(MAKO, fetcher)).resolves.toBe(
-      'https://mako-streaming.akamaized.net/stream/hls/live/2033791/k12n12wad/index.m3u8?hdnea=st%3D1~exp%3D2',
+      'https://mako-streaming.akamaized.net/stream/hls/live/1/demo/index.m3u8?hdnea=st%3D1~exp%3D2',
     );
   });
 

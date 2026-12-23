@@ -2,7 +2,7 @@
 
 OnAir (repository `live-video`) is a personal site for watching live news channels on one
 page: a static React site on GitHub
-Pages, with an optional Cloudflare Worker for the remote channel list, viewer reports and
+Pages, with a Cloudflare Worker for the channel list, viewer reports and
 the admin area. Live at https://matan0810.github.io/live-video.
 
 This file is binding. Follow it on every task, in every session.
@@ -72,8 +72,9 @@ If `master` has commits that `dev` lacks, stop and tell the owner; that should n
    the checks green.
 4. **Test.** All of these, every time:
    - `npm run check` passes (types, ESLint, Prettier, unit tests).
-   - New logic gets a unit test next to it (`*.test.ts`). Logic that reads real data (the
-     channel list, a playlist) is tested against the real data too, not only a sample.
+   - New logic gets a unit test next to it (`*.test.ts`). Logic that reads the channel
+     list is tested against the full sample list (`tests/fixtures`), logic that reads other real
+     data (a playlist) against the real data too.
    - A bug fix starts with a test that fails without the fix.
    - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend
      `tests/e2e/smoke.mjs` for new screens or flows), and look at screenshots: desktop
@@ -164,14 +165,16 @@ soon as a fixed version exists, and never downgrade a tool to an old major to si
 
 Semantic versioning, `MAJOR.MINOR.PATCH`:
 
-| Bump    | When                                                     | Example                                             |
-| ------- | -------------------------------------------------------- | --------------------------------------------------- |
-| `patch` | Fixes, and any change to the channel list                | a channel added or removed, a link or logo replaced |
-| `minor` | A new or changed feature of the site that viewers notice | a new button, a new screen, a change to the player  |
-| `major` | A break with the past                                    | saved favourites or channels reset                  |
+| Bump    | When                                                     | Example                                            |
+| ------- | -------------------------------------------------------- | -------------------------------------------------- |
+| `patch` | Fixes, and new logo files                                | a bug fixed, a logo added or replaced              |
+| `minor` | A new or changed feature of the site that viewers notice | a new button, a new screen, a change to the player |
+| `major` | A break with the past                                    | saved favourites or channels reset                 |
 
-Channels are content, not features: adding, removing or updating channels, links and logos
-is always a `patch`, even when viewers notice it (the owner's rule).
+Channels are content, not features. The list is not in the code (DESIGN.md, section 4), so
+changing it needs no version. **Never put a channel's link in the repository**, not in code,
+tests, docs or issues (the owner's rule). A session cannot save to the Worker: give the owner
+the channel's details to enter in the admin area.
 
 The version lives in `package.json` and `package-lock.json` (kept in step by
 `npm run bump` and checked by a test) and is shown in the site's header. Past releases,
@@ -192,10 +195,9 @@ cannot push tags, so never try.
       `git log origin/master..origin/dev`, plus any lines marked live without a version.
       If it is empty there is nothing to release: say so.
 - [ ] Pick the bump by section 7 and tell the owner which one and why.
-- [ ] Bring the admin's latest channel list into the code first: a release's list replaces
-      a list saved on an older version, so anything not synced would disappear for viewers.
-      Run `API_URL=<worker url> node scripts/sync-channels.ts`, review the diff, run the
-      checks and commit it (`Sync channels from the admin area`) before bumping.
+- [ ] The channel list is not part of a release: it lives in the Worker's storage, and the
+      deploy only publishes a copy of it. New logo files go out with a release first, and only
+      then are named in the admin area.
 
 ### Release
 

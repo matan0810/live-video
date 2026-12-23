@@ -1,16 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { Report } from '../../shared/reports';
-import { ApiError, fetchRemoteChannels, fetchReports, saveChannels } from '../api/client';
-import { bundledChannels } from '../channels';
-import { effectiveChannels } from '../channels/effectiveChannels';
+import { ApiError, fetchSavedList, fetchReports, saveChannels } from '../api/client';
 import type { SaveState } from './ChannelEditor';
 import { countChanges, draftsToChannels, toDraft, type DraftChannel } from './drafts';
-
-/** The list viewers get right now, so the admin always edits exactly that. */
-async function loadChannels() {
-  const remote = await fetchRemoteChannels({ fresh: true });
-  return effectiveChannels(remote, bundledChannels, __APP_VERSION__);
-}
 
 /**
  * The admin's working copy of the channel list: loaded, edited, saved, or taken back to the
@@ -32,8 +24,8 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
 
   useEffect(() => {
     let isCancelled = false;
-    Promise.all([loadChannels(), fetchReports(token)])
-      .then(([channels, loadedReports]) => {
+    Promise.all([fetchSavedList({ fresh: true }), fetchReports(token)])
+      .then(([{ channels }, loadedReports]) => {
         if (isCancelled) return;
         const loaded = channels.map(toDraft);
         setDrafts(loaded);

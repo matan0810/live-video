@@ -1,5 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { isSafeSvg, sniffImage } from './logoFiles.ts';
+import { isSafeSvg, MAX_LOGO_BYTES, sniffImage } from './logoFiles.ts';
 
 const bytes = (...values: number[]) => new Uint8Array(values);
 const text = (value: string) => new TextEncoder().encode(value);
@@ -34,5 +35,15 @@ describe('isSafeSvg', () => {
     expect(isSafeSvg('<svg><a href="javascript:x()"/></svg>')).toBe(false);
     expect(isSafeSvg('<svg><image href="https://evil.example/a.png"/></svg>')).toBe(false);
     expect(isSafeSvg('<svg><foreignObject/></svg>')).toBe(false);
+  });
+});
+
+describe('public/logos', () => {
+  const folder = new URL('../public/logos/', import.meta.url);
+  it.each(readdirSync(folder))('%s is a small, safe image of the kind it says', (file) => {
+    const content = new Uint8Array(readFileSync(new URL(file, folder)));
+    expect(content.byteLength).toBeLessThanOrEqual(MAX_LOGO_BYTES);
+    expect(sniffImage(content)).toBe(file.split('.').pop());
+    if (file.endsWith('.svg')) expect(isSafeSvg(new TextDecoder().decode(content))).toBe(true);
   });
 });

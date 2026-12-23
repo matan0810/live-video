@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { App } from './App';
+import { Site } from './Site';
 
 const ADMIN_HASH = '#/admin';
 // The admin area is a separate chunk, so viewers never download it.
@@ -14,6 +14,6 @@ export function Root() {
       <AdminPage />
     </Suspense>
   ) : (
-    <App />
+    <Site />
   );
 }

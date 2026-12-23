@@ -20,8 +20,31 @@ jobs:
   checks:
     uses: ./.github/workflows/checks.yml
 
-  build:
+  # Once, for 2.20.0: puts the list the code held until then into the Worker's storage, where
+  # it now lives (DESIGN.md, section 4). It runs only while the storage still has the version
+  # mark older sites wrote, and takes it away at the end. Remove this job after that release.
+  move-list:
     needs: checks
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      LIST_COMMIT: b15ce74c4131b11ca50affbbc6a45ebe51b0f391
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node scripts/ensure-kv.mjs live-video worker/wrangler.jsonc
+      - run: bash scripts/move-list.sh --remote
+
+  build:
+    needs: move-list
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -36,8 +59,13 @@ jobs:
         env:
           # The Worker's address, from the API_URL repository variable (or a secret of the
           # same name; the address is not secret, it ends up in the page either way).
-          # Without it the site is fully static: no remote channel list, reports or admin.
+          # Without it there are no channels, and the next step fails.
           VITE_API_URL: ${{ vars.API_URL || secrets.API_URL }}
+      # Beside the site, never in the code: for browsers that block the Worker's address.
+      - name: Publish a copy of the channel list
+        env:
+          API_URL: ${{ vars.API_URL || secrets.API_URL }}
+        run: node scripts/publish-list.ts
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

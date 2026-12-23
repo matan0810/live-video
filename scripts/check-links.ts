@@ -2,25 +2,23 @@
  * Checks that every stream viewers are offered answers with a live HLS playlist they can
  * actually watch (sound, quality, a format browsers play, a server that allows the site),
  * or for a radio station's plain audio stream, with audio:
- * the list saved in the admin area when API_URL is set and one was saved, else channels.json.
+ * the list in the Worker's storage.
  *
- * Usage: [API_URL=https://…] [STATUS_FILE=status.json] node scripts/check-links.ts
+ * Usage: API_URL=https://… [STATUS_FILE=status.json] node scripts/check-links.ts
  * Prints a Markdown report (in Hebrew, for the owner) and exits with code 1 when a channel
  * cannot be watched. With STATUS_FILE it also writes the results as JSON (shared/linkStatus.ts),
  * which the workflow stores for the admin area's status board.
  */
-import { readFile, writeFile } from 'node:fs/promises';
-import { isSavedListCurrent, isVersion } from '../shared/channels/listVersion.ts';
-import { parseChannels } from '../shared/channels/parseChannels.ts';
+import { writeFile } from 'node:fs/promises';
 import { isHlsSource, resolveStreamUrl } from '../shared/channels/sources.ts';
-import type { CatalogChannel } from '../shared/channels/types.ts';
 import type { LinkStatus } from '../shared/linkStatus.ts';
 import { findStreamProblems, isAudioContentType } from '../shared/streamProblems.ts';
 import { formatReport, LIMITATIONS, needsAttention, type SourceResult } from './linkReport.ts';
+import { fetchSavedList } from './savedList.ts';
 import { acknowledgeLimits } from '../shared/linkStatus.ts';
 
-const CHANNELS_FILE = new URL('../src/channels/channels.json', import.meta.url);
-const PACKAGE_FILE = new URL('../package.json', import.meta.url);
+/** What was checked, as the report names it. */
+const LIST_NAME = 'רשימת הערוצים';
 const TIMEOUT_MS = 15_000;
 const HLS_SIGNATURE = '#EXTM3U';
 const SITE_ORIGIN = 'https://matan0810.github.io';
@@ -71,40 +69,11 @@ async function checkSource(url: string): Promise<SourceResult> {
   }
 }
 
-/** The live list from the Worker, or the code's list when there is none or it cannot be read. */
-async function loadChannels(): Promise<{ channels: CatalogChannel[]; from: string }> {
-  const fromCode = async (why: string) => ({
-    channels: parseChannels(JSON.parse(await readFile(CHANNELS_FILE, 'utf8'))),
-    from: `הרשימה שבקוד (${why})`,
-  });
-  const apiUrl = process.env.API_URL?.replace(/\/+$/, '');
-  if (!apiUrl) return fromCode('לא הוגדר API_URL');
-  try {
-    const response = await fetch(`${apiUrl}/channels`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!response.ok) return await fromCode(`הוורקר ענה HTTP ${response.status}`);
-    const body: unknown = await response.json();
-    const saved =
-      typeof body === 'object' && body !== null && 'channels' in body ? body.channels : null;
-    if (saved === null || saved === undefined) return await fromCode('לא נשמרה רשימה בניהול');
-    // Viewers get the release's list when the saved one predates it (see listVersion.ts).
-    const appVersion =
-      typeof body === 'object' &&
-      body !== null &&
-      'appVersion' in body &&
-      isVersion(body.appVersion)
-        ? body.appVersion
-        : null;
-    const { version } = JSON.parse(await readFile(PACKAGE_FILE, 'utf8')) as { version: string };
-    if (!isSavedListCurrent(appVersion, version)) {
-      return await fromCode(`הרשימה שבניהול ישנה מגרסה ${version}`);
-    }
-    return { channels: parseChannels(saved), from: 'הרשימה שבניהול' };
-  } catch (error) {
-    return fromCode(`אין גישה לוורקר: ${error instanceof Error ? error.message : error}`);
-  }
-}
-
-const { channels, from } = await loadChannels();
+const { channels } = await fetchSavedList().catch((error: unknown) => {
+  // On the report too: the workflow opens an issue with what is printed here.
+  console.log(`לא ניתן לקרוא את רשימת הערוצים מהשרת, ולכן לא נבדק דבר: ${String(error)}`);
+  process.exit(1);
+});
 const results = await Promise.all(
   channels.map(async (channel) => ({
     name: channel.name,
@@ -115,9 +84,13 @@ const results = await Promise.all(
   })),
 );
 
-console.log(formatReport(results, from));
+console.log(formatReport(results, LIST_NAME));
 if (process.env.STATUS_FILE) {
-  const status: LinkStatus = { checkedAt: new Date().toISOString(), from, channels: results };
+  const status: LinkStatus = {
+    checkedAt: new Date().toISOString(),
+    from: LIST_NAME,
+    channels: results,
+  };
   await writeFile(process.env.STATUS_FILE, JSON.stringify(status));
 }
 process.exitCode = needsAttention(results) ? 1 : 0;

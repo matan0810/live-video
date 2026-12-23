@@ -24,13 +24,21 @@ const PASSWORD = 'correct horse battery staple';
 /** The small part of KV the worker uses, backed by a Map. */
 function createFakeKv() {
   const store = new Map<string, string>();
+  const metadata = new Map<string, unknown>();
   return {
     store,
     get: async (key: string, type?: string) => {
       const value = store.get(key) ?? null;
       return value !== null && type === 'json' ? JSON.parse(value) : value;
     },
-    put: async (key: string, value: string) => void store.set(key, value),
+    getWithMetadata: async (key: string) => ({
+      value: JSON.parse(store.get(key) ?? 'null'),
+      metadata: metadata.get(key) ?? null,
+    }),
+    put: async (key: string, value: string, options?: { metadata?: unknown }) => {
+      store.set(key, value);
+      metadata.set(key, options?.metadata);
+    },
     delete: async (key: string) => void store.delete(key),
     list: async ({ prefix = '', limit = 1000 }: { prefix?: string; limit?: number }) => ({
       keys: [...store.keys()]
@@ -192,35 +200,39 @@ describe('link status', () => {
 });
 
 describe('channels', () => {
-  it('returns null until a list is saved, then the saved list', async () => {
-    expect(await (await call('GET', '/channels')).json()).toEqual({
-      channels: null,
-      appVersion: null,
-    });
+  const list = async () => (await call('GET', '/channels')).json();
+  const save = async (body: unknown, token: string) =>
+    (await call('PUT', '/admin/channels', { body, token })).status;
 
-    const token = await signIn();
-    expect((await call('PUT', '/admin/channels', { body: [channel], token })).status).toBe(200);
-    expect(await (await call('GET', '/channels')).json()).toEqual({
+  it('returns null until a list is saved, then the saved list and when it was saved', async () => {
+    expect(await list()).toEqual({ channels: null, savedAt: null });
+    expect(await save({ channels: [channel] }, await signIn())).toBe(200);
+    expect(await list()).toEqual({
       channels: [channel],
-      appVersion: null,
+      savedAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
     });
   });
 
-  it('rejects an invalid list and keeps the saved one', async () => {
+  it('refuses to save without signing in', async () => {
+    const body = { channels: [channel] };
+    expect((await call('PUT', '/admin/channels', { body })).status).toBe(401);
+    expect(kv.store.has('channels')).toBe(false);
+  });
+
+  it('rejects an invalid or empty list and keeps the saved one', async () => {
     const token = await signIn();
-    await call('PUT', '/admin/channels', { body: [channel], token });
+    await save({ channels: [channel] }, token);
     const invalid = [{ ...channel, sources: ['http://a.example/live.m3u8'] }];
-    expect((await call('PUT', '/admin/channels', { body: invalid, token })).status).toBe(400);
-    expect(await (await call('GET', '/channels')).json()).toEqual({
-      channels: [channel],
-      appVersion: null,
-    });
+    for (const body of [{ channels: invalid }, { channels: [] }, {}, 'x']) {
+      expect(await save(body, token)).toBe(400);
+    }
+    expect(await list()).toMatchObject({ channels: [channel] });
   });
 
   it('keeps the previous list as a backup', async () => {
     const token = await signIn();
-    await call('PUT', '/admin/channels', { body: [channel], token });
-    await call('PUT', '/admin/channels', { body: [], token });
+    await save({ channels: [channel] }, token);
+    await save({ channels: [{ ...channel, name: 'New' }] }, token);
     expect(JSON.parse(kv.store.get('channels:previous') ?? 'null')).toEqual([channel]);
   });
 });
@@ -235,37 +247,6 @@ describe('rate limiter trouble', () => {
       limit: () => new Promise(() => undefined),
     } as unknown as Env['LOGIN_LIMITER'];
     expect((await call('POST', '/admin/login', { body: { password: PASSWORD } })).status).toBe(200);
-  });
-});
-
-describe('channel list version', () => {
-  it('stores the site version a list was saved on, and reports it', async () => {
-    const token = await signIn();
-    const saved = await call('PUT', '/admin/channels', {
-      body: { channels: [channel], appVersion: '2.7.1' },
-      token,
-    });
-    expect(saved.status).toBe(200);
-    expect(await (await call('GET', '/channels')).json()).toEqual({
-      channels: [channel],
-      appVersion: '2.7.1',
-    });
-  });
-
-  it('still accepts a bare list from older sites, with no version', async () => {
-    const token = await signIn();
-    kv.store.set('channels:version', '2.7.1');
-    expect((await call('PUT', '/admin/channels', { body: [channel], token })).status).toBe(200);
-    expect(await (await call('GET', '/channels')).json()).toEqual({
-      channels: [channel],
-      appVersion: null,
-    });
-  });
-
-  it('rejects a malformed version', async () => {
-    const token = await signIn();
-    const body = { channels: [channel], appVersion: '2.7.1; drop' };
-    expect((await call('PUT', '/admin/channels', { body, token })).status).toBe(400);
   });
 });
 

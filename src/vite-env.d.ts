@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Base address of the Cloudflare Worker API. Optional: without it the site is fully static. */
+  /** Base address of the Cloudflare Worker API. Without it the only list is the published copy. */
   readonly VITE_API_URL?: string;
 }
 
