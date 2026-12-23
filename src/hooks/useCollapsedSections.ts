@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { isFolded, withFoldToggled } from '../channels/foldedSections';
+import { isFolded, withAllFolded, withFoldToggled } from '../channels/foldedSections';
 import type { ChannelSection } from '../components/ChannelList';
 import { storedStrings } from './storedValues';
 import { useLocalStorage } from './useLocalStorage';
@@ -15,5 +15,10 @@ export function useCollapsedSections() {
     (section: ChannelSection) => setStored(withFoldToggled(section, stored)),
     [stored, setStored],
   );
-  return { isCollapsed, toggle };
+  const setAll = useCallback(
+    (sections: readonly ChannelSection[], fold: boolean) =>
+      setStored(withAllFolded(sections, stored, fold)),
+    [stored, setStored],
+  );
+  return { isCollapsed, toggle, setAll };
 }

@@ -241,6 +241,12 @@ async function main() {
   await desktop.getByRole('button', { name: 'הרחבה: רוסית' }).click();
   await desktop.reload();
   await desktop.locator('#section-language-ru').getByText('Настоящее Время').waitFor();
+  // One button folds everything, and then opens everything.
+  const openSections = desktop.locator('nav button[aria-expanded="true"]');
+  await desktop.getByRole('button', { name: 'סגירת כל הקטגוריות' }).click();
+  assert.equal(await openSections.count(), 0, 'all folded');
+  await desktop.getByRole('button', { name: 'פתיחת כל הקטגוריות' }).click();
+  assert.equal(await desktop.locator('nav button[aria-expanded="false"]').count(), 0, 'all open');
   await desktop.getByRole('button', { name: 'קיפול: רוסית' }).click();
   step('desktop: sections fold and unfold, and it is remembered');
 
@@ -357,6 +363,13 @@ async function main() {
   await programs.waitFor();
   assert.equal(feeds.length, 0, 'closed: nothing is loaded');
   await programs.click();
+  // The player stays at the top of the screen, but not in the way of this list's end.
+  const viewport = desktop.viewportSize();
+  await desktop.setViewportSize({ width: 390, height: 500 });
+  await desktop.locator('li[data-chosen]').last().scrollIntoViewIfNeeded();
+  const lastRow = await desktop.locator('li[data-chosen]').last().boundingBox();
+  assert.ok(lastRow && lastRow.y + lastRow.height <= 501, 'the last programme can be reached');
+  await desktop.setViewportSize(viewport);
   await desktop.getByRole('button', { name: /פרק 1.*30 דקות/ }).click();
   await desktop.locator('audio[src="https://recordings.example/1.mp3"]').waitFor();
   assert.equal(await desktop.locator('li[data-chosen]').count(), 4, 'one from each programme');

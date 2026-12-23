@@ -1,0 +1,10 @@
+/* The tabs, and at the end of their line what acts on the whole list. */
+.top {
+  display: flex;
+  align-items: center;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.top > :first-child {
+  flex: 1;
+}

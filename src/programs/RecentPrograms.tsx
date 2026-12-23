@@ -39,7 +39,7 @@ export function RecentPrograms({ programs, player }: RecentProgramsProps) {
   };
 
   return (
-    <section className={styles.programs}>
+    <section className={styles.programs} data-programs={isOpen ? 'open' : 'closed'}>
       <h3 className={styles.heading}>
         <button type="button" className={styles.toggle} aria-expanded={isOpen} onClick={toggle}>
           <CaretIcon className={styles.caret} />

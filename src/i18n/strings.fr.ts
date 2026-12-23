@@ -27,6 +27,7 @@ export const fr: Strings = {
     fa: 'Persan',
     tr: 'Turc',
     hi: 'Hindi',
+    nl: 'Néerlandais',
   },
   areas: {
     center: 'Centre',
@@ -47,6 +48,8 @@ export const fr: Strings = {
   connecting: 'Connexion…',
   searchStations: 'Rechercher une station',
   favorites: 'Favoris',
+  collapseAll: 'Fermer toutes les sections',
+  expandAll: 'Ouvrir toutes les sections',
   collapseSection: (title) => `Replier : ${title}`,
   expandSection: (title) => `Déplier : ${title}`,
   channelCount: (count) => (count === 1 ? '1 chaîne' : `${count} chaînes`),

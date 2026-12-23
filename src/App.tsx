@@ -1,16 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import { isRadio } from './channels/isRadio';
-import { isCustomChannelId } from './channels/customChannels';
 import type { Channel } from './channels';
 import { startPicks } from './channels/startPicks';
 import type { ChannelKind } from './channels/channelKinds';
-import { AddChannelForm } from './components/AddChannelForm';
 import { AppHeader } from './components/AppHeader';
 import { BigScreenBar } from './components/BigScreenBar';
-import { ChannelList } from './components/ChannelList';
-import { ChannelSearch } from './components/ChannelSearch';
+import { ChannelPanel } from './components/ChannelPanel';
 import { EmptyStage } from './components/EmptyStage';
-import { ListTabs } from './components/ListTabs';
 import { PlayerActions } from './components/PlayerActions';
 import { useActiveChannel } from './hooks/useActiveChannel';
 import { useCatalog } from './hooks/useCatalog';
@@ -52,7 +48,7 @@ export function App() {
     t,
     language,
   );
-  const { orderedChannels, shownSections, tab } = lists;
+  const { orderedChannels, tab } = lists;
   const activeChannel = orderedChannels.find((channel) => channel.id === activeChannelId) ?? null;
   const maxTiles = useMediaQuery('(min-width: 600px)') ? MAX_CHANNELS_WIDE : MAX_CHANNELS_NARROW;
   const { multiView, currentChannelId, neighbours, chooseChannel, selectByOffset } =
@@ -162,30 +158,18 @@ export function App() {
         </section>
 
         <aside className={styles.sidebar}>
-          <ListTabs kind={tab} onChange={lists.changeTab} />
-          <ChannelSearch
-            label={tab === 'radio' ? t.searchStations : t.searchChannels}
-            query={lists.searchQuery}
-            onChange={lists.setSearchQuery}
-            onPickFirst={() => {
-              const first = shownSections[0]?.channels[0];
-              if (first) chooseChannel(first.id);
-            }}
-            inputRef={searchRef}
-          />
-          <ChannelList
-            sections={shownSections}
+          <ChannelPanel
+            lists={lists}
             layout={listLayout}
-            isSearching={lists.searchQuery.trim() !== ''}
             activeChannelId={currentChannelId}
             unavailableChannelIds={unavailableChannelIds}
             favoriteIds={favoriteIds}
-            isRemovable={isCustomChannelId}
+            searchRef={searchRef}
             onSelect={chooseChannel}
             onToggleFavorite={toggleFavorite}
             onRemove={handleRemoveChannel}
+            onAdd={handleAddChannel}
           />
-          <AddChannelForm defaultKind={tab} onAdd={handleAddChannel} />
         </aside>
       </main>
     </div>

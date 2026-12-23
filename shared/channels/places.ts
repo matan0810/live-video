@@ -17,6 +17,7 @@ export const COUNTRIES = [
   'DE',
   'EG',
   'ES',
+  'NL',
   'FR',
   'GB',
   'IL',

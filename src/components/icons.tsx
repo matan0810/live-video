@@ -32,6 +32,15 @@ export function StarIcon({ isFilled }: IconProps) {
   );
 }
 
+/** Two arrows meeting (fold all) or parting (open all). */
+export function FoldAllIcon({ opens }: { opens: boolean }) {
+  return (
+    <Icon>
+      <path d={opens ? 'm7 9 5-5 5 5M7 15l5 5 5-5' : 'm7 4 5 5 5-5M7 20l5-5 5 5'} />
+    </Icon>
+  );
+}
+
 export function CloseIcon() {
   return (
     <Icon>

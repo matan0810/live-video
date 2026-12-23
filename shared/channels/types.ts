@@ -33,6 +33,7 @@ export const CHANNEL_LANGUAGES = [
   'fa',
   'tr',
   'hi',
+  'nl',
 ] as const;
 
 export type ChannelLanguage = (typeof CHANNEL_LANGUAGES)[number];

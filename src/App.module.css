@@ -21,6 +21,12 @@
   min-width: 0;
 }
 
+/* An open list of recordings is taller than the screen: held in place, its end could never
+   be reached. */
+.stage:has([data-programs='open']) {
+  position: static;
+}
+
 .sidebar {
   display: flex;
   flex-direction: column;

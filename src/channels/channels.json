@@ -736,6 +736,17 @@
     "sources": ["https://cldf-hlsgw.r53.cdn.tv1.eu/1000153copo/hk1.m3u8"]
   },
   {
+    "id": "lcp-france",
+    "name": "הפרלמנט, צרפת",
+    "nameEn": "Parliament, France (LCP)",
+    "short": "LCP",
+    "logo": "logos/lcp.png",
+    "language": "fr",
+    "place": "FR",
+    "group": "parliaments",
+    "sources": ["https://n-5-2.eu.cdn-redge.media/livehls/oeu/mt/live/lcp/live.livx/playlist.m3u8"]
+  },
+  {
     "id": "senate-italy",
     "name": "הסנאט, איטליה",
     "nameEn": "Senate, Italy",
@@ -757,6 +768,20 @@
     "group": "parliaments",
     "sources": [
       "https://congresodirecto.akamaized.net/hls/live/2037973/canalparlamento/master.m3u8"
+    ]
+  },
+  {
+    "id": "tweede-kamer",
+    "name": "הבית התחתון, הולנד",
+    "nameEn": "House of Representatives, Netherlands",
+    "short": "TK",
+    "logo": "logos/tweede-kamer.png",
+    "language": "nl",
+    "place": "NL",
+    "group": "parliaments",
+    "sources": [
+      "https://livestreaming.b67buv2.tweedekamer.nl/live/plenairezaal/index.m3u8?hd=1&keyframes=1&subtitles=live",
+      "https://livestreaming.b67buv2.tweedekamer.nl/live/evenementenkanaal/index.m3u8?hd=1&keyframes=1&subtitles=live"
     ]
   },
   {

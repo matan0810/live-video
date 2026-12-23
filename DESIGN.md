@@ -90,6 +90,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
   so a longer list stays short; the one in the interface's own language comes first among
   them and starts open. Radio languages stay together. A section folds from its heading,
   and the choice is remembered; a folded section shows how many channels it holds.
+  A button at the end of the tabs' line folds every section of the open tab; when all are
+  folded it opens them.
 - **Two layouts**, chosen in the settings and kept on the device: **rows** (the default), a
   line for each channel with its star, and **logos**, a wall of large logos with the name
   under each, four across on a phone and three beside the player. On the wall the star (and
@@ -292,7 +294,8 @@ their auto-hiding, gestures and translated labels.
   each programme. A chosen one opens the browser's own audio controls in its row. A recording
   and the live broadcast never sound together: starting one pauses the other; changing station
   ends the recording, and so does hiding the list (theatre, TV mode); the sleep timer pauses
-  it too. The lock screen follows what is heard.
+  it too. The lock screen follows what is heard. While the list is open
+  the player scrolls with the page instead of staying at the top, so the list's end is reachable.
 - **Stepping** (↑ / ↓, the bar's buttons, the lock screen, 1–9 within the open tab) stays
   within the kind: radio to radio, TV to TV. Picking a station during multi-view ends it.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFolded, withFoldToggled } from './foldedSections';
+import { isFolded, withAllFolded, withFoldToggled } from './foldedSections';
 
 const open = { id: 'israel' };
 const folded = { id: 'language-ru', startsFolded: true };
@@ -18,6 +18,15 @@ describe('folded sections', () => {
       expect(isFolded(section, twice)).toBe(isFolded(section, []));
       expect(twice).toContain('world');
     }
+  });
+
+  it('folds and opens all at once, leaving the other tab alone', () => {
+    const all = [open, folded];
+    const closed = withAllFolded(all, ['open:language-ru', 'radio-world'], true);
+    expect(all.every((section) => isFolded(section, closed))).toBe(true);
+    const reopened = withAllFolded(all, closed, false);
+    expect(all.some((section) => isFolded(section, reopened))).toBe(false);
+    expect(reopened).toContain('radio-world');
   });
 
   it('keeps the choice when the default changes with the language', () => {

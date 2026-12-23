@@ -2,7 +2,6 @@
 .tabs {
   display: flex;
   gap: 24px;
-  border-block-end: 1px solid var(--color-border);
 }
 
 .tab {

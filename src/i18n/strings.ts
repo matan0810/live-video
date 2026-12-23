@@ -51,6 +51,7 @@ const he = {
     fa: 'פרסית',
     tr: 'טורקית',
     hi: 'הינדי',
+    nl: 'הולנדית',
   } satisfies Record<ChannelLanguage, string>,
   areas: {
     center: 'מרכז',
@@ -71,6 +72,8 @@ const he = {
   connecting: 'מתחבר…',
   searchStations: 'חיפוש תחנה',
   favorites: 'מועדפים',
+  collapseAll: 'סגירת כל הקטגוריות',
+  expandAll: 'פתיחת כל הקטגוריות',
   collapseSection: (title: string) => `קיפול: ${title}`,
   expandSection: (title: string) => `הרחבה: ${title}`,
   channelCount: (count: number) => (count === 1 ? 'ערוץ אחד' : `${count} ערוצים`),
@@ -258,6 +261,7 @@ const en: Strings = {
     fa: 'Persian',
     tr: 'Turkish',
     hi: 'Hindi',
+    nl: 'Dutch',
   },
   areas: {
     center: 'Center',
@@ -278,6 +282,8 @@ const en: Strings = {
   connecting: 'Connecting…',
   searchStations: 'Search stations',
   favorites: 'Favourites',
+  collapseAll: 'Close all sections',
+  expandAll: 'Open all sections',
   collapseSection: (title) => `Collapse: ${title}`,
   expandSection: (title) => `Expand: ${title}`,
   channelCount: (count) => (count === 1 ? '1 channel' : `${count} channels`),

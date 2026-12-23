@@ -1,7 +1,6 @@
 import type { Channel, ChannelGroup, ChannelLanguage } from '../channels';
 import { areaParts } from '../channels/areaParts';
 import { useI18n } from '../i18n/context';
-import { useCollapsedSections } from '../hooks/useCollapsedSections';
 import type { ListLayout } from '../listLayout';
 import { ChannelCard } from './ChannelCard';
 import styles from './ChannelList.module.css';
@@ -32,6 +31,8 @@ interface ChannelListProps {
   onSelect: (channelId: string) => void;
   onToggleFavorite: (channelId: string) => void;
   onRemove: (channelId: string) => void;
+  isCollapsed: (section: ChannelSection) => boolean;
+  onToggleSection: (section: ChannelSection) => void;
 }
 
 export function ChannelList({
@@ -45,9 +46,10 @@ export function ChannelList({
   onSelect,
   onToggleFavorite,
   onRemove,
+  isCollapsed,
+  onToggleSection,
 }: ChannelListProps) {
   const { t } = useI18n();
-  const { isCollapsed, toggle } = useCollapsedSections();
   const cards = (channels: ChannelSection['channels'], language?: ChannelLanguage) => (
     <ul className={styles.grid} data-layout={layout}>
       {channels.map((channel) => (
@@ -83,7 +85,7 @@ export function ChannelList({
                 aria-label={
                   isClosed ? t.expandSection(section.title) : t.collapseSection(section.title)
                 }
-                onClick={() => toggle(section)}
+                onClick={() => onToggleSection(section)}
               >
                 <span className={styles.chevron} aria-hidden="true" />
                 <span data-section-title>{section.title}</span>

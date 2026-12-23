@@ -39,6 +39,7 @@ export const ru: Strings = {
     fa: 'Персидский',
     tr: 'Турецкий',
     hi: 'Хинди',
+    nl: 'Нидерландский',
   },
   areas: {
     center: 'Центр',
@@ -59,6 +60,8 @@ export const ru: Strings = {
   connecting: 'Подключение…',
   searchStations: 'Поиск станции',
   favorites: 'Избранное',
+  collapseAll: 'Свернуть все разделы',
+  expandAll: 'Развернуть все разделы',
   collapseSection: (title) => `Свернуть: ${title}`,
   expandSection: (title) => `Развернуть: ${title}`,
   channelCount: (count) => counted(count, 'канал', 'канала', 'каналов'),
