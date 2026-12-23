@@ -105,13 +105,13 @@ is not deployed until its address is set (step 6). It runs on Cloudflare's free 
    → **Create Token**. Copy it; it is shown once.
 4. In the GitHub repository: **Settings** → **Secrets and variables** → **Actions** →
    **Secrets** → **New repository secret**, three times:
-   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `ADMIN_PASSWORD` (long and unique;
-   it is the only credential for the admin area).
+   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `ADMIN_EMAILS`: the admins' Google
+   addresses, separated by commas.
 5. **Actions** → **Deploy Worker** → **Run workflow**. The run creates the storage, deploys
-   the Worker, sets the password, and shows the Worker's address in its summary.
+   the Worker, sets its secrets, and shows the Worker's address in its summary.
 6. **Settings** → **Secrets and variables** → **Actions** → **Variables** → **New repository
    variable**: name `API_URL`, value the address from step 5. (A secret with the same name works too.)
-7. **Actions** → **Deploy** → **Run workflow**. Open `#/admin`, add the
+7. **Actions** → **Deploy** → **Run workflow**. Sign in, open `#/admin`, add the
    channels and save, then run Deploy once more so the site also carries a copy of the list.
 
 The admin link finder can open pages in a real browser (Cloudflare Browser Run (formerly Browser Rendering), free up
@@ -120,17 +120,16 @@ Edit**; add it under My Profile → API Tokens → the token → Edit, before th
 
 **Signing in with Google.** In the [Google Auth Platform](https://console.cloud.google.com/auth/clients)
 create a client of type _Web application_ whose redirect address is
-`<the Worker's address>/auth/google/callback`. Add three repository secrets, as in step 4, and
-run Deploy Worker: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_EMAILS`, the admins'
-Google addresses separated by commas. To add or remove an admin, update `ADMIN_EMAILS` and run
-Deploy Worker again. `SITE_URL` in `worker/wrangler.jsonc` is where signing in returns to.
+`<the Worker's address>/auth/google/callback`. Under Branding give the site's address and its
+`privacy.html`, and under Audience publish the app. Add the repository secrets
+`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, as in step 4, and run Deploy Worker. `SITE_URL` in
+`worker/wrangler.jsonc` is where signing in returns to.
 
-To change the password, update the `ADMIN_PASSWORD` secret and run Deploy Worker again;
-every session opened with the password is signed out. Later changes to `worker/` or `shared/` deploy
+To add or remove an admin, update `ADMIN_EMAILS` and run Deploy Worker again. Later changes to `worker/` or `shared/` deploy
 the Worker by themselves when they reach `master`.
 
 From a computer, `npm run worker:dev` runs the Worker locally (put
-`ADMIN_PASSWORD=...` in `worker/.dev.vars`, which git ignores); `npm run worker:sample` puts
+the three sign-in secrets in `worker/.dev.vars`, which git ignores); `npm run worker:sample` puts
 the sample list in its local storage.
 
 ### Token-protected channels
@@ -169,6 +168,7 @@ src/components/              channel list, dialogs, buttons, icons
 src/hooks/                   catalog, favourites, custom channels, active channel, shortcuts
 src/programs/                stations' recorded programmes (podcast feeds)
 src/multiview/               watching up to four channels at once
+src/account/                 signing in with Google, who is signed in
 src/admin/                   the admin area (a separate chunk, loaded only at #/admin)
 src/api/                     client for the Worker API
 src/styles/                  design tokens and global styles

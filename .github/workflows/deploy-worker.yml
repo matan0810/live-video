@@ -4,7 +4,6 @@
 # Needs repository secrets (Settings → Secrets and variables → Actions → Secrets):
 #   CLOUDFLARE_API_TOKEN   an API token from the "Edit Cloudflare Workers" template
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
-#   ADMIN_PASSWORD         the admin area's password
 #   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_EMAILS   signing in with Google (README.md)
 # Until the Cloudflare ones are set, the deploy job is skipped and the run still passes.
 name: Deploy Worker
@@ -70,14 +69,13 @@ jobs:
       - name: Set the secrets
         if: steps.ready.outputs.ok == 'true'
         env:
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
         run: |
-          for name in ADMIN_PASSWORD GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET ADMIN_EMAILS; do
+          for name in GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET ADMIN_EMAILS; do
             if [ -z "${!name}" ]; then
-              echo "::warning::$name is not set, so the way of signing in that needs it is off."
+              echo "::warning::$name is not set, so signing in or the admin area stays off."
               continue
             fi
             printf '%s' "${!name}" | npx wrangler secret put "$name" --config worker/wrangler.jsonc

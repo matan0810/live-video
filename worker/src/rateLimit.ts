@@ -16,7 +16,7 @@ interface WindowLimit {
 /** The sender's address, hashed with the scope and a secret so it is never kept in the clear. */
 async function addressKey(request: Request, env: Env, scope: string) {
   const address = request.headers.get('CF-Connecting-IP') ?? 'unknown';
-  return (await sha256Hex(`${scope}:${address}:${env.ADMIN_PASSWORD}`)).slice(0, 32);
+  return (await sha256Hex(`${scope}:${address}:${env.GOOGLE_CLIENT_SECRET ?? ''}`)).slice(0, 32);
 }
 
 /**

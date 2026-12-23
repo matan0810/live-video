@@ -23,8 +23,8 @@ This file is binding. Follow it on every task, in every session.
   to fix or build something is not a request to release it.
 - Never rewrite published history: no force push, no rebase of `dev` or `master`.
 - No model names or IDs in commits, docs or code.
-- No secrets in the repository. The admin password, the Google client
-  and the admins' addresses are Cloudflare secrets.
+- No secrets in the repository. The Google client and the admins' addresses
+  are Cloudflare secrets.
 
 ### Working with the owner
 

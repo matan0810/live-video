@@ -1,24 +1,33 @@
+import { useEffect, useState } from 'react';
+import { useAccount } from '../account/context';
+import { GoogleSignIn } from '../account/GoogleSignIn';
+import { ADMIN_HASH } from '../adminHash';
 import { API_URL } from '../api/client';
-import { useState } from 'react';
 import { AdminDashboard } from './AdminDashboard';
 import { readBookmarkletPayload } from './bookmarklet';
-import { LoginForm } from './LoginForm';
-import { readSignInReturn } from './signInReturn';
-import { useAdminSession } from './useAdminSession';
 import styles from './Admin.module.css';
 
 /** Entry point of the admin area, reached at `#/admin`. Loaded only when visited. */
 export default function AdminPage() {
-  // Links the bookmark sent, and what came back from Google, arrive in the address; read them
-  // once and tidy the address so a reload does not offer them again.
-  const [returned] = useState(() => readSignInReturn(window.location.hash));
-  const [incoming, setIncoming] = useState(() => {
-    const payload = readBookmarkletPayload(window.location.hash);
-    if (payload || returned) window.history.replaceState(null, '', '#/admin');
-    return payload;
-  });
-  const { token, problem, isFinishing, signIn, signOut } = useAdminSession(returned);
+  const { account, isFinishing, signOut } = useAccount();
+  // Links the bookmark sent arrive in the address. They stay there until someone is signed in,
+  // so they survive the way to Google; then a reload does not offer them again.
+  const [incoming, setIncoming] = useState(() => readBookmarkletPayload(window.location.hash));
+  const isSignedIn = account !== null;
+  useEffect(() => {
+    if (isSignedIn) window.history.replaceState(null, '', ADMIN_HASH);
+  }, [isSignedIn]);
 
+  if (account?.isAdmin) {
+    return (
+      <AdminDashboard
+        token={account.token}
+        onSignOut={signOut}
+        incoming={incoming}
+        onDismissIncoming={() => setIncoming(null)}
+      />
+    );
+  }
   if (!API_URL) {
     return (
       <div className={styles.login}>
@@ -27,15 +36,25 @@ export default function AdminPage() {
       </div>
     );
   }
-  // While a code is being traded, an older session in this browser must not flash first.
-  return token && !isFinishing ? (
-    <AdminDashboard
-      token={token}
-      onSignOut={signOut}
-      incoming={incoming}
-      onDismissIncoming={() => setIncoming(null)}
-    />
-  ) : (
-    <LoginForm onSignIn={signIn} problem={problem} isFinishing={isFinishing} />
+  if (isFinishing) {
+    return (
+      <div className={styles.login} role="status">
+        מתחבר…
+      </div>
+    );
+  }
+  return (
+    <div className={styles.login}>
+      <h1 className={styles.heading}>ניהול</h1>
+      {account && (
+        <p className={styles.error} role="alert">
+          החשבון <bdi>{account.email}</bdi> לא מוגדר כמנהל. אפשר להתחבר עם חשבון אחר.
+        </p>
+      )}
+      <GoogleSignIn />
+      <a className={styles.muted} href={import.meta.env.BASE_URL}>
+        חזרה לאתר
+      </a>
+    </div>
   );
 }

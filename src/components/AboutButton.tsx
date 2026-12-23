@@ -1,9 +1,6 @@
 import { useRef } from 'react';
-import { ADMIN_HASH } from '../adminSession';
-import { API_URL } from '../api/client';
 import { isAppleMobile } from '../device';
 import { isInstalled, useInstallOffer } from '../install';
-import { useIsAdmin } from '../hooks/useIsAdmin';
 import { useI18n } from '../i18n/context';
 import { IconButton } from './IconButton';
 import { InfoIcon } from './icons';
@@ -16,7 +13,6 @@ import styles from './AboutButton.module.css';
 export function AboutButton() {
   const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const showsSignIn = !useIsAdmin() && API_URL !== null;
   const close = () => dialogRef.current?.close();
   const install = useInstallOffer();
   const showsInstall = !isInstalled() && (install !== null || isAppleMobile());
@@ -73,14 +69,7 @@ export function AboutButton() {
             </dl>
           </section>
           <div className={styles.footer}>
-            <span className={styles.version}>
-              {t.aboutVersion(__APP_VERSION__)}
-              {showsSignIn && (
-                <a className={styles.signIn} href={ADMIN_HASH}>
-                  {t.adminSignIn}
-                </a>
-              )}
-            </span>
+            <span className={styles.version}>{t.aboutVersion(__APP_VERSION__)}</span>
             <button type="button" className={styles.close} onClick={close}>
               {t.close}
             </button>

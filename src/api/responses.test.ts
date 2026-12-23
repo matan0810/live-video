@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseExtractedLinks, parseReports, parseToken } from './responses';
+import { parseExtractedLinks, parseReports } from './responses';
 
 const report = {
   id: 'r1',
@@ -10,12 +10,6 @@ const report = {
 };
 
 describe('Worker answers', () => {
-  it('reads a login token, and nothing else', () => {
-    expect(parseToken({ token: 'abc.def' })).toBe('abc.def');
-    expect(parseToken({ token: '' })).toBeNull();
-    expect(parseToken({ token: 5 })).toBeNull();
-  });
-
   it('keeps well-formed reports and leaves out broken ones', () => {
     expect(parseReports({ reports: [report, { ...report, reason: 'hacked' }, 7] })).toEqual([
       report,

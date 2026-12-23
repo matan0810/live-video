@@ -20,38 +20,6 @@
   background: var(--color-surface);
 }
 
-.google {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  height: 44px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.google:hover {
-  background: var(--color-surface-hover);
-}
-
-.passwordEntry > summary {
-  padding: 8px 0;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.passwordForm {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 8px;
-}
-
 .header,
 .sectionHeader {
   display: flex;

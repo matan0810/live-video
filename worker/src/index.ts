@@ -7,7 +7,7 @@ import { parseReportInput } from '../../shared/reports';
 import { findIframes, findStreamLinks, type FoundLink } from '../../shared/streamLinks';
 import { captureStreamRequests } from './browserCapture';
 import { startCloudflareSession } from './cloudflareBrowser';
-import { createSessionToken, exchangeSignInCode, isCorrectPassword, requireAdmin } from './auth';
+import { describeAccount, exchangeSignInCode, requireAdmin, requireUser } from './auth';
 import { finishGoogleSignIn, startGoogleSignIn } from './googleSignIn';
 import { KV_KEYS, type Env } from './env';
 import { corsHeaders, HttpError, json, readJson } from './http';
@@ -17,10 +17,8 @@ import { addReport, isReportId, listReports as readReports, removeReport } from 
 
 const MAX_REPORT_BYTES = 4 * 1024;
 const MAX_CHANNELS_BYTES = 256 * 1024;
-const MAX_LOGIN_BYTES = 1024;
+const MAX_SIGN_IN_BYTES = 4 * 1024;
 
-/** On top of the per-minute limit, which alone would allow too many password guesses. */
-const LOGIN_LIMIT = { scope: 'login', maxRequests: 5, windowSeconds: 15 * 60 };
 /** The free plan allows 10 browser minutes a day; at ~25 s a search this keeps well inside it. */
 const BROWSER_LIMIT = { scope: 'browser', maxRequests: 15, windowSeconds: 24 * 60 * 60 };
 const MAX_EXTRACT_BYTES = 1024;
@@ -59,20 +57,18 @@ async function saveChannels(request: Request, env: Env) {
   return json({ channels, savedAt });
 }
 
-async function login(request: Request, env: Env) {
-  await enforceBurstLimit(request, env, env.LOGIN_LIMITER, 'login');
-  await enforceWindowLimit(request, env, LOGIN_LIMIT);
-  const body = await readJson(request, MAX_LOGIN_BYTES);
-  const password = typeof body === 'object' && body !== null && 'password' in body && body.password;
-  if (!(await isCorrectPassword(env, password))) throw new HttpError(401, 'Wrong password');
-  return json({ token: await createSessionToken(env) });
+/** The site trades the code it got back from signing in with Google for a session. */
+async function createSession(request: Request, env: Env) {
+  await enforceBurstLimit(request, env, env.LOGIN_LIMITER, 'session');
+  const body = await readJson(request, MAX_SIGN_IN_BYTES);
+  return json(await exchangeSignInCode(env, isRecord(body) ? body.code : null));
 }
 
-/** The site trades the code it got back from signing in with Google for a session. */
-async function createGoogleSession(request: Request, env: Env) {
-  await enforceBurstLimit(request, env, env.LOGIN_LIMITER, 'session');
-  const body = await readJson(request, MAX_LOGIN_BYTES);
-  return json({ token: await exchangeSignInCode(env, isRecord(body) ? body.code : null) });
+/** Who a session belongs to, and whether they are an admin now. */
+async function getSession(request: Request, env: Env) {
+  return json(describeAccount(env, await requireUser(request, env)), 200, {
+    'Cache-Control': 'no-store',
+  });
 }
 
 async function createReport(request: Request, env: Env) {
@@ -206,10 +202,10 @@ function route(request: Request, env: Env): Promise<Response> {
         return getChannels(env);
       case 'POST /reports':
         return createReport(request, env);
-      case 'POST /admin/login':
-        return login(request, env);
-      case 'POST /admin/session':
-        return createGoogleSession(request, env);
+      case 'POST /session':
+        return createSession(request, env);
+      case 'GET /session':
+        return getSession(request, env);
       case 'PUT /admin/channels':
         return saveChannels(request, env);
       case 'GET /admin/reports':

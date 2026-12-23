@@ -566,24 +566,39 @@ async function main() {
   await desktop.locator('aside').waitFor();
   step('desktop: TV mode by key and setting, remembered, with its own TV / radio tabs');
 
-  // The way to the admin area shows only in a browser signed in to it.
-  const adminLink = desktop.getByRole('link', { name: 'ניהול' });
-  const signInAs = (expiry) =>
+  // The way to the admin area shows only to a signed-in admin.
+  const adminLink = desktop.locator('header').getByRole('link', { name: 'ניהול' });
+  const signInAs = (expiry, isAdmin) =>
     desktop.evaluate(
-      (token) => localStorage.setItem('live-video:admin-token', JSON.stringify(token)),
-      `${expiry}.abc`,
+      (account) => localStorage.setItem('live-video:account', JSON.stringify(account)),
+      { token: `${expiry}.who.abc`, email: 'dana@example.com', isAdmin },
     );
-  assert.equal(await adminLink.count(), 0, 'viewers see no admin button');
-  await signInAs(Date.now() - 1000);
+  const hour = 3_600_000;
+  const avatar = desktop.getByRole('button', { name: 'החשבון שלי' });
+  for (const [who, expiry, isAdmin, isSignedIn] of [
+    ['an ended session', Date.now() - 1000, true, false],
+    ['a viewer', Date.now() + hour, false, true],
+  ]) {
+    await signInAs(expiry, isAdmin);
+    await desktop.reload();
+    await desktop.locator('aside').waitFor();
+    assert.equal(await adminLink.count(), 0, `no admin button for ${who}`);
+    assert.equal(await avatar.count(), isSignedIn ? 1 : 0, `${who}: signed in or not`);
+  }
+  await signInAs(Date.now() + hour, true);
   await desktop.reload();
-  await desktop.locator('aside').waitFor();
-  assert.equal(await adminLink.count(), 0, 'nor does an admin whose session ended');
-  await signInAs(Date.now() + 3_600_000);
-  await desktop.reload();
-  await adminLink.click();
-  await desktop.getByRole('heading', { name: 'הניהול לא פעיל' }).waitFor();
-  await desktop.evaluate(() => localStorage.removeItem('live-video:admin-token'));
+  await adminLink.waitFor();
+  await avatar.click();
+  const accountWindow = desktop.getByRole('dialog', { name: 'החשבון שלי' });
+  await accountWindow.getByText('dana@example.com').waitFor();
+  await accountWindow.getByRole('button', { name: 'התנתקות' }).click();
+  await adminLink.waitFor({ state: 'detached' });
+  assert.equal(await desktop.evaluate(() => localStorage.getItem('live-video:account')), 'null');
   step('desktop: a signed-in admin has a button to the admin area, and only they do');
+
+  await desktop.goto(`${url}privacy.html`);
+  await desktop.getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
+  step('desktop: the privacy page');
 
   // ---------- Offline ----------
   // A context of its own: request interception would bypass the service worker.
@@ -599,6 +614,9 @@ async function main() {
     const saved = await (await caches.open('onair-v1')).keys();
     return saved.some((request) => request.url.includes('/logos/'));
   });
+  await off.goto(`${url}privacy.html`);
+  await off.getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
+  await off.goto(url);
   await offline.setOffline(true);
   await off.reload();
   await off.locator('aside').getByRole('button', { name: 'כאן 11', exact: true }).waitFor();

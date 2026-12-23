@@ -2,18 +2,25 @@ import '@fontsource-variable/heebo';
 import './install';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AccountProvider } from './account/AccountProvider';
+import { takeSignInReturn } from './account/signInReturn';
 import { LanguageProvider } from './i18n/LanguageProvider';
+import { clearOldStorage } from './oldStorage';
 import { Root } from './Root';
 import './styles/global.css';
 import { applyTheme, storedTheme } from './theme';
 import { installTrustedTypesPolicy } from './trustedTypes';
 
 installTrustedTypesPolicy();
+clearOldStorage();
 // Before the first paint, so a light page never flashes dark.
 applyTheme(storedTheme());
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
+
+// Before anything reads the address: it may hold what came back from Google.
+const returned = takeSignInReturn();
 
 // The address is read once: moving between the site and the admin area reloads the page.
 window.addEventListener('hashchange', () => window.location.reload());
@@ -31,7 +38,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
-      <Root />
+      <AccountProvider returned={returned}>
+        <Root />
+      </AccountProvider>
     </LanguageProvider>
   </StrictMode>,
 );

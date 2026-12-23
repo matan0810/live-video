@@ -2,14 +2,21 @@ import {
   SIGN_IN_CODE_PARAM,
   SIGN_IN_PROBLEM_PARAM,
   type SignInProblem,
-} from '../../shared/adminSignIn';
+} from '../../shared/account';
 import { isRecord } from '../../shared/isRecord';
-import { createSignInCode, findAdmin, isEqualConstantTime, isGoogleSetUp } from './auth';
+import {
+  createSignInCode,
+  isEqualConstantTime,
+  isGoogleSetUp,
+  readBase64UrlJson,
+  toBase64Url,
+  type User,
+} from './auth';
 import type { Env } from './env';
 import { enforceBurstLimit } from './rateLimit';
 
 /**
- * Signing in with Google, by OpenID Connect's code flow: the Worker sends the admin to
+ * Signing in with Google, by OpenID Connect's code flow: the Worker sends the viewer to
  * Google, Google sends them back with a code, and the Worker trades it for who they are.
  * https://developers.google.com/identity/openid-connect/openid-connect
  */
@@ -22,14 +29,7 @@ const COOKIE = '__Host-signin';
 const COOKIE_SECONDS = 10 * 60;
 const TIMEOUT_MS = 10_000;
 
-function base64Url(bytes: Uint8Array) {
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-}
-
-const randomText = () => base64Url(crypto.getRandomValues(new Uint8Array(32)));
+const randomText = () => toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
 
 function redirect(location: string, cookie: string) {
   return new Response(null, {
@@ -43,9 +43,9 @@ function redirect(location: string, cookie: string) {
   });
 }
 
-/** Back to the site's admin area, with the one-time cookie gone. */
+/** Back to the site, with the one-time cookie gone. */
 function backToSite(env: Env, param: string, value: string) {
-  return redirect(`${env.SITE_URL}#/admin?${param}=${encodeURIComponent(value)}`, '; Max-Age=0');
+  return redirect(`${env.SITE_URL}#${param}=${encodeURIComponent(value)}`, '; Max-Age=0');
 }
 
 const giveUp = (env: Env, problem: SignInProblem) =>
@@ -62,9 +62,9 @@ export async function startGoogleSignIn(request: Request, env: Env) {
     scope: 'openid email',
     state,
     nonce,
-    code_challenge: base64Url(new Uint8Array(challenge)),
+    code_challenge: toBase64Url(new Uint8Array(challenge)),
     code_challenge_method: 'S256',
-    // Always asks which account: the browser's first one may not be the admin's.
+    // Always asks which account: the browser may be signed in to several.
     prompt: 'select_account',
   });
   const cookie = `${state}.${nonce}.${verifier}; Max-Age=${COOKIE_SECONDS}`;
@@ -82,18 +82,18 @@ function readCookie(request: Request) {
 function readClaims(idToken: unknown): Record<string, unknown> | null {
   const payload = typeof idToken === 'string' ? idToken.split('.')[1] : undefined;
   if (!payload) return null;
-  const claims: unknown = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+  const claims = readBase64UrlJson(payload);
   return isRecord(claims) ? claims : null;
 }
 
-/** The verified address of whoever signed in at Google, or null. */
+/** Whoever signed in at Google, with a verified address; or null. */
 async function askGoogle(
   request: Request,
   env: Env,
   code: string,
   verifier: string,
   nonce: string,
-) {
+): Promise<User | null> {
   const response = await fetch(TOKEN_URL, {
     method: 'POST',
     body: new URLSearchParams({
@@ -122,7 +122,8 @@ async function askGoogle(
     claims.exp * 1000 > Date.now() &&
     claims.nonce === nonce;
   if (!isForUs || claims.email_verified !== true) return null;
-  return typeof claims.email === 'string' ? claims.email : null;
+  const { sub, email } = claims;
+  return typeof sub === 'string' && sub && typeof email === 'string' ? { id: sub, email } : null;
 }
 
 export async function finishGoogleSignIn(request: Request, env: Env) {
@@ -136,13 +137,11 @@ export async function finishGoogleSignIn(request: Request, env: Env) {
   if (!code) return giveUp(env, query.get('error') === 'access_denied' ? 'cancelled' : 'failed');
   try {
     await enforceBurstLimit(request, env, env.LOGIN_LIMITER, 'google');
-    const email = await askGoogle(request, env, code, asked.verifier, asked.nonce);
-    if (email === null) return giveUp(env, 'failed');
-    const admin = await findAdmin(env, email);
-    if (admin === null) return giveUp(env, 'not-allowed');
-    return backToSite(env, SIGN_IN_CODE_PARAM, await createSignInCode(env, admin));
+    const user = await askGoogle(request, env, code, asked.verifier, asked.nonce);
+    if (user === null) return giveUp(env, 'failed');
+    return backToSite(env, SIGN_IN_CODE_PARAM, await createSignInCode(env, user));
   } catch (error) {
-    // A page the admin is looking at: back to the site with a reason, never a bare error.
+    // A page the viewer is looking at: back to the site with a reason, never a bare error.
     console.error('Google sign-in failed', error);
     return giveUp(env, 'failed');
   }

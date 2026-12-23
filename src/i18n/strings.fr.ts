@@ -170,7 +170,16 @@ export const fr: Strings = {
   on: 'Activé',
   off: 'Désactivé',
   adminArea: 'Gestion',
-  adminSignIn: 'Accès administrateur',
+  signIn: 'Connexion',
+  account: 'Mon compte',
+  signOut: 'Se déconnecter',
+  signInWithGoogle: 'Se connecter avec Google',
+  privacy: 'Confidentialité',
+  signInProblems: {
+    'not-set-up': 'La connexion n’est pas encore configurée sur le serveur.',
+    cancelled: 'La connexion a été annulée.',
+    failed: 'La connexion a échoué. Réessayez.',
+  },
   about: 'À propos du site',
   aboutTitle: 'Bienvenue sur OnAir',
   aboutIntro:

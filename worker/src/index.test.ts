@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createSignInCode, exchangeSignInCode } from './auth';
 import type { Env } from './env';
 import worker from './index';
 
@@ -19,7 +20,7 @@ vi.mock('./cloudflareBrowser', () => ({
 }));
 
 const ORIGIN = 'https://site.example';
-const PASSWORD = 'correct horse battery staple';
+const ADMIN = { id: '1', email: 'admin@example.com' };
 
 /** The small part of KV the worker uses, backed by a Map. */
 function createFakeKv() {
@@ -69,7 +70,9 @@ beforeEach(() => {
   kv = createFakeKv();
   env = {
     KV: kv as unknown as Env['KV'],
-    ADMIN_PASSWORD: PASSWORD,
+    GOOGLE_CLIENT_ID: 'client',
+    GOOGLE_CLIENT_SECRET: 'client secret',
+    ADMIN_EMAILS: ADMIN.email,
     ALLOWED_ORIGINS: ORIGIN,
     SITE_URL: `${ORIGIN}/`,
     LOGIN_LIMITER: createFakeLimiter(5),
@@ -87,10 +90,8 @@ function call(method: string, path: string, options: { body?: unknown; token?: s
   return worker.fetch(new Request(`https://api.example${path}`, { method, headers, body }), env);
 }
 
-async function signIn() {
-  const response = await call('POST', '/admin/login', { body: { password: PASSWORD } });
-  const { token } = (await response.json()) as { token: string };
-  return token;
+async function signIn(user = ADMIN) {
+  return (await exchangeSignInCode(env, await createSignInCode(env, user))).token;
 }
 
 const channel = {
@@ -144,21 +145,6 @@ describe('now playing', () => {
   });
 });
 
-describe('login', () => {
-  it('rejects a wrong password', async () => {
-    const response = await call('POST', '/admin/login', { body: { password: 'guess' } });
-    expect(response.status).toBe(401);
-  });
-
-  it('locks out after repeated attempts, even with the right password', async () => {
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      await call('POST', '/admin/login', { body: { password: 'guess' } });
-    }
-    const response = await call('POST', '/admin/login', { body: { password: PASSWORD } });
-    expect(response.status).toBe(429);
-  });
-});
-
 describe('admin endpoints', () => {
   it.each([
     ['PUT', '/admin/channels'],
@@ -166,17 +152,13 @@ describe('admin endpoints', () => {
     ['GET', '/admin/link-status'],
     ['POST', '/admin/extract'],
     ['DELETE', '/admin/reports/some-id'],
-  ])('%s %s requires a session', async (method, path) => {
+  ])('%s %s requires an admin', async (method, path) => {
     expect((await call(method, path, { body: [] })).status).toBe(401);
-    expect((await call(method, path, { body: [], token: '9999999999999.forged' })).status).toBe(
-      401,
-    );
-  });
-
-  it('rejects a session signed with an old password', async () => {
-    const token = await signIn();
-    env.ADMIN_PASSWORD = 'a new password';
-    expect((await call('GET', '/admin/reports', { token })).status).toBe(401);
+    for (const forged of ['9999999999999.forged', '9999999999999.e30.forged']) {
+      expect((await call(method, path, { body: [], token: forged })).status).toBe(401);
+    }
+    const viewer = await signIn({ id: '2', email: 'viewer@example.com' });
+    expect((await call(method, path, { body: [], token: viewer })).status).toBe(403);
   });
 });
 
@@ -239,15 +221,17 @@ describe('channels', () => {
 });
 
 describe('rate limiter trouble', () => {
-  it('lets a login through when the limiter throws or never answers', async () => {
+  const code = () => createSignInCode(env, ADMIN);
+
+  it('lets a sign-in through when the limiter throws or never answers', async () => {
     env.LOGIN_LIMITER = {
       limit: () => Promise.reject(new Error('limiter down')),
     } as unknown as Env['LOGIN_LIMITER'];
-    expect((await call('POST', '/admin/login', { body: { password: PASSWORD } })).status).toBe(200);
+    expect((await call('POST', '/session', { body: { code: await code() } })).status).toBe(200);
     env.LOGIN_LIMITER = {
       limit: () => new Promise(() => undefined),
     } as unknown as Env['LOGIN_LIMITER'];
-    expect((await call('POST', '/admin/login', { body: { password: PASSWORD } })).status).toBe(200);
+    expect((await call('POST', '/session', { body: { code: await code() } })).status).toBe(200);
   });
 });
 

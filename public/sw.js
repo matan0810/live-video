@@ -107,6 +107,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // The privacy page is a page of its own, not the site.
+  if (url.pathname === `${SCOPE}privacy.html`) return;
   if (request.mode === 'navigate' || url.pathname === PAGE) event.respondWith(page());
   else if (
     url.pathname.startsWith(`${SCOPE}assets/`) ||

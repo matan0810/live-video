@@ -328,12 +328,14 @@ their auto-hiding, gestures and translated labels.
 
 ## 6. Admin area
 
-At `#/admin`, a separate chunk viewers never download. Its admins are the Google accounts
-in a Cloudflare secret; a password is the way in when Google's is not working.
+At `#/admin`, a separate chunk viewers never download.
 
-- **The way in.** A browser signed in to it (30 days) has an "Admin" button in the site's
-  header; everyone else sees only a quiet "Admin sign-in" beside the version in the about
-  window. The sign-in page offers Google first, and the password folded under it. The button is a shortcut: the Worker checks the session on every request.
+- **Signing in.** One "Sign in" in the header, for everyone, with a Google account; there are
+  no passwords. The Worker says who is an admin (a list in a Cloudflare secret), and only an
+  admin gets an "Admin" button in the header and in the account window. The button is a
+  shortcut: the Worker checks on every request. Signing in gives a viewer nothing more yet
+  (issue #14), and the whole site works without it. It lasts 30 days, and whether someone is
+  still an admin is asked again on each visit.
 - **Editor**: a list with a line per channel (tile, name, group and how it is doing: a
   dot from the check just run here, else the daily check if it saw these very links), with
   search and type chips (all, TV, radio, problems). Pressing a line opens it, one at a time,

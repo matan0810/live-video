@@ -1,10 +1,12 @@
+import { readSignedIn } from '../account/account';
+import { parseAccount } from '../../shared/account';
 import type { CatalogChannel } from '../../shared/channels/types';
 import { parseLinkStatus } from '../../shared/linkStatus';
 import { isRecord } from '../../shared/isRecord';
 import { parseNowPlaying } from '../../shared/nowPlaying';
 import type { ReportInput } from '../../shared/reports';
 import { parseSavedList, type SavedList } from '../../shared/channels/savedList';
-import { parseExtractedLinks, parseReports, parseToken } from './responses';
+import { parseExtractedLinks, parseReports } from './responses';
 
 export type { BrowserOutcome, ExtractedLinks } from './responses';
 
@@ -95,16 +97,19 @@ export async function fetchNowPlaying(stationId: string) {
   return parseNowPlaying(await request(`/now-playing/${encodeURIComponent(stationId)}`));
 }
 
-export async function login(password: string) {
-  return expect(await request('/admin/login', { method: 'POST', body: { password } }), parseToken);
-}
-
-/** Where the browser goes to sign in with Google; the Worker sends it back to the admin area. */
+/** Where the browser goes to sign in with Google; the Worker sends it back to the site. */
 export const GOOGLE_SIGN_IN_URL = `${API_URL ?? ''}/auth/google/start`;
 
-/** Trades the code that came back from signing in with Google for a session token. */
+/** Trades the code that came back from signing in with Google for a session. */
 export async function exchangeSignInCode(code: string) {
-  return expect(await request('/admin/session', { method: 'POST', body: { code } }), parseToken);
+  return expect(await request('/session', { method: 'POST', body: { code } }), (data) =>
+    readSignedIn(data),
+  );
+}
+
+/** Who a session belongs to, and whether they are an admin now. */
+export async function fetchAccount(token: string) {
+  return expect(await request('/session', { token }), parseAccount);
 }
 
 export async function saveChannels(token: string, channels: readonly CatalogChannel[]) {

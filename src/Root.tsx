@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { ADMIN_HASH } from './adminSession';
+import { ADMIN_HASH } from './adminHash';
 import { Site } from './Site';
 
 // The admin area is a separate chunk, so viewers never download it.

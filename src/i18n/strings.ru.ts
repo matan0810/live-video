@@ -180,7 +180,16 @@ export const ru: Strings = {
   on: 'Вкл.',
   off: 'Выкл.',
   adminArea: 'Управление',
-  adminSignIn: 'Вход администратора',
+  signIn: 'Войти',
+  account: 'Мой аккаунт',
+  signOut: 'Выйти',
+  signInWithGoogle: 'Войти через Google',
+  privacy: 'Конфиденциальность',
+  signInProblems: {
+    'not-set-up': 'Вход ещё не настроен на сервере.',
+    cancelled: 'Вход отменён.',
+    failed: 'Войти не удалось. Попробуйте ещё раз.',
+  },
   about: 'О сайте',
   aboutTitle: 'Добро пожаловать в OnAir',
   aboutIntro:

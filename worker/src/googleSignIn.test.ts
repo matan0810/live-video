@@ -12,7 +12,6 @@ let env: Env;
 beforeEach(() => {
   env = {
     KV: { get: async () => null } as unknown as Env['KV'],
-    ADMIN_PASSWORD: 'a password',
     GOOGLE_CLIENT_ID: 'client',
     GOOGLE_CLIENT_SECRET: 'client secret',
     ADMIN_EMAILS: 'Owner@example.com, second@example.com',
@@ -58,6 +57,7 @@ async function signIn(changes: Record<string, unknown> = {}) {
     aud: 'client',
     exp: Date.now() / 1000 + 3600,
     nonce: asked.searchParams.get('nonce'),
+    sub: '1',
     email: 'owner@example.com',
     email_verified: true,
     ...changes,
@@ -67,10 +67,10 @@ async function signIn(changes: Record<string, unknown> = {}) {
   return { landed: response.headers.get('Location') ?? '', response, fetched };
 }
 
-const codeOf = (landed: string) => decodeURIComponent(landed.replace(`${SITE}#/admin?signin=`, ''));
+const codeOf = (landed: string) => decodeURIComponent(landed.replace(`${SITE}#signin=`, ''));
 const trade = (code: unknown) =>
   worker.fetch(
-    new Request(`${API}/admin/session`, { method: 'POST', body: JSON.stringify({ code }) }),
+    new Request(`${API}/session`, { method: 'POST', body: JSON.stringify({ code }) }),
     env,
   );
 const openAdmin = async (token: string) => {
@@ -97,15 +97,20 @@ describe('signing in with Google', () => {
 
   it('gives an admin a session that opens the admin API', async () => {
     const { landed, response, fetched } = await signIn();
-    expect(landed.startsWith(`${SITE}#/admin?signin=`)).toBe(true);
+    expect(landed.startsWith(`${SITE}#signin=`)).toBe(true);
     expect(response.headers.get('Set-Cookie')).toContain('Max-Age=0');
     expect(String(fetched.mock.calls[0]?.[1].body)).toContain('code_verifier=');
     expect(await openAdmin(await session())).toBe(200);
   });
 
-  it('refuses anyone who is not on the list', async () => {
-    const { landed } = await signIn({ email: 'someone@example.com' });
-    expect(landed).toBe(`${SITE}#/admin?problem=not-allowed`);
+  it('signs anyone in, and tells who is an admin', async () => {
+    const enter = async (email: string) =>
+      (await trade(codeOf((await signIn({ email })).landed))).json();
+    expect(await enter('someone@example.com')).toMatchObject({
+      email: 'someone@example.com',
+      isAdmin: false,
+    });
+    expect(await enter('SECOND@example.com')).toMatchObject({ isAdmin: true });
   });
 
   it.each([
@@ -115,8 +120,9 @@ describe('signing in with Google', () => {
     ['a replayed token', { nonce: 'old' }],
     ['an address Google has not verified', { email_verified: false }],
     ['no address', { email: undefined }],
+    ['no identifier', { sub: undefined }],
   ])('refuses %s', async (_name, claims) => {
-    expect((await signIn(claims)).landed).toBe(`${SITE}#/admin?problem=failed`);
+    expect((await signIn(claims)).landed).toBe(`${SITE}#signin-problem=failed`);
   });
 
   it('refuses an answer this browser did not ask for, without asking Google', async () => {
@@ -124,7 +130,7 @@ describe('signing in with Google', () => {
     const { cookie } = await start();
     for (const kept of ['', cookie]) {
       const response = await get('/auth/google/callback?code=c0de&state=forged', kept);
-      expect(response.headers.get('Location')).toBe(`${SITE}#/admin?problem=failed`);
+      expect(response.headers.get('Location')).toBe(`${SITE}#signin-problem=failed`);
     }
     expect(fetched).not.toHaveBeenCalled();
   });
@@ -133,13 +139,13 @@ describe('signing in with Google', () => {
     const { asked, cookie } = await start();
     const state = asked.searchParams.get('state');
     const backedOut = await get(`/auth/google/callback?error=access_denied&state=${state}`, cookie);
-    expect(backedOut.headers.get('Location')).toBe(`${SITE}#/admin?problem=cancelled`);
+    expect(backedOut.headers.get('Location')).toBe(`${SITE}#signin-problem=cancelled`);
     vi.stubGlobal('fetch', async () => Promise.reject(new Error('down')));
     const down = await get(`/auth/google/callback?code=c&state=${state}`, cookie);
-    expect(down.headers.get('Location')).toBe(`${SITE}#/admin?problem=failed`);
-    env.ADMIN_EMAILS = '';
+    expect(down.headers.get('Location')).toBe(`${SITE}#signin-problem=failed`);
+    env.GOOGLE_CLIENT_ID = '';
     const off = await get('/auth/google/start');
-    expect(off.headers.get('Location')).toBe(`${SITE}#/admin?problem=not-set-up`);
+    expect(off.headers.get('Location')).toBe(`${SITE}#signin-problem=not-set-up`);
   });
 });
 
@@ -158,12 +164,19 @@ describe('Google sessions', () => {
     expect((await trade(await session())).status).toBe(401);
   });
 
-  it('ends when the admin leaves the list, and not when the password changes', async () => {
+  it('stops opening the admin area once the address leaves the list, but stays signed in', async () => {
     const token = await session();
-    env.ADMIN_PASSWORD = 'another password';
-    expect(await openAdmin(token)).toBe(200);
     env.ADMIN_EMAILS = 'second@example.com';
-    expect(await openAdmin(token)).toBe(401);
+    expect(await openAdmin(token)).toBe(403);
+    const headers = { Authorization: `Bearer ${token}` };
+    const mine = await worker.fetch(new Request(`${API}/session`, { headers }), env);
+    expect(await mine.json()).toEqual({ email: 'owner@example.com', isAdmin: false });
+  });
+
+  it('makes no one an admin without a list', async () => {
+    const token = await session();
+    env.ADMIN_EMAILS = undefined;
+    expect(await openAdmin(token)).toBe(403);
   });
 
   it('ends after thirty days, and with a new client secret', async () => {

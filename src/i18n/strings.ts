@@ -1,3 +1,4 @@
+import type { SignInProblem } from '../../shared/account';
 import type { Area } from '../../shared/channels/places';
 import type { ChannelGroup, ChannelLanguage, ChannelLimit } from '../../shared/channels/types';
 import type { CustomChannelError } from '../channels/customChannels';
@@ -194,7 +195,16 @@ const he = {
   on: 'פועל',
   off: 'כבוי',
   adminArea: 'ניהול',
-  adminSignIn: 'כניסת מנהל',
+  signIn: 'התחברות',
+  account: 'החשבון שלי',
+  signOut: 'התנתקות',
+  signInWithGoogle: 'כניסה עם Google',
+  privacy: 'פרטיות',
+  signInProblems: {
+    'not-set-up': 'ההתחברות עוד לא הוגדרה בשרת.',
+    cancelled: 'ההתחברות בוטלה.',
+    failed: 'ההתחברות לא הצליחה. נסו שוב.',
+  } satisfies Record<SignInProblem, string>,
   about: 'על האתר',
   aboutTitle: 'ברוכים הבאים ל-OnAir',
   aboutIntro:
@@ -407,7 +417,16 @@ const en: Strings = {
   on: 'On',
   off: 'Off',
   adminArea: 'Admin',
-  adminSignIn: 'Admin sign-in',
+  signIn: 'Sign in',
+  account: 'My account',
+  signOut: 'Sign out',
+  signInWithGoogle: 'Sign in with Google',
+  privacy: 'Privacy',
+  signInProblems: {
+    'not-set-up': 'Signing in is not set up on the server yet.',
+    cancelled: 'Signing in was cancelled.',
+    failed: 'Signing in did not work. Try again.',
+  },
   about: 'About the site',
   aboutTitle: 'Welcome to OnAir',
   aboutIntro:

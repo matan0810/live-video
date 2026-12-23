@@ -5,8 +5,6 @@ import { refreshList } from '../channels/refreshList';
 import { useLocalStorage } from './useLocalStorage';
 
 const STORAGE_KEY = 'live-video:channel-list';
-/** Where versions up to 2.19 kept a list; cleared so it does not stay behind for good. */
-const OLD_STORAGE_KEY = 'live-video:remote-channels';
 
 function storedList(stored: unknown): SavedList | null {
   const list = parseSavedList(stored);
@@ -25,11 +23,6 @@ export function useCatalog() {
 
   useEffect(() => {
     let isCancelled = false;
-    try {
-      localStorage.removeItem(OLD_STORAGE_KEY);
-    } catch {
-      // No storage, nothing to clear.
-    }
     const sources = { saved: fetchSavedList, published: fetchPublishedList };
     void refreshList(latest.current, sources, (next) => {
       if (isCancelled) return;

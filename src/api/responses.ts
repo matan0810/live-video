@@ -24,10 +24,6 @@ export interface ExtractedLinks {
   browser: BrowserOutcome;
 }
 
-export function parseToken(data: unknown): string | null {
-  return isRecord(data) && typeof data.token === 'string' && data.token ? data.token : null;
-}
-
 /** The admin's reports; one that is malformed is left out rather than failing them all. */
 export function parseReports(data: unknown): Report[] | null {
   if (!isRecord(data) || !Array.isArray(data.reports)) return null;

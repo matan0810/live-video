@@ -144,12 +144,6 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-.signIn {
-  margin-inline-start: 4px;
-  padding: 12px 8px;
-  color: inherit;
-}
-
 .close {
   height: 40px;
   padding: 0 22px;
