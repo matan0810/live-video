@@ -8,6 +8,8 @@ interface IconButtonProps {
   children: ReactNode;
   /** Set for toggle buttons; leave undefined for plain actions. */
   isPressed?: boolean;
+  /** Set for a button that shows and hides a part of the page. */
+  isExpanded?: boolean;
   variant?: 'outlined' | 'ghost';
   className?: string;
 }
@@ -17,6 +19,7 @@ export function IconButton({
   onClick,
   children,
   isPressed,
+  isExpanded,
   variant = 'outlined',
   className,
 }: IconButtonProps) {
@@ -27,6 +30,7 @@ export function IconButton({
       data-variant={variant}
       aria-label={label}
       aria-pressed={isPressed}
+      aria-expanded={isExpanded}
       title={label}
       onClick={onClick}
     >

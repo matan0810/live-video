@@ -112,7 +112,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
   Al Jazeera (English and Arabic) is at the bottom of its section by the owner's choice.
 - **Unavailable.** A channel is marked "unavailable" when it failed to play in this visit,
   and from the start when it has no link at all.
-- **The viewer's own channel**, from "Add your own channel" under the list: an https link
+- **The viewer's own channel**, from the plus at the end of
+  the tabs' line, which opens a form under the search: an https link
   (http is refused, since the browser would block it on an https page), an optional
   name (without one, the channel is named after the link's site) and a kind, TV or radio,
   which begins as the open tab and moves the list to the kind chosen. Own channels list

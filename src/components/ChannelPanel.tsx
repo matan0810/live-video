@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import type { Channel } from '../channels';
 import type { ChannelKind } from '../channels/channelKinds';
 import { isCustomChannelId } from '../channels/customChannels';
@@ -9,7 +9,7 @@ import type { ListLayout } from '../listLayout';
 import { AddChannelForm } from './AddChannelForm';
 import { ChannelList } from './ChannelList';
 import { ChannelSearch } from './ChannelSearch';
-import { FoldAllIcon } from './icons';
+import { FoldAllIcon, PlusIcon } from './icons';
 import { IconButton } from './IconButton';
 import { ListTabs } from './ListTabs';
 import styles from './ChannelPanel.module.css';
@@ -32,6 +32,7 @@ export function ChannelPanel({ lists, searchRef, onAdd, ...list }: ChannelPanelP
   const { t } = useI18n();
   const { tab, shownSections } = lists;
   const { isCollapsed, toggle, setAll } = useCollapsedSections();
+  const [isAdding, setIsAdding] = useState(false);
   const isSearching = lists.searchQuery.trim() !== '';
   const isAllFolded = shownSections.every(isCollapsed);
 
@@ -49,6 +50,14 @@ export function ChannelPanel({ lists, searchRef, onAdd, ...list }: ChannelPanelP
             <FoldAllIcon opens={isAllFolded} />
           </IconButton>
         )}
+        <IconButton
+          variant="ghost"
+          label={t.addOwnChannel}
+          isExpanded={isAdding}
+          onClick={() => setIsAdding(!isAdding)}
+        >
+          <PlusIcon />
+        </IconButton>
       </div>
       <ChannelSearch
         label={tab === 'radio' ? t.searchStations : t.searchChannels}
@@ -60,6 +69,9 @@ export function ChannelPanel({ lists, searchRef, onAdd, ...list }: ChannelPanelP
         }}
         inputRef={searchRef}
       />
+      {isAdding && (
+        <AddChannelForm defaultKind={tab} onAdd={onAdd} onClose={() => setIsAdding(false)} />
+      )}
       <ChannelList
         {...list}
         sections={shownSections}
@@ -68,7 +80,6 @@ export function ChannelPanel({ lists, searchRef, onAdd, ...list }: ChannelPanelP
         isCollapsed={isCollapsed}
         onToggleSection={toggle}
       />
-      <AddChannelForm defaultKind={tab} onAdd={onAdd} />
     </>
   );
 }

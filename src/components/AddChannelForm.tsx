@@ -3,13 +3,14 @@ import type { Channel } from '../channels';
 import type { ChannelKind } from '../channels/channelKinds';
 import { createCustomChannel, type CustomChannelError } from '../channels/customChannels';
 import { useI18n } from '../i18n/context';
-import { PlusIcon } from './icons';
 import styles from './AddChannelForm.module.css';
 
 interface AddChannelFormProps {
   /** The tab the viewer is on: a new channel is of that kind unless they choose otherwise. */
   defaultKind: ChannelKind;
   onAdd: (channel: Channel, kind: ChannelKind) => void;
+  /** Added or cancelled. */
+  onClose: () => void;
 }
 
 const KINDS = [
@@ -17,9 +18,8 @@ const KINDS = [
   { id: 'radio', label: 'tabRadio' },
 ] as const;
 
-export function AddChannelForm({ defaultKind, onAdd }: AddChannelFormProps) {
+export function AddChannelForm({ defaultKind, onAdd, onClose }: AddChannelFormProps) {
   const { t } = useI18n();
-  const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [error, setError] = useState<CustomChannelError | null>(null);
@@ -30,14 +30,6 @@ export function AddChannelForm({ defaultKind, onAdd }: AddChannelFormProps) {
   const urlId = useId();
   const errorId = useId();
 
-  const close = () => {
-    setIsOpen(false);
-    setName('');
-    setUrl('');
-    setError(null);
-    setChosenKind(null);
-  };
-
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const result = createCustomChannel(name, url, kind);
@@ -46,17 +38,8 @@ export function AddChannelForm({ defaultKind, onAdd }: AddChannelFormProps) {
       return;
     }
     onAdd(result.channel, kind);
-    close();
+    onClose();
   };
-
-  if (!isOpen) {
-    return (
-      <button type="button" className={styles.open} onClick={() => setIsOpen(true)}>
-        <PlusIcon />
-        {t.addOwnChannel}
-      </button>
-    );
-  }
 
   return (
     <form
@@ -122,7 +105,7 @@ export function AddChannelForm({ defaultKind, onAdd }: AddChannelFormProps) {
         <button type="submit" className={styles.submit}>
           {t.add}
         </button>
-        <button type="button" className={styles.cancel} onClick={close}>
+        <button type="button" className={styles.cancel} onClick={onClose}>
           {t.cancel}
         </button>
       </div>
