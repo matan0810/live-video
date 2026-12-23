@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { nativeLiveWindow } from './liveWindow';
+import { isSameTimeline, nativeLiveWindow } from './liveWindow';
+
+describe('isSameTimeline', () => {
+  it('accepts a day of rewind and a long pause', () => {
+    expect(isSameTimeline({ start: 0, end: 86_400 }, 10)).toBe(true);
+    expect(isSameTimeline({ start: 7200, end: 7236 }, 0)).toBe(true);
+  });
+
+  it('refuses a window that jumped by years', () => {
+    expect(isSameTimeline({ start: 1_796_142_101, end: 1_796_142_201 }, 80)).toBe(false);
+  });
+});
 
 describe('nativeLiveWindow', () => {
   it('reads the window of a live HLS stream the browser plays itself', () => {

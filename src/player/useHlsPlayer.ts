@@ -3,7 +3,8 @@ import type Hls from 'hls.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isHlsSource, resolveStreamUrl } from '../../shared/channels/sources';
 import { UNSUPPORTED_FORMAT } from './codecSupport';
-import { nativeLiveWindow, type LiveWindow } from './liveWindow';
+import { nativeLiveWindow, rangePairs, type LiveWindow } from './liveWindow';
+import { WATCHED_MAX_SECONDS } from './watchedPart';
 import { networkRetryDelay, RestartBudget, StallWatch } from './recovery';
 
 export type PlayerStatus = 'loading' | 'playing' | 'error';
@@ -184,7 +185,11 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
         // Never fetch more pixels than the player shows: a small player on a phone
         // otherwise downloads full HD it cannot display. Beyond double density the
         // difference is not visible, so very dense phone screens count as double.
-        const hls = new HlsClass({ capLevelToPlayerSize: true, maxDevicePixelRatio: 2 });
+        const hls = new HlsClass({
+          capLevelToPlayerSize: true,
+          maxDevicePixelRatio: 2,
+          backBufferLength: WATCHED_MAX_SECONDS,
+        });
         let hasTriedMediaRecovery = false;
         hls.on(HlsClass.Events.FRAG_LOADED, () => {
           networkAttempts = 0;
@@ -301,12 +306,7 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
       return { start: details.fragmentStart, end: hls.liveSyncPosition ?? details.edge };
     }
 
-    const { seekable } = video;
-    const ranges = Array.from(
-      { length: seekable.length },
-      (_, index) => [seekable.start(index), seekable.end(index)] as const,
-    );
-    return nativeLiveWindow(video.duration, ranges, isPlainAudioRef.current);
+    return nativeLiveWindow(video.duration, rangePairs(video.seekable), isPlainAudioRef.current);
   }, []);
 
   return {

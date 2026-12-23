@@ -8,7 +8,7 @@ change together: a change to a rule, a number or a behaviour updates the section
 | In                                                           | Out                                                   |
 | ------------------------------------------------------------ | ----------------------------------------------------- |
 | Live news channels and radio, Israeli and international      | Recorded video, programme schedules                   |
-| Rewind on channels whose stream keeps past minutes           | Recording or downloading video                        |
+| Rewind, over what the stream keeps or was already watched    | Recording or downloading video                        |
 | Hebrew (right to left), English, Russian and French          | Other interface languages                             |
 | Favourites and the viewer's own channels, kept on the device | Accounts, comments, anything shared between viewers   |
 | One owner who edits channels in an admin area                | More than one admin, roles                            |
@@ -215,13 +215,18 @@ their auto-hiding, gestures and translated labels.
   so it reads over a ticker; "Live" at the live edge (within **15 seconds** counts as live);
   otherwise "Back to live −1:23", and a tap returns, on any channel, rewindable or not.
   Phones show the time alone.
-- **Rewind** is offered when the stream keeps at least **60 seconds**. The timeline follows
+- **Rewind** is offered when there are at least **60 seconds** to go back over: what the stream
+  keeps, or what was already watched since the channel was opened, which the browser still holds
+  (`src/player/watchedPart.ts`; ten minutes at most, less when the browser needs the memory in a
+  high quality; not where the browser plays HLS by itself). So nearly every channel offers it
+  after a minute. Behind live or paused on a channel that keeps little, the player goes on
+  loading up to live, up to the same ten minutes, so nothing is skipped. The timeline follows
   the stream's moving window (Video.js's own slider assumes history from zero) and seeks
   when the finger or mouse lets go.
 - **Resume.** Watching behind live on a rewindable channel remembers the broadcast moment
   (every 5 seconds, on leaving the channel and on leaving the page). A refresh or a return
   to the channel seeks back to that moment if the stream still keeps it (10 seconds inside
-  its window); otherwise, within 15 seconds of live, or after the kept time, it starts at
+  its window; what only the browser held is gone); otherwise, within 15 seconds of live, or after the kept time, it starts at
   live. The kept time is the viewer's setting (off, an hour, two hours, half a day; two
   hours until changed), in the settings window (`src/player/resumeSetting.ts`).
 - **Skips show on the video**, YouTube style: arrows and the seconds on that side, rounded
@@ -283,7 +288,7 @@ their auto-hiding, gestures and translated labels.
   spinner and "Connecting…". Errors and their retry button show above the card. There is
   no big play button in the middle, which would cover the card; the bar has its own.
 - **The bar** is the TV one without picture in picture, quality or multi-view, which need a
-  picture; the sleep timer is there, and rewind only when an HLS stream keeps a window. A
+  picture; the sleep timer is there, and rewind only on an HLS stream. A
   plain audio stream never offers rewind, however the browser reports its range (Android
   Chrome reports it as endless).
 - **On now.** Under the station's name, the song or programme it says is on, and the same on

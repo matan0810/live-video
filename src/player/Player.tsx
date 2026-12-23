@@ -87,7 +87,7 @@ export function Player({
     isHlsJs,
   } = useHlsPlayer(channel.sources, { keepsSound: true });
   const { isRetrying, retryWithFeedback } = useRetryFeedback(retry);
-  const dvr = useDvr(videoRef, getLiveWindow);
+  const dvr = useDvr(videoRef, hlsRef, getLiveWindow);
   useResumePosition(channel.id, status, dvr, resumeMaxAgeMs);
   const { t, language } = useI18n();
   const name = displayName(channel, language);

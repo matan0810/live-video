@@ -18,6 +18,7 @@ breaking changes are major.
 - Recent programmes: under Kan Bet, Kan Tarbut, Kan Moreshet, Kan 88, Galei Tzahal and 103FM, the latest recorded programmes, to play from the start.
 - The song or programme on now, on the station's card and the lock screen: Galgalatz, Galei Tzahal, Kol Rega, LBC, LBC News, Deutschlandfunk and WNYC.
 - Parliaments, a folded section at the end of the TV list: Germany, France, Italy, Spain, the Netherlands and both houses of India.
+- Going back on nearly every channel: after a minute of watching, back over what you already watched, up to ten minutes. A pause no longer skips what was broadcast meanwhile, up to the same length.
 - One button folds or opens every section of the channel list.
 - Two business channels: Yahoo Finance and BFM Business.
 
@@ -28,6 +29,7 @@ breaking changes are major.
 - Calmer layout: clearer section titles, less empty space, and the channel's logo beside its name. The version moved to the "About the site" window.
 
 ### Fixed
+- France 24: when its servers disagree on the time, "Back to live" no longer shows a delay of years.
 - The star of a favourite is amber, as intended, and no longer red like the channel playing now.
 
 ## [2.19.1] - 2026-12-23

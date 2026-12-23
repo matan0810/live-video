@@ -13,9 +13,9 @@ const SAVE_EVERY_MS = 5000;
 const WINDOW_WAIT_MS = 10_000;
 
 interface DvrView {
-  canRewind: boolean;
+  canResume: boolean;
   secondsBehindLive: number;
-  windowSeconds: number;
+  streamSeconds: number;
   seekBehind: (seconds: number) => void;
 }
 
@@ -59,12 +59,12 @@ export function useResumePosition(
   // seems outside the window is waited for a little: the window may still be the previous
   // channel's, or not loaded yet.
   useEffect(() => {
-    if (maxAgeMs <= 0 || status !== 'playing' || !dvr.canRewind) return;
+    if (maxAgeMs <= 0 || status !== 'playing' || !dvr.canResume) return;
     if (restoredFor.current === channelId) return;
     const now = Date.now();
     if (playingSince.current?.channelId !== channelId)
       playingSince.current = { channelId, at: now };
-    const plan = resumePlan(load(now, maxAgeMs)[channelId], now, dvr.windowSeconds);
+    const plan = resumePlan(load(now, maxAgeMs)[channelId], now, dvr.streamSeconds);
     if (plan.kind === 'outside' && now - playingSince.current.at < WINDOW_WAIT_MS) return;
     restoredFor.current = channelId;
     if (plan.kind === 'seek') dvr.seekBehind(plan.seconds);
@@ -74,7 +74,7 @@ export function useResumePosition(
   useEffect(() => {
     const record = () => {
       const view = latest.current;
-      if (maxAgeMs <= 0 || restoredFor.current !== channelId || !view.canRewind) return;
+      if (maxAgeMs <= 0 || restoredFor.current !== channelId || !view.canResume) return;
       const now = Date.now();
       save(rememberPosition(load(now, maxAgeMs), channelId, view.secondsBehindLive, now));
     };
