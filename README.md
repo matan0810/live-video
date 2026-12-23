@@ -118,10 +118,12 @@ The admin link finder can open pages in a real browser (Cloudflare Browser Run (
 to 10 minutes a day). For that the API token also needs **Account → Browser Run (once called Browser Rendering) →
 Edit**; add it under My Profile → API Tokens → the token → Edit, before the next release.
 
-**Signing in with Google.** In the [Google Auth Platform](https://console.cloud.google.com/auth/clients)
-create a client of type _Web application_ whose redirect address is
-`<the Worker's address>/auth/google/callback`. Under Branding give the site's address and its
-`privacy.html`, and under Audience publish the app. Add the repository secrets
+**Signing in with Google.** All the owner's sites share one Google Cloud project, Mey Apps,
+whose Branding names the shared [home page](https://matan0810.github.io/) and
+[privacy page](https://matan0810.github.io/privacy.html), not this site's. In that project, under
+[Clients](https://console.cloud.google.com/auth/clients), create a client named after this site,
+of type _Web application_, whose redirect address is
+`<the Worker's address>/auth/google/callback`. Add the repository secrets
 `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, as in step 4, and run Deploy Worker. `SITE_URL` in
 `worker/wrangler.jsonc` is where signing in returns to.
 
