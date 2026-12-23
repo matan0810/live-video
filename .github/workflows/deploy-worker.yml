@@ -1,11 +1,12 @@
 # Deploys the Cloudflare Worker from GitHub, so no local machine is needed.
 # Runs on demand, and on pushes to master that change the Worker or the shared code.
 #
-# Needs three repository secrets (Settings → Secrets and variables → Actions → Secrets):
+# Needs repository secrets (Settings → Secrets and variables → Actions → Secrets):
 #   CLOUDFLARE_API_TOKEN   an API token from the "Edit Cloudflare Workers" template
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
 #   ADMIN_PASSWORD         the admin area's password
-# Until they are set, the deploy job is skipped and the run still passes.
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_EMAILS   signing in with Google (README.md)
+# Until the Cloudflare ones are set, the deploy job is skipped and the run still passes.
 name: Deploy Worker
 
 on:
@@ -66,16 +67,21 @@ jobs:
         if: steps.ready.outputs.ok == 'true'
         run: npx wrangler deploy --config worker/wrangler.jsonc | tee deploy.log
 
-      - name: Set the admin password
+      - name: Set the secrets
         if: steps.ready.outputs.ok == 'true'
         env:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
         run: |
-          if [ -z "$ADMIN_PASSWORD" ]; then
-            echo "::warning::ADMIN_PASSWORD is not set, so the admin area stays locked."
-            exit 0
-          fi
-          printf '%s' "$ADMIN_PASSWORD" | npx wrangler secret put ADMIN_PASSWORD --config worker/wrangler.jsonc
+          for name in ADMIN_PASSWORD GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET ADMIN_EMAILS; do
+            if [ -z "${!name}" ]; then
+              echo "::warning::$name is not set, so the way of signing in that needs it is off."
+              continue
+            fi
+            printf '%s' "${!name}" | npx wrangler secret put "$name" --config worker/wrangler.jsonc
+          done
 
       - name: Report the Worker's address
         if: steps.ready.outputs.ok == 'true'

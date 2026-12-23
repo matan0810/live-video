@@ -71,6 +71,7 @@ beforeEach(() => {
     KV: kv as unknown as Env['KV'],
     ADMIN_PASSWORD: PASSWORD,
     ALLOWED_ORIGINS: ORIGIN,
+    SITE_URL: `${ORIGIN}/`,
     LOGIN_LIMITER: createFakeLimiter(5),
     REPORT_LIMITER: createFakeLimiter(3),
     EXTRACT_LIMITER: createFakeLimiter(10),

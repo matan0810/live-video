@@ -7,7 +7,8 @@ import { parseReportInput } from '../../shared/reports';
 import { findIframes, findStreamLinks, type FoundLink } from '../../shared/streamLinks';
 import { captureStreamRequests } from './browserCapture';
 import { startCloudflareSession } from './cloudflareBrowser';
-import { createSessionToken, isCorrectPassword, requireAdmin } from './auth';
+import { createSessionToken, exchangeSignInCode, isCorrectPassword, requireAdmin } from './auth';
+import { finishGoogleSignIn, startGoogleSignIn } from './googleSignIn';
 import { KV_KEYS, type Env } from './env';
 import { corsHeaders, HttpError, json, readJson } from './http';
 import { enforceBurstLimit, enforceWindowLimit } from './rateLimit';
@@ -65,6 +66,13 @@ async function login(request: Request, env: Env) {
   const password = typeof body === 'object' && body !== null && 'password' in body && body.password;
   if (!(await isCorrectPassword(env, password))) throw new HttpError(401, 'Wrong password');
   return json({ token: await createSessionToken(env) });
+}
+
+/** The site trades the code it got back from signing in with Google for a session. */
+async function createGoogleSession(request: Request, env: Env) {
+  await enforceBurstLimit(request, env, env.LOGIN_LIMITER, 'session');
+  const body = await readJson(request, MAX_LOGIN_BYTES);
+  return json({ token: await exchangeSignInCode(env, isRecord(body) ? body.code : null) });
 }
 
 async function createReport(request: Request, env: Env) {
@@ -187,6 +195,11 @@ function route(request: Request, env: Env): Promise<Response> {
   }
   const endpoint = `${request.method} /${[first, second].filter(Boolean).join('/')}`;
 
+  if (request.method === 'GET' && first === 'auth' && second === 'google') {
+    if (third === 'start') return startGoogleSignIn(request, env);
+    if (third === 'callback') return finishGoogleSignIn(request, env);
+  }
+
   if (third === '') {
     switch (endpoint) {
       case 'GET /channels':
@@ -195,6 +208,8 @@ function route(request: Request, env: Env): Promise<Response> {
         return createReport(request, env);
       case 'POST /admin/login':
         return login(request, env);
+      case 'POST /admin/session':
+        return createGoogleSession(request, env);
       case 'PUT /admin/channels':
         return saveChannels(request, env);
       case 'GET /admin/reports':

@@ -99,6 +99,14 @@ export async function login(password: string) {
   return expect(await request('/admin/login', { method: 'POST', body: { password } }), parseToken);
 }
 
+/** Where the browser goes to sign in with Google; the Worker sends it back to the admin area. */
+export const GOOGLE_SIGN_IN_URL = `${API_URL ?? ''}/auth/google/start`;
+
+/** Trades the code that came back from signing in with Google for a session token. */
+export async function exchangeSignInCode(code: string) {
+  return expect(await request('/admin/session', { method: 'POST', body: { code } }), parseToken);
+}
+
 export async function saveChannels(token: string, channels: readonly CatalogChannel[]) {
   await request('/admin/channels', { method: 'PUT', body: { channels }, token });
 }

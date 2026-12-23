@@ -1,9 +1,16 @@
 import { useState, type FormEvent } from 'react';
-import { ApiError } from '../api/client';
+import type { SignInProblem } from '../../shared/adminSignIn';
+import { ApiError, GOOGLE_SIGN_IN_URL } from '../api/client';
+import { GoogleIcon } from './GoogleIcon';
+import { SIGN_IN_PROBLEM_TEXT } from './signInReturn';
 import styles from './Admin.module.css';
 
 interface LoginFormProps {
   onSignIn: (password: string) => Promise<void>;
+  /** Why signing in with Google did not work, when it was just tried. */
+  problem: SignInProblem | null;
+  /** Back from Google, the session is on its way. */
+  isFinishing: boolean;
 }
 
 function describeError(error: unknown) {
@@ -20,7 +27,7 @@ function describeError(error: unknown) {
   return `ההתחברות נכשלה${code}. נסו שוב בעוד דקה.`;
 }
 
-export function LoginForm({ onSignIn }: LoginFormProps) {
+export function LoginForm({ onSignIn, problem, isFinishing }: LoginFormProps) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
@@ -37,29 +44,49 @@ export function LoginForm({ onSignIn }: LoginFormProps) {
     }
   };
 
+  if (isFinishing) {
+    return (
+      <div className={styles.login} role="status">
+        מתחבר…
+      </div>
+    );
+  }
   return (
-    <form className={styles.login} onSubmit={(event) => void handleSubmit(event)}>
+    <div className={styles.login}>
       <h1 className={styles.heading}>כניסת מנהל</h1>
-      <label className={styles.field}>
-        <span className={styles.label}>סיסמה</span>
-        <input
-          className={styles.input}
-          type="password"
-          autoComplete="current-password"
-          required
-          autoFocus
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </label>
-      {error && (
+      <a className={styles.google} href={GOOGLE_SIGN_IN_URL}>
+        <GoogleIcon />
+        כניסה עם Google
+      </a>
+      {problem && (
         <p className={styles.error} role="alert">
-          {error}
+          {SIGN_IN_PROBLEM_TEXT[problem]}
         </p>
       )}
-      <button type="submit" className={styles.primary} disabled={isSending}>
-        {isSending ? 'מתחבר…' : 'כניסה'}
-      </button>
-    </form>
+      <details className={styles.passwordEntry}>
+        <summary>כניסה עם סיסמה</summary>
+        <form className={styles.passwordForm} onSubmit={(event) => void handleSubmit(event)}>
+          <label className={styles.field}>
+            <span className={styles.label}>סיסמה</span>
+            <input
+              className={styles.input}
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className={styles.primary} disabled={isSending}>
+            {isSending ? 'מתחבר…' : 'כניסה'}
+          </button>
+        </form>
+      </details>
+    </div>
   );
 }

@@ -3,19 +3,21 @@ import { useState } from 'react';
 import { AdminDashboard } from './AdminDashboard';
 import { readBookmarkletPayload } from './bookmarklet';
 import { LoginForm } from './LoginForm';
+import { readSignInReturn } from './signInReturn';
 import { useAdminSession } from './useAdminSession';
 import styles from './Admin.module.css';
 
 /** Entry point of the admin area, reached at `#/admin`. Loaded only when visited. */
 export default function AdminPage() {
-  const { token, signIn, signOut } = useAdminSession();
-  // Links the bookmark sent arrive in the address; read them once and tidy the address so a
-  // reload does not offer them again.
+  // Links the bookmark sent, and what came back from Google, arrive in the address; read them
+  // once and tidy the address so a reload does not offer them again.
+  const [returned] = useState(() => readSignInReturn(window.location.hash));
   const [incoming, setIncoming] = useState(() => {
     const payload = readBookmarkletPayload(window.location.hash);
-    if (payload) window.history.replaceState(null, '', '#/admin');
+    if (payload || returned) window.history.replaceState(null, '', '#/admin');
     return payload;
   });
+  const { token, problem, isFinishing, signIn, signOut } = useAdminSession(returned);
 
   if (!API_URL) {
     return (
@@ -25,7 +27,8 @@ export default function AdminPage() {
       </div>
     );
   }
-  return token ? (
+  // While a code is being traded, an older session in this browser must not flash first.
+  return token && !isFinishing ? (
     <AdminDashboard
       token={token}
       onSignOut={signOut}
@@ -33,6 +36,6 @@ export default function AdminPage() {
       onDismissIncoming={() => setIncoming(null)}
     />
   ) : (
-    <LoginForm onSignIn={signIn} />
+    <LoginForm onSignIn={signIn} problem={problem} isFinishing={isFinishing} />
   );
 }

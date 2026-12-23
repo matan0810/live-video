@@ -15,7 +15,7 @@ Live at https://matan0810.github.io/live-video
 - In full screen and theatre mode, a channel row slides in over the video on mouse movement.
 - A share link per channel (`?ch=kan11`), picture-in-picture, installable as an app.
 - Viewers can report a broken channel or suggest a new link.
-- An admin area (`#/admin`, password protected) to edit channels and handle reports
+- An admin area (`#/admin`, for admins only) to edit channels and handle reports
   without a deploy, and to find a channel's stream link from its own web page.
 
 ## Keyboard
@@ -118,8 +118,15 @@ The admin link finder can open pages in a real browser (Cloudflare Browser Run (
 to 10 minutes a day). For that the API token also needs **Account → Browser Run (once called Browser Rendering) →
 Edit**; add it under My Profile → API Tokens → the token → Edit, before the next release.
 
+**Signing in with Google.** In the [Google Auth Platform](https://console.cloud.google.com/auth/clients)
+create a client of type _Web application_ whose redirect address is
+`<the Worker's address>/auth/google/callback`. Add three repository secrets, as in step 4, and
+run Deploy Worker: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `ADMIN_EMAILS`, the admins'
+Google addresses separated by commas. To add or remove an admin, update `ADMIN_EMAILS` and run
+Deploy Worker again. `SITE_URL` in `worker/wrangler.jsonc` is where signing in returns to.
+
 To change the password, update the `ADMIN_PASSWORD` secret and run Deploy Worker again;
-every existing admin session is signed out. Later changes to `worker/` or `shared/` deploy
+every session opened with the password is signed out. Later changes to `worker/` or `shared/` deploy
 the Worker by themselves when they reach `master`.
 
 From a computer, `npm run worker:dev` runs the Worker locally (put

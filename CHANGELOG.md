@@ -8,6 +8,7 @@ breaking changes are major.
 ## [Unreleased]
 
 ### Added
+- Admin: sign in with Google, for the accounts on the admins' list. The password still works, under it.
 - Admin: a button to the admin area in the site's header, seen only in a browser signed in to it. Signing in is also reached from the "About the site" window.
 
 ## [2.20.0] - 2026-12-23

@@ -22,7 +22,8 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   rate-limit counter, which expires after 15 minutes. Per-minute limits (logins, reports,
   link searches) use Cloudflare's rate limiter, which keeps a salted hash in memory and
   stores nothing. Raw addresses are never stored.
-- The admin's session token is kept in the admin's browser.
+- The admin's session token is kept in the admin's browser. The admins' Google addresses are a
+  Cloudflare secret (`ADMIN_EMAILS`).
 - **Worker logs (Cloudflare Workers Logs):** one line per request with its method, path,
   status and duration, plus error messages. No addresses, tokens, queries or bodies.
   Cloudflare's automatic request log, which would include headers, is turned off. Logs
@@ -35,17 +36,18 @@ cast: `live-video:active-channel`, `:favorites`, `:custom-channels`, `:collapsed
 
 ## Hosts
 
-| Host                                                            | Why                                                                                            | Who                   |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------- |
-| `matan0810.github.io`                                           | The site itself (GitHub Pages)                                                                 | every viewer          |
-| The Worker (`live-video-api…workers.dev`)                       | The channel list, reports, the admin API                                                       | every viewer          |
-| Stream hosts (any https)                                        | The channels' video and the radio stations' audio; viewers can add channels of their own       | every viewer          |
-| `mass.mako.co.il`                                               | A playback ticket for `mako:` links (N12)                                                      | those watching        |
-| `www.omnycontent.com`, `traffic.omny.fm` and its delivery hosts | Stations' recorded programmes: the feeds when the list is opened, the audio when one is played | viewers who open them |
-| `glzxml.blob.core.windows.net` and listed radio streams         | The song on now, read by the Worker; the viewer's address is not passed on                     | the Worker            |
-| Logo hosts                                                      | Only for a logo given as an outside address (Known limits)                                     | every viewer          |
-| `iptv-org.github.io`                                            | The public stream directory, for the link finder                                               | the admin only        |
-| Cloudflare Browser Run, pages being searched                    | The link finder, from the Worker                                                               | the admin only        |
+| Host                                                            | Why                                                                                            | Who                        |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------- |
+| `matan0810.github.io`                                           | The site itself (GitHub Pages)                                                                 | every viewer               |
+| `accounts.google.com`, `oauth2.googleapis.com`                  | Signing in with Google: the page the admin goes to, and the Worker's question who signed in    | the admin only, the Worker |
+| The Worker (`live-video-api…workers.dev`)                       | The channel list, reports, the admin API                                                       | every viewer               |
+| Stream hosts (any https)                                        | The channels' video and the radio stations' audio; viewers can add channels of their own       | every viewer               |
+| `mass.mako.co.il`                                               | A playback ticket for `mako:` links (N12)                                                      | those watching             |
+| `www.omnycontent.com`, `traffic.omny.fm` and its delivery hosts | Stations' recorded programmes: the feeds when the list is opened, the audio when one is played | viewers who open them      |
+| `glzxml.blob.core.windows.net` and listed radio streams         | The song on now, read by the Worker; the viewer's address is not passed on                     | the Worker                 |
+| Logo hosts                                                      | Only for a logo given as an outside address (Known limits)                                     | every viewer               |
+| `iptv-org.github.io`                                            | The public stream directory, for the link finder                                               | the admin only             |
+| Cloudflare Browser Run, pages being searched                    | The link finder, from the Worker                                                               | the admin only             |
 
 The Content Security Policy (`vite.config.ts`) holds the site to this: scripts, styles and
 fonts from the site only, no inline script, Trusted Types refusing any HTML written from
@@ -55,9 +57,18 @@ change to the policy and a line here.
 
 ## What is protected
 
-- **Admin API:** every admin endpoint requires a session token. Tokens are signed with the
-  admin password, expire after 30 days, and are all invalidated by changing the password.
-  The password is a Cloudflare secret; it is not in the repository or the site.
+- **Admin API:** every admin endpoint requires a session token. Tokens
+  expire after 30 days. A password session is signed with the admin password, and changing it
+  ends every one. A Google session is signed with the Google client's secret and names its
+  admin by a hash: taking the address off `ADMIN_EMAILS` ends that admin's sessions, and a new
+  client secret ends all of them. The password, the client and the addresses are Cloudflare
+  secrets; none is in the repository or the site.
+- **Signing in with Google** (`worker/src/googleSignIn.ts`): OpenID Connect's code flow with
+  state, nonce and PKCE, tied to the browser by a ten-minute cookie on the Worker's own address
+  that scripts cannot read. Only the address of the account is asked for, it must be verified
+  by Google and on the list, and neither it nor Google's tokens are stored. The site gets a
+  code in the address's `#` part that lives one minute and buys only a session, and removes it
+  from the address once read.
 - **Login:** five attempts per address per minute and per 15 minutes; passwords and signatures are
   compared in constant time.
 - **Input:** channel lists and reports are validated on the Worker against the same rules
@@ -91,6 +102,7 @@ change to the policy and a line here.
 | A forged or stolen admin session            | Signed tokens, 30-day expiry, all revoked by a new password                                                 | unit (`worker/src/index.test.ts`: every admin endpoint refuses)             |
 | Guessing the admin password                 | Five tries per minute and per 15 minutes; constant-time compare                                             | unit (`index.test.ts`: lockout)                                             |
 | A malicious channel list or report          | Validated against closed lists, lengths capped, links https only                                            | unit (`parseChannels.test.ts`, `reports.test.ts`, `index.test.ts`)          |
+| A forged or replayed Google sign-in         | State, nonce and PKCE; issuer, audience, expiry and verified address checked; one-minute code               | unit (`googleSignIn.test.ts`)                                               |
 | A flood of reports                          | Three per address per minute, counted without writing to KV                                                 | unit (`index.test.ts`)                                                      |
 | The Worker used to fetch any address        | "On now" takes a station id from a closed list; the addresses are in the code or the admin's list           | unit (`index.test.ts`, `nowPlaying.test.ts`)                                |
 | Hostile text in a feed or a stream          | Read as plain text, cleaned and shown as React text; recordings must be https                               | unit (`xmlText.test.ts`, `episodes.test.ts`)                                |
@@ -105,7 +117,8 @@ Downloads: the site offers none, so file-name and CSV-formula rules do not apply
 
 ## Known limits, accepted
 
-- The admin area has one shared password and no second factor. Use a long, unique one.
+- Besides Google, one shared password with no second factor still opens the admin area. Use a
+  long, unique one.
 - Rate limits are approximate (Cloudflare's limiter counts per location, and KV is eventually
   consistent), and they key on the address Cloudflare reports. They slow abuse down; they do not make it impossible.
 - The CORS allowlist stops other websites from using the API in a browser. It does not

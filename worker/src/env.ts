@@ -1,8 +1,15 @@
 export interface Env {
   /** Stores the channel list, viewer reports and the long-window rate-limit counters. */
   KV: KVNamespace;
-  /** Secret. The only credential for the admin API. */
+  /** Secret. Signs an admin in without Google, and salts the rate limits' address hashes. */
   ADMIN_PASSWORD: string;
+  /** Secrets for signing in with Google; without all three only the password works. */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  /** The Google accounts that are admins, separated by commas, spaces or lines. */
+  ADMIN_EMAILS?: string;
+  /** The site's address, where signing in with Google returns to. */
+  SITE_URL: string;
   /** Comma-separated origins allowed to call the API from a browser. */
   ALLOWED_ORIGINS: string;
   /**

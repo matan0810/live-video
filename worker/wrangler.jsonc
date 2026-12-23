@@ -37,6 +37,9 @@
   ],
   "vars": {
     "ALLOWED_ORIGINS": "https://matan0810.github.io,http://localhost:5173",
+    // Where signing in with Google returns to.
+    "SITE_URL": "https://matan0810.github.io/live-video/",
   },
-  // ADMIN_PASSWORD is a secret, set by the Deploy Worker workflow from a GitHub secret.
+  // ADMIN_PASSWORD, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and ADMIN_EMAILS are secrets, set by
+  // the Deploy Worker workflow from GitHub secrets of the same names.
 }
