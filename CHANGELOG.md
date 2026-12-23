@@ -15,6 +15,10 @@ breaking changes are major.
 - Pointing at previous / next channel shows which channel it is, and a small badge names the channel after a switch.
 - A television's remote control: arrows switch channel, OK opens the guide, Back closes it. A television's browser starts in TV mode.
 - A star under the player adds the playing channel to the favourites.
+- Recent programmes: under Kan Bet, Kan Tarbut, Kan Moreshet, Kan 88, Galei Tzahal and 103FM, the latest recorded programmes, to play from the start.
+- The song or programme on now, on the station's card and the lock screen: Galgalatz, Galei Tzahal, Kol Rega, LBC, LBC News, Deutschlandfunk and WNYC.
+- Parliaments, a folded section at the end of the TV list: Germany, Italy, Spain and both houses of India.
+- Two business channels: Yahoo Finance and BFM Business.
 
 ### Changed
 - The channel bar no longer drops over the picture when the mouse moves near the top.

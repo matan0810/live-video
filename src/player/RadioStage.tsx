@@ -1,3 +1,4 @@
+import type { NowPlaying } from '../../shared/nowPlaying';
 import type { Channel } from '../channels';
 import { ChannelTile } from '../components/ChannelTile';
 import { useI18n } from '../i18n/context';
@@ -8,6 +9,8 @@ interface RadioStageProps {
   channel: Channel;
   name: string;
   status: PlayerStatus;
+  /** The song or programme on now, when the station says. */
+  nowPlaying: NowPlaying | null;
 }
 
 /**
@@ -15,7 +18,7 @@ interface RadioStageProps {
  * level meter that moves while it plays, or a small spinner while it connects. It lets
  * clicks through to the player underneath.
  */
-export function RadioStage({ channel, name, status }: RadioStageProps) {
+export function RadioStage({ channel, name, status, nowPlaying }: RadioStageProps) {
   const { t } = useI18n();
   return (
     <div className={styles.stage} data-playing={status === 'playing'}>
@@ -23,6 +26,12 @@ export function RadioStage({ channel, name, status }: RadioStageProps) {
       <p className={styles.name} aria-hidden="true">
         <bdi>{name}</bdi>
       </p>
+      {nowPlaying && (
+        <p className={styles.song}>
+          <bdi className={styles.songTitle}>{nowPlaying.title}</bdi>
+          {nowPlaying.artist && <bdi>{nowPlaying.artist}</bdi>}
+        </p>
+      )}
       {status === 'loading' ? (
         <p className={styles.onAir} role="status">
           <span className={styles.spinner} aria-hidden="true" />

@@ -66,17 +66,17 @@ A channel looks like this:
 }
 ```
 
-| Field      | Meaning                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------- |
-| `id`       | Unique and permanent: lowercase letters, digits and dashes                                  |
-| `name`     | The name shown                                                                              |
-| `nameEn`   | Optional English name, when it differs from `name`                                          |
-| `short`    | Short label for the channel tile (`11`, `CNN`)                                              |
-| `logo`     | Optional logo: `logos/<file>` from `public/logos`, or an https address                      |
-| `language` | Optional broadcast language, as an ISO 639-1 code (`shared/channels/types.ts`)              |
-| `place`    | Optional country code or part of Israel (`shared/channels/places.ts`)                       |
-| `group`    | `israel`, `world`, `arabic`, `languages` or a radio group (`shared/channels/types.ts`)      |
-| `sources`  | https HLS (`.m3u8`) links in priority order: primary first, then backups; or a `mako:` path |
+| Field      | Meaning                                                                                               |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| `id`       | Unique and permanent: lowercase letters, digits and dashes                                            |
+| `name`     | The name shown                                                                                        |
+| `nameEn`   | Optional English name, when it differs from `name`                                                    |
+| `short`    | Short label for the channel tile (`11`, `CNN`)                                                        |
+| `logo`     | Optional logo: `logos/<file>` from `public/logos`, or an https address                                |
+| `language` | Optional broadcast language, as an ISO 639-1 code (`shared/channels/types.ts`)                        |
+| `place`    | Optional country code or part of Israel (`shared/channels/places.ts`)                                 |
+| `group`    | `israel`, `world`, `arabic`, `languages`, `parliaments` or a radio group (`shared/channels/types.ts`) |
+| `sources`  | https HLS (`.m3u8`) links in priority order: primary first, then backups; or a `mako:` path           |
 
 An important channel with no working link is not deleted: give it an empty `sources` list
 (or clear its links in the admin area). Viewers see it marked as unavailable, the daily
@@ -173,6 +173,7 @@ src/channels/                channels.json, custom channels, share links
 src/player/                  the player: hls.js playback with fallback and recovery (ours), controls on Video.js 10
 src/components/              channel list, dialogs, buttons, icons
 src/hooks/                   catalog, favourites, custom channels, active channel, shortcuts
+src/programs/                stations' recorded programmes (podcast feeds)
 src/multiview/               watching up to four channels at once
 src/admin/                   the admin area (a separate chunk, loaded only at #/admin)
 src/api/                     client for the Worker API

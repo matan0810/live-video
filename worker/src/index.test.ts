@@ -66,6 +66,7 @@ beforeEach(() => {
     LOGIN_LIMITER: createFakeLimiter(5),
     REPORT_LIMITER: createFakeLimiter(3),
     EXTRACT_LIMITER: createFakeLimiter(10),
+    NOW_PLAYING_LIMITER: createFakeLimiter(2),
   };
 });
 
@@ -104,6 +105,33 @@ describe('CORS', () => {
     });
     const response = await worker.fetch(request, env);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+});
+
+describe('now playing', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('answers for a listed station, and says when nothing is known', async () => {
+    vi.stubGlobal('fetch', async () => new Response('<BroadcastMonitor />'));
+    const response = await call('GET', '/now-playing/radio-galgalatz');
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ nowPlaying: null });
+  });
+
+  it('refuses any other station without fetching anything', async () => {
+    const fetched = vi.fn();
+    vi.stubGlobal('fetch', fetched);
+    for (const id of ['radio-kan-bet', 'constructor', 'https%3A%2F%2Fevil.example']) {
+      expect((await call('GET', `/now-playing/${id}`)).status).toBe(404);
+    }
+    expect(fetched).not.toHaveBeenCalled();
+  });
+
+  it('limits how often one address may ask', async () => {
+    vi.stubGlobal('fetch', async () => new Response('<BroadcastMonitor />'));
+    await call('GET', '/now-playing/radio-galgalatz');
+    await call('GET', '/now-playing/radio-galgalatz');
+    expect((await call('GET', '/now-playing/radio-galgalatz')).status).toBe(429);
   });
 });
 

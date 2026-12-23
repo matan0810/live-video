@@ -18,6 +18,11 @@ import { PlayerGestures } from './PlayerGestures';
 import { PlayerStatusOverlay } from './PlayerStatusOverlay';
 import { RadioStage } from './RadioStage';
 import { SkipIndicator } from './SkipIndicator';
+import { mediaTitle } from './mediaTitle';
+import { RecentPrograms } from '../programs/RecentPrograms';
+import { programsOf } from '../programs/stationPrograms';
+import { useEpisodePlayer } from '../programs/useEpisodePlayer';
+import { useNowPlaying } from './useNowPlaying';
 import { useDvr } from './useDvr';
 import { useFullscreen } from './useFullscreen';
 import { useHlsPlayer, type PlayerStatus } from './useHlsPlayer';
@@ -88,8 +93,15 @@ export function Player({
   const name = displayName(channel, language);
   const radio = isRadio(channel);
   const hue = useLogoTint(channel.logo ? logoUrl(channel.logo) : null) ?? null;
-  useMediaSession(videoRef, { title: name, logo: channel.logo, onStep });
-  const menu = usePlayerMenu(videoRef, hlsRef, channel.id, dvr);
+  const nowPlaying = useNowPlaying(videoRef, channel.id, radio && status === 'playing');
+  const episodes = useEpisodePlayer(videoRef, channel.id);
+  const programs = programsOf(channel.id);
+  useMediaSession(episodes.isActive ? episodes.audioRef : videoRef, {
+    ...mediaTitle(name, episodes.isActive ? episodes.episode : null, nowPlaying),
+    logo: channel.logo,
+    onStep,
+  });
+  const menu = usePlayerMenu(videoRef, hlsRef, channel.id, dvr, episodes.pause);
   useAutoPictureInPicture(videoRef, !radio && status === 'playing');
   // Not on iPhones and iPads: playing on with the screen locked is not sure there once the
   // sound goes through Web Audio, and it cannot be tested from here.
@@ -158,7 +170,9 @@ export function Player({
                 className={styles.video}
                 playsInline
               />
-              {radio && <RadioStage channel={channel} name={name} status={status} />}
+              {radio && (
+                <RadioStage channel={channel} name={name} status={status} nowPlaying={nowPlaying} />
+              )}
               <SkipIndicator videoRef={videoRef} />
 
               <PlayerStatusOverlay
@@ -210,6 +224,9 @@ export function Player({
       </MediaPlayer>
 
       <PlayerCaption channel={channel} name={name} actions={actions} />
+      {programs.length > 0 && !isListHidden && (
+        <RecentPrograms key={channel.id} programs={programs} player={episodes} />
+      )}
     </div>
   );
 }

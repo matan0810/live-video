@@ -1,4 +1,5 @@
 import { isHttpsUrl } from './channels/url';
+import { withoutUnsafeCharacters } from './cleanText';
 import { isRecord } from './isRecord';
 
 export const REPORT_REASONS = ['not-working', 'new-link', 'wrong-content', 'other'] as const;
@@ -27,12 +28,9 @@ export const REPORT_LIMITS = {
   suggestedUrl: 2000,
 } as const;
 
-// Control characters and characters that reorder or hide text have no place in a report.
-const UNSAFE_CHARACTERS = /[\p{Cc}\u200B-\u200F\u202A-\u202E\u2066-\u2069]/gu;
-
 function cleanText(value: unknown, maxLength: number): string | null {
   if (typeof value !== 'string') return null;
-  const cleaned = value.replace(UNSAFE_CHARACTERS, ' ').trim();
+  const cleaned = withoutUnsafeCharacters(value);
   return cleaned.length > 0 && cleaned.length <= maxLength ? cleaned : null;
 }
 

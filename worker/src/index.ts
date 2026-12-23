@@ -2,6 +2,7 @@ import { isVersion } from '../../shared/channels/listVersion';
 import { parseChannels } from '../../shared/channels/parseChannels';
 import { isHttpsUrl } from '../../shared/channels/url';
 import { parseLinkStatus } from '../../shared/linkStatus';
+import { hasNowPlaying } from '../../shared/nowPlaying';
 import { parseReportInput } from '../../shared/reports';
 import { findIframes, findStreamLinks, type FoundLink } from '../../shared/streamLinks';
 import { captureStreamRequests } from './browserCapture';
@@ -10,6 +11,7 @@ import { createSessionToken, isCorrectPassword, requireAdmin } from './auth';
 import { KV_KEYS, type Env } from './env';
 import { corsHeaders, HttpError, json, readJson } from './http';
 import { enforceBurstLimit, enforceWindowLimit } from './rateLimit';
+import { readNowPlaying } from './nowPlaying';
 import { addReport, isReportId, listReports as readReports, removeReport } from './reports';
 
 const MAX_REPORT_BYTES = 4 * 1024;
@@ -173,9 +175,21 @@ async function extractStreams(request: Request, env: Env) {
   return json({ links: unique, pagesScanned: (page === null ? 0 : 1) + iframes.length, browser });
 }
 
+/** What a listed radio station plays now. The answer is kept a moment by the browser. */
+async function getNowPlaying(request: Request, env: Env, stationId: string) {
+  if (!hasNowPlaying(stationId)) throw new HttpError(404, 'Not found');
+  await enforceBurstLimit(request, env, env.NOW_PLAYING_LIMITER, 'now-playing');
+  return json({ nowPlaying: await readNowPlaying(stationId) }, 200, {
+    'Cache-Control': 'public, max-age=15',
+  });
+}
+
 function route(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   const [, first = '', second = '', third = ''] = pathname.split('/');
+  if (request.method === 'GET' && first === 'now-playing' && third === '') {
+    return getNowPlaying(request, env, second);
+  }
   const endpoint = `${request.method} /${[first, second].filter(Boolean).join('/')}`;
 
   if (third === '') {

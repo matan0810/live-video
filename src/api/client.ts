@@ -1,6 +1,7 @@
 import type { CatalogChannel } from '../../shared/channels/types';
 import { parseLinkStatus } from '../../shared/linkStatus';
 import { isRecord } from '../../shared/isRecord';
+import { parseNowPlaying } from '../../shared/nowPlaying';
 import type { ReportInput } from '../../shared/reports';
 import { parseExtractedLinks, parseRemoteChannels, parseReports, parseToken } from './responses';
 
@@ -78,6 +79,11 @@ export async function fetchRemoteChannels({ fresh = false } = {}): Promise<Remot
 
 export async function submitReport(report: ReportInput) {
   await request('/reports', { method: 'POST', body: report });
+}
+
+/** What a station plays now; null when it does not say. */
+export async function fetchNowPlaying(stationId: string) {
+  return parseNowPlaying(await request(`/now-playing/${encodeURIComponent(stationId)}`));
 }
 
 export async function login(password: string) {

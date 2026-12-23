@@ -7,7 +7,7 @@ change together: a change to a rule, a number or a behaviour updates the section
 
 | In                                                           | Out                                                   |
 | ------------------------------------------------------------ | ----------------------------------------------------- |
-| Live news channels and radio, Israeli and international      | Recordings, programme guides, on-demand video         |
+| Live news channels and radio, Israeli and international      | Recorded video, programme schedules                   |
 | Rewind on channels whose stream keeps past minutes           | Recording or downloading video                        |
 | Hebrew (right to left), English, Russian and French          | Other interface languages                             |
 | Favourites and the viewer's own channels, kept on the device | Accounts, comments, anything shared between viewers   |
@@ -85,7 +85,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
   list opens on the tab of the channel last watched, or the one a shared link opens.
 - **Sections**, in this order: favourites (when there are any), the viewer's own channels,
   Israel, English, Arabic, a section for each language with three channels or
-  more (`src/channels/languageSections.ts`), Other languages. Language sections start folded,
+  more (`src/channels/languageSections.ts`), Other languages, Parliaments (always starts folded;
+  the Knesset channel stays in Israel). Between sittings a parliament shows its own card. Language sections start folded,
   so a longer list stays short; the one in the interface's own language comes first among
   them and starts open. Radio languages stay together. A section folds from its heading,
   and the choice is remembered; a folded section shows how many channels it holds.
@@ -282,6 +283,16 @@ their auto-hiding, gestures and translated labels.
   picture; the sleep timer is there, and rewind only when an HLS stream keeps a window. A
   plain audio stream never offers rewind, however the browser reports its range (Android
   Chrome reports it as endless).
+- **On now.** Under the station's name, the song or programme it says is on, and the same on
+  the lock screen. Only for stations known to send real text (`shared/nowPlaying.ts`); asked
+  every 20 seconds while playing. A song disappears eight minutes after it started, because a
+  talk station leaves its last one in place. Nothing is shown when nothing is known.
+- **Recent programmes.** Stations that publish recordings (`src/programs/stationPrograms.ts`)
+  have one folded line under the player. Opening it loads the newest ten, at most four from
+  each programme. A chosen one opens the browser's own audio controls in its row. A recording
+  and the live broadcast never sound together: starting one pauses the other; changing station
+  ends the recording, and so does hiding the list (theatre, TV mode); the sleep timer pauses
+  it too. The lock screen follows what is heard.
 - **Stepping** (↑ / ↓, the bar's buttons, the lock screen, 1–9 within the open tab) stays
   within the kind: radio to radio, TV to TV. Picking a station during multi-view ends it.
 

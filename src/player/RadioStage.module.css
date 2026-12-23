@@ -30,6 +30,21 @@
   font-weight: 700;
 }
 
+.song {
+  display: grid;
+  gap: 2px;
+  max-width: min(90%, 32rem);
+  margin: 0;
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.songTitle {
+  color: #fff;
+  font-size: 1rem;
+}
+
 .onAir {
   display: flex;
   align-items: center;

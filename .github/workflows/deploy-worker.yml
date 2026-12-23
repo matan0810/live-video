@@ -1,5 +1,6 @@
 # Deploys the Cloudflare Worker from GitHub, so no local machine is needed.
-# Runs on demand, and on pushes to master that change the Worker or the shared code.
+# Runs on demand, and on pushes to master that change the Worker, the shared code or the
+# channel list (the Worker reads radio stations' links from it).
 #
 # Needs three repository secrets (Settings → Secrets and variables → Actions → Secrets):
 #   CLOUDFLARE_API_TOKEN   an API token from the "Edit Cloudflare Workers" template
@@ -11,7 +12,13 @@ name: Deploy Worker
 on:
   push:
     branches: [master]
-    paths: ['worker/**', 'shared/**', '.github/workflows/deploy-worker.yml']
+    paths:
+      [
+        'worker/**',
+        'shared/**',
+        'src/channels/channels.json',
+        '.github/workflows/deploy-worker.yml',
+      ]
   workflow_dispatch:
 
 permissions:

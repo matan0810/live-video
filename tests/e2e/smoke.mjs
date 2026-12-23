@@ -341,8 +341,32 @@ async function main() {
     `a radio station's error shows above its card: ${JSON.stringify(layers)}`,
   );
   assert.equal(await desktop.getByRole('button', { name: 'צפייה מרובה' }).count(), 0);
+  // Its recorded programmes: nothing is fetched until they are opened.
+  const feeds = [];
+  await desktop.route('https://www.omnycontent.com/**', (route) => {
+    feeds.push(route.request().url());
+    return route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      body: `<rss><channel><item><title>פרק ${feeds.length}</title>
+        <pubDate>Tue, ${20 + feeds.length} Dec 2026 03:00:00 +0000</pubDate>
+        <itunes:duration>1800</itunes:duration>
+        <enclosure url="https://recordings.example/${feeds.length}.mp3" /></item>`,
+    });
+  });
+  const programs = desktop.getByRole('button', { name: 'תוכניות אחרונות' });
+  await programs.waitFor();
+  assert.equal(feeds.length, 0, 'closed: nothing is loaded');
+  await programs.click();
+  await desktop.getByRole('button', { name: /פרק 1.*30 דקות/ }).click();
+  await desktop.locator('audio[src="https://recordings.example/1.mp3"]').waitFor();
+  assert.equal(await desktop.locator('li[data-chosen]').count(), 4, 'one from each programme');
+  await desktop.locator('li[data-chosen]').nth(1).getByRole('button').click();
+  assert.equal(await desktop.locator('audio').count(), 1, 'one recording at a time');
+  await desktop.evaluate(() => document.activeElement?.blur());
   await desktop.keyboard.press('ArrowDown');
   await desktop.getByRole('heading', { name: 'רדיוס 100FM' }).waitFor();
+  assert.equal(await programs.count(), 0, 'a station without recordings offers none');
+  assert.equal(await desktop.locator('audio').count(), 0, 'changing station ends the recording');
   // R switches between the tabs.
   await desktop.keyboard.press('KeyR');
   await desktop.getByRole('tab', { name: 'טלוויזיה', selected: true }).waitFor();

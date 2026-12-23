@@ -7,11 +7,11 @@ import { keyName } from '../keyName';
  */
 export type KeyboardShortcuts = Readonly<Record<string, () => void>>;
 
-const TYPING_ELEMENTS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO']);
+const TYPING_ELEMENTS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO', 'AUDIO']);
 
 function isHandledByTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false;
-  // Form fields need the keys for typing, and a focused <video> has its own key controls.
+  // Form fields need the keys for typing, and a focused <video> or <audio> has its own key controls.
   return TYPING_ELEMENTS.has(target.tagName) || target.isContentEditable;
 }
 

@@ -7,7 +7,7 @@ const TICK_MS = 15_000;
  * Pauses the player after the chosen time, for falling asleep to the news. It belongs to
  * the viewer, not the channel: switching channels keeps it running.
  */
-export function useSleepTimer(videoRef: RefObject<HTMLVideoElement | null>) {
+export function useSleepTimer(videoRef: RefObject<HTMLVideoElement | null>, onSleep: () => void) {
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   /** The timer paused the player, and it has not played since: the player says so. */
@@ -29,6 +29,7 @@ export function useSleepTimer(videoRef: RefObject<HTMLVideoElement | null>) {
     const tick = setInterval(() => setLeft(minutesLeft(endsAt, Date.now())), TICK_MS);
     const stop = setTimeout(() => {
       videoRef.current?.pause();
+      onSleep();
       setEndsAt(null);
       setLeft(null);
       setHasStopped(true);
@@ -37,7 +38,7 @@ export function useSleepTimer(videoRef: RefObject<HTMLVideoElement | null>) {
       clearInterval(tick);
       clearTimeout(stop);
     };
-  }, [endsAt, videoRef]);
+  }, [endsAt, videoRef, onSleep]);
 
   // Playing again (any way: the button, a key, the lock screen) clears the message.
   useEffect(() => {

@@ -14,6 +14,7 @@ export interface Env {
   LOGIN_LIMITER: RateLimit;
   REPORT_LIMITER: RateLimit;
   EXTRACT_LIMITER: RateLimit;
+  NOW_PLAYING_LIMITER: RateLimit;
 }
 
 export const KV_KEYS = {

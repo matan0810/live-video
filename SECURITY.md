@@ -35,15 +35,17 @@ cast: `live-video:active-channel`, `:favorites`, `:custom-channels`, `:collapsed
 
 ## Hosts
 
-| Host                                         | Why                                                                                      | Who            |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------- |
-| `matan0810.github.io`                        | The site itself (GitHub Pages)                                                           | every viewer   |
-| The Worker (`live-video-api…workers.dev`)    | The channel list, reports, the admin API                                                 | every viewer   |
-| Stream hosts (any https)                     | The channels' video and the radio stations' audio; viewers can add channels of their own | every viewer   |
-| `mass.mako.co.il`                            | A playback ticket for `mako:` links (N12)                                                | those watching |
-| Logo hosts                                   | Only until Sync channels copies a logo in (Known limits)                                 | every viewer   |
-| `iptv-org.github.io`                         | The public stream directory, for the link finder                                         | the admin only |
-| Cloudflare Browser Run, pages being searched | The link finder, from the Worker                                                         | the admin only |
+| Host                                                            | Why                                                                                            | Who                   |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------- |
+| `matan0810.github.io`                                           | The site itself (GitHub Pages)                                                                 | every viewer          |
+| The Worker (`live-video-api…workers.dev`)                       | The channel list, reports, the admin API                                                       | every viewer          |
+| Stream hosts (any https)                                        | The channels' video and the radio stations' audio; viewers can add channels of their own       | every viewer          |
+| `mass.mako.co.il`                                               | A playback ticket for `mako:` links (N12)                                                      | those watching        |
+| `www.omnycontent.com`, `traffic.omny.fm` and its delivery hosts | Stations' recorded programmes: the feeds when the list is opened, the audio when one is played | viewers who open them |
+| `glzxml.blob.core.windows.net` and listed radio streams         | The song on now, read by the Worker; the viewer's address is not passed on                     | the Worker            |
+| Logo hosts                                                      | Only until Sync channels copies a logo in (Known limits)                                       | every viewer          |
+| `iptv-org.github.io`                                            | The public stream directory, for the link finder                                               | the admin only        |
+| Cloudflare Browser Run, pages being searched                    | The link finder, from the Worker                                                               | the admin only        |
 
 The Content Security Policy (`vite.config.ts`) holds the site to this: scripts, styles and
 fonts from the site only, no inline script, Trusted Types refusing any HTML written from
@@ -62,6 +64,8 @@ change to the policy and a line here.
   as the site (`shared/`). Stream links must be https. Report text is length-limited and
   stripped of control and text-reordering characters, and is rendered as plain text.
   Request bodies are size-capped.
+- **On now:** thirty requests per address per minute, and only for a closed list of stations,
+  so the Worker cannot be made to fetch an address of a caller's choosing.
 - **Reports:** three per address per minute. The limit writes nothing to KV, so a flood of
   requests cannot use up KV's daily write allowance, which the admin's saves need.
 - **Link finder:** only a signed-in admin can make the Worker fetch a web page. It accepts
@@ -88,6 +92,8 @@ change to the policy and a line here.
 | Guessing the admin password                 | Five tries per minute and per 15 minutes; constant-time compare                                             | unit (`index.test.ts`: lockout)                                               |
 | A malicious channel list or report          | Validated against closed lists, lengths capped, links https only                                            | unit (`parseChannels.test.ts`, `reports.test.ts`, `index.test.ts`)            |
 | A flood of reports                          | Three per address per minute, counted without writing to KV                                                 | unit (`index.test.ts`)                                                        |
+| The Worker used to fetch any address        | "On now" takes a station id from a closed list; the addresses are in the code                               | unit (`index.test.ts`, `nowPlaying.test.ts`)                                  |
+| Hostile text in a feed or a stream          | Read as plain text, cleaned and shown as React text; recordings must be https                               | unit (`xmlText.test.ts`, `episodes.test.ts`)                                  |
 | The Worker used to fetch arbitrary pages    | Admin only, https only, time, size and daily browser limits                                                 | unit (`index.test.ts`: link finder)                                           |
 | Tampered data on the device or from the API | Parsed and checked; a bad value means the default                                                           | unit (`customChannels`, `resumePositions`, `linkStatus`, `listVersion` tests) |
 | A logo that runs script                     | Copied in only as a real image, an SVG without scripts or outside references                                | unit (`scripts/logoFiles.test.ts`)                                            |
