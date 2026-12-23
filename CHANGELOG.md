@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.20.0] - 2026-12-23
+
 ### Added
 - The channel list as a wall of logos: choose rows or logos in the settings. Rows stay the default.
 - A soft light around the player in the channel's own colour, on TV and radio.
