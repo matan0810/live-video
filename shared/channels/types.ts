@@ -5,6 +5,7 @@ export const CHANNEL_GROUPS = [
   'world',
   'arabic',
   'languages',
+  'parliaments',
   'radio-national',
   'radio-regional',
   'radio-languages',
@@ -31,6 +32,7 @@ export const CHANNEL_LANGUAGES = [
   'ru',
   'fa',
   'tr',
+  'hi',
 ] as const;
 
 export type ChannelLanguage = (typeof CHANNEL_LANGUAGES)[number];
@@ -87,6 +89,7 @@ export const GROUP_LANGUAGES: Record<ChannelGroup, ChannelLanguage | null> = {
   world: 'en',
   arabic: 'ar',
   languages: null,
+  parliaments: null,
   'radio-national': 'he',
   'radio-regional': 'he',
   'radio-languages': null,

@@ -12,4 +12,5 @@ export const LANGUAGE_NAMES: Record<ChannelLanguage, string> = {
   ru: 'רוסית',
   fa: 'פרסית',
   tr: 'טורקית',
+  hi: 'הינדי',
 };

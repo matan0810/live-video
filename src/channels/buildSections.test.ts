@@ -18,6 +18,7 @@ describe('buildSections', () => {
       'language-es',
       'language-fa',
       'languages',
+      'parliaments',
       'radio-national',
       'radio-regional',
       'radio-languages',

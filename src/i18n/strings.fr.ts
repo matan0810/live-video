@@ -9,6 +9,7 @@ export const fr: Strings = {
     world: 'Anglais',
     arabic: 'Arabe',
     languages: 'Autres langues',
+    parliaments: 'Parlements',
     'radio-national': 'Nationales',
     'radio-regional': 'Régionales',
     'radio-languages': 'Autres langues',
@@ -25,6 +26,7 @@ export const fr: Strings = {
     ru: 'Russe',
     fa: 'Persan',
     tr: 'Turc',
+    hi: 'Hindi',
   },
   areas: {
     center: 'Centre',

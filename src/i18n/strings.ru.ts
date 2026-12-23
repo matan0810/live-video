@@ -21,6 +21,7 @@ export const ru: Strings = {
     world: 'Английский',
     arabic: 'Арабский',
     languages: 'Другие языки',
+    parliaments: 'Парламенты',
     'radio-national': 'Общенациональные',
     'radio-regional': 'Региональные',
     'radio-languages': 'Другие языки',
@@ -37,6 +38,7 @@ export const ru: Strings = {
     ru: 'Русский',
     fa: 'Персидский',
     tr: 'Турецкий',
+    hi: 'Хинди',
   },
   areas: {
     center: 'Центр',

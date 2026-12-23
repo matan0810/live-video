@@ -65,7 +65,9 @@ async function main() {
     'ספרדית',
     'פרסית',
     'שפות נוספות',
+    'פרלמנטים',
   ]);
+  assert.equal(await desktop.locator('#section-parliaments').isHidden(), true, 'starts folded');
   const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url)));
   await desktop.getByRole('button', { name: 'על האתר' }).click();
   await desktop.getByText(`גרסה ${version}`, { exact: true }).waitFor();
@@ -397,6 +399,7 @@ async function main() {
     'ספרדית',
     'פרסית',
     'שפות נוספות',
+    'פרלמנטים',
   ]);
   await desktop.getByRole('button', { name: 'מחיקת בדיקה' }).click();
   assert.deepEqual(await sectionTitles(desktop), [
@@ -409,6 +412,7 @@ async function main() {
     'ספרדית',
     'פרסית',
     'שפות נוספות',
+    'פרלמנטים',
   ]);
   step('desktop: choices survive a reload; a custom channel can be deleted');
 

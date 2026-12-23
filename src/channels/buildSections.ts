@@ -37,6 +37,9 @@ export function buildSections(
       const byArea = areaParts(channels).flatMap((part) => part.channels);
       return [{ id: group, title: t.groups[group], channels: byArea, isByArea: true }];
     }
+    if (group === 'parliaments') {
+      return [{ id: group, title: t.groups[group], channels, startsFolded: true }];
+    }
     if (group !== 'languages') return [{ id: group, title: t.groups[group], channels }];
     return [
       ...ownSections.map((code) => ({

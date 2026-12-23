@@ -32,6 +32,7 @@ const he = {
     world: 'אנגלית',
     arabic: 'ערבית',
     languages: 'שפות נוספות',
+    parliaments: 'פרלמנטים',
     'radio-national': 'ארציות',
     'radio-regional': 'אזוריות',
     'radio-languages': 'שפות נוספות',
@@ -49,6 +50,7 @@ const he = {
     ru: 'רוסית',
     fa: 'פרסית',
     tr: 'טורקית',
+    hi: 'הינדי',
   } satisfies Record<ChannelLanguage, string>,
   areas: {
     center: 'מרכז',
@@ -234,6 +236,7 @@ const en: Strings = {
     world: 'English',
     arabic: 'Arabic',
     languages: 'Other languages',
+    parliaments: 'Parliaments',
     'radio-national': 'National',
     'radio-regional': 'Regional',
     'radio-languages': 'Other languages',
@@ -250,6 +253,7 @@ const en: Strings = {
     ru: 'Russian',
     fa: 'Persian',
     tr: 'Turkish',
+    hi: 'Hindi',
   },
   areas: {
     center: 'Center',
