@@ -14,6 +14,9 @@ breaking changes are major.
 ### Removed
 - The admin password. Admins sign in with Google.
 
+### Fixed
+- A new version of the site no longer deletes the offline copies of the other sites at the same address.
+
 ## [2.20.0] - 2026-12-23
 
 ### Added
