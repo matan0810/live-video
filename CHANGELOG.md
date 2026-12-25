@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.21.0] - 2026-12-25
+
 ### Added
 - Sign in with a Google account, from the header. The site recognises an admin and offers them the admin area; everything else works without signing in. The account can be deleted at any time.
 - A privacy page: what the site keeps, and where.
