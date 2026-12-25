@@ -10,8 +10,8 @@ export interface AccountState {
   isFinishing: boolean;
   /** Ends the session on this browser; the account stays. */
   signOut: () => void;
-  /** Deletes the account on every device; rejects when the server could not be reached. */
-  deleteAccount: () => Promise<void>;
+  /** Opens the window that deletes the account, once it was confirmed there. */
+  askToDelete: () => void;
 }
 
 export const AccountContext = createContext<AccountState>({
@@ -19,7 +19,7 @@ export const AccountContext = createContext<AccountState>({
   problem: null,
   isFinishing: false,
   signOut: () => undefined,
-  deleteAccount: async () => undefined,
+  askToDelete: () => undefined,
 });
 
 export function useAccount() {

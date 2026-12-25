@@ -1,3 +1,4 @@
+import { AccountButton } from '../account/AccountButton';
 import { deleteReport } from '../api/client';
 import { ChannelEditor } from './ChannelEditor';
 import { createEmptyDraft, withPrimarySource } from './drafts';
@@ -52,9 +53,7 @@ export function AdminDashboard({
           <a className={styles.secondary} href={import.meta.env.BASE_URL}>
             חזרה לאתר
           </a>
-          <button type="button" className={styles.secondary} onClick={onSignOut}>
-            יציאה
-          </button>
+          <AccountButton />
         </div>
       </header>
 

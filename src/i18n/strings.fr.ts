@@ -174,12 +174,21 @@ export const fr: Strings = {
   account: 'Mon compte',
   signOut: 'Se déconnecter',
   accountCode: 'Code du compte :',
+  accountCodeCopy: 'Copier le code',
+  accountCodeCopied: 'Code copié :',
   deleteAccount: 'Supprimer le compte',
-  deleteAccountAsk:
-    'Le compte sera supprimé du serveur, sur tous les appareils. Les favoris et les réglages de ce navigateur restent.',
-  deleteAccountYes: 'Supprimer',
-  keepAccount: 'Annuler',
-  deleteAccountFailed: 'La suppression a échoué. Réessayez.',
+  deleteAccountIntro:
+    'Le compte est supprimé du serveur immédiatement, et tous les appareils connectés sont déconnectés. C’est irréversible.',
+  deleteAccountGoes: 'Supprimés : le compte et toutes ses connexions',
+  deleteAccountStays: 'Conservés sur cet appareil : favoris, mes chaînes et réglages',
+  /** Typed to confirm; in lower case, as isWordTyped compares it. */
+  deleteWord: 'supprimer',
+  deleteTypeWord: (word: string) => `Pour confirmer, tapez « ${word} » :`,
+  deleteAccountFailed: 'La suppression a échoué, et rien n’a été supprimé. Réessayez.',
+  deleteAccountSignedOut:
+    'La connexion n’est plus valable, et rien n’a été supprimé. Reconnectez-vous pour supprimer le compte.',
+  accountDeleted: 'Le compte a été supprimé',
+  accountDeletedStays: 'Les favoris, mes chaînes et les réglages restent sur cet appareil.',
   signInWithGoogle: 'Se connecter avec Google',
   privacy: 'Confidentialité',
   signInProblems: {

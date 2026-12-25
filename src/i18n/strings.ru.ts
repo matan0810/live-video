@@ -184,12 +184,21 @@ export const ru: Strings = {
   account: 'Мой аккаунт',
   signOut: 'Выйти',
   accountCode: 'Код аккаунта:',
+  accountCodeCopy: 'Скопировать код',
+  accountCodeCopied: 'Код скопирован:',
   deleteAccount: 'Удалить аккаунт',
-  deleteAccountAsk:
-    'Аккаунт будет удалён с сервера на всех устройствах. Избранное и настройки в этом браузере останутся.',
-  deleteAccountYes: 'Удалить',
-  keepAccount: 'Отмена',
-  deleteAccountFailed: 'Удалить не удалось. Попробуйте ещё раз.',
+  deleteAccountIntro:
+    'Аккаунт сразу удаляется с сервера, и на всех устройствах выполняется выход. Отменить это нельзя.',
+  deleteAccountGoes: 'Удаляются: аккаунт и все его входы',
+  deleteAccountStays: 'Остаются на этом устройстве: избранное, мои каналы и настройки',
+  /** Typed to confirm; in lower case, as isWordTyped compares it. */
+  deleteWord: 'удалить',
+  deleteTypeWord: (word: string) => `Для подтверждения введите «${word}»:`,
+  deleteAccountFailed: 'Удалить не удалось, ничего не удалено. Попробуйте ещё раз.',
+  deleteAccountSignedOut:
+    'Вход больше не действует, сейчас ничего не удалено. Чтобы удалить аккаунт, войдите снова.',
+  accountDeleted: 'Аккаунт удалён',
+  accountDeletedStays: 'Избранное, мои каналы и настройки остались на этом устройстве.',
   signInWithGoogle: 'Войти через Google',
   privacy: 'Конфиденциальность',
   signInProblems: {

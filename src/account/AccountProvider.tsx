@@ -8,6 +8,7 @@ import {
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { readSignedIn, type SignedIn } from './account';
 import { AccountContext } from './context';
+import { DeleteAccountDialog } from './DeleteAccountDialog';
 import type { FinishedSignIn } from './signIn';
 
 const STORAGE_KEY = 'live-video:account';
@@ -23,6 +24,7 @@ export function AccountProvider({ finished, children }: AccountProviderProps) {
   const { session } = finished;
   const [account, setAccount] = useLocalStorage<SignedIn | null>(STORAGE_KEY, null, readSignedIn);
   const [problem, setProblem] = useState(finished.problem);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isFinishing, setIsFinishing] = useState(session !== null);
   // The account this page opened with; one that signs in later is fresh from the Worker.
   const [kept] = useState(session === null ? account : null);
@@ -70,10 +72,18 @@ export function AccountProvider({ finished, children }: AccountProviderProps) {
     setProblem(null);
   }, [token, setAccount]);
 
-  const deleteAccount = useCallback(async () => {
-    if (token) await requestDeletion(token);
+  const deleteAccount = async () => {
+    if (!token) throw new Error('Nobody is signed in');
+    try {
+      await requestDeletion(token);
+    } catch (error) {
+      // The session is over: this browser is signed out, and nothing was deleted by it.
+      if (error instanceof ApiError && error.status === 401) setAccount(null);
+      throw error;
+    }
     setAccount(null);
-  }, [token, setAccount]);
+  };
+  const askToDelete = useCallback(() => setIsDeleting(true), []);
 
   const value = useMemo(
     () => ({
@@ -81,9 +91,19 @@ export function AccountProvider({ finished, children }: AccountProviderProps) {
       problem,
       isFinishing,
       signOut,
-      deleteAccount,
+      askToDelete,
     }),
-    [account, problem, isFinishing, signOut, deleteAccount],
+    [account, problem, isFinishing, signOut, askToDelete],
   );
-  return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
+  return (
+    <AccountContext.Provider value={value}>
+      {children}
+      {/* Here, not in the menu, which goes with the account it deletes. */}
+      <DeleteAccountDialog
+        isOpen={isDeleting}
+        onClose={() => setIsDeleting(false)}
+        onDelete={deleteAccount}
+      />
+    </AccountContext.Provider>
+  );
 }

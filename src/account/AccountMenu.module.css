@@ -1,0 +1,140 @@
+.root {
+  position: relative;
+}
+
+.avatar,
+.initial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  font-size: 0.9375rem;
+}
+
+.avatar:hover,
+.avatar[aria-expanded='true'] {
+  background: var(--color-surface-hover);
+}
+
+.menu {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 20;
+  width: min(300px, calc(100vw - 32px));
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 25%);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: 6px;
+  padding: 10px 10px 12px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.initial {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  font-size: 1.125rem;
+}
+
+.details {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  text-align: start;
+}
+
+.code:hover {
+  color: var(--color-text);
+}
+
+.code bdi {
+  white-space: nowrap;
+}
+
+.code svg {
+  width: 14px;
+  height: 14px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+}
+
+.row:hover {
+  background: var(--color-surface-hover);
+}
+
+.row svg {
+  color: var(--color-text-muted);
+}
+
+/* What cannot be undone: last, red and apart from the rest. */
+.danger {
+  position: relative;
+  margin-block-start: 13px;
+}
+
+.danger::before {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline: 0;
+  border-block-start: 1px solid var(--color-border);
+  content: '';
+}
+
+.danger,
+.danger svg {
+  color: var(--color-accent);
+}

@@ -7,6 +7,11 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Changed
+- The account is a small menu under your initial: the code with a copy button, the admin area for an admin, privacy, signing out and deleting the account. The admin area has the same menu.
+- Deleting the account says what goes and what stays, and asks for a typed word. Afterwards the site says that it was deleted.
+- Windows close with an X in the corner instead of a red button.
+
 ## [2.21.0] - 2026-12-25
 
 ### Added

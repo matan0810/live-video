@@ -334,11 +334,15 @@ At `#/admin`, a separate chunk viewers never download.
   no passwords. The method is the one of all the owner's sites (`SERVER.md` in
   [project-template](https://github.com/matan0810/project-template), "Sign-in"). The one
   difference: where to return to is kept in the browser, since the bookmark's links are too long
-  for an address. Signed in, the header shows the first letter of the name; its window has the
-  account's code, "Sign out" and "Delete account" (which asks first). Signing in gives a viewer
+  for an address. Signed in, the header shows the first letter of the name, here and in the admin
+  area; it opens a small menu with the account's code (a press copies it), the way to the admin
+  area for an admin, privacy, "Sign out" and, last, "Delete account". Signing in gives a viewer
   nothing more yet (issue #14), and the whole site works without it.
+- **Deleting the account** follows the owner's one procedure for all their sites
+  ([project-template#5](https://github.com/matan0810/project-template/issues/5)): a window says
+  what goes and what stays, Cancel has the focus, and the red button waits for a typed word.
 - **Admins** are accounts whose code is in the repository's variable `ADMIN_USERS`. Only they get
-  an "Admin" button, in the header and in the account window. It is a shortcut: the Worker checks
+  "Admin" in the account's menu. It is a shortcut: the Worker checks
   on every request. Another account at `#/admin` sees its own code, to give the owner.
 - **Editor**: a list with a line per channel (tile, name, group and how it is doing: a
   dot from the check just run here, else the daily check if it saw these very links), with

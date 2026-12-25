@@ -566,9 +566,10 @@ async function main() {
   await desktop.locator('aside').waitFor();
   step('desktop: TV mode by key and setting, remembered, with its own TV / radio tabs');
 
-  // The way to the admin area shows only to a signed-in admin.
+  // The account's menu; the way to the admin area is in it only for a signed-in admin.
   const adminLink = desktop.locator('header').getByRole('link', { name: 'ניהול' });
   const avatar = desktop.getByRole('button', { name: 'החשבון שלי' });
+  const menu = desktop.getByRole('group', { name: 'החשבון שלי' });
   const signInAs = async (account) => {
     await desktop.evaluate(
       (kept) => localStorage.setItem('live-video:account', JSON.stringify(kept)),
@@ -580,17 +581,35 @@ async function main() {
   await signInAs({ isAdmin: true, token: 'broken' });
   assert.equal(await avatar.count(), 0, 'a broken account in storage is no one');
   await signInAs({ isAdmin: false });
-  await avatar.waitFor();
-  assert.equal(await adminLink.count(), 0, 'no admin button for a viewer');
-  await signInAs({ isAdmin: true });
-  await adminLink.waitFor();
   await avatar.click();
-  const accountWindow = desktop.getByRole('dialog', { name: 'החשבון שלי' });
-  await accountWindow.getByText('0123-4567-89ab').waitFor();
-  await accountWindow.getByRole('button', { name: 'התנתקות' }).click();
-  await adminLink.waitFor({ state: 'detached' });
+  await menu.getByText('0123-4567-89ab').waitFor();
+  assert.equal(await adminLink.count(), 0, 'no way to the admin area for a viewer');
+  await desktop.keyboard.press('Escape');
+  await menu.waitFor({ state: 'detached' });
+  await signInAs({ isAdmin: true });
+  await avatar.click();
+  await adminLink.waitFor();
+
+  // Deleting: Cancel has the focus, and the red button waits for the word.
+  await menu.getByRole('button', { name: 'מחיקת החשבון' }).click();
+  const deleting = desktop.getByRole('dialog', { name: 'מחיקת החשבון' });
+  const deleteButton = deleting.getByRole('button', { name: 'מחיקת החשבון' });
+  const cancel = deleting.getByRole('button', { name: 'ביטול' });
+  await cancel.waitFor();
+  assert.ok(await cancel.evaluate((button) => button === document.activeElement));
+  assert.ok(await deleteButton.isDisabled(), 'nothing typed');
+  await deleting.getByRole('textbox').fill('מחיק');
+  assert.ok(await deleteButton.isDisabled(), 'not the whole word');
+  await deleting.getByRole('textbox').fill('מחיקה');
+  assert.ok(await deleteButton.isEnabled());
+  await cancel.click();
+  await deleting.waitFor({ state: 'hidden' });
+
+  await avatar.click();
+  await menu.getByRole('button', { name: 'התנתקות' }).click();
+  await avatar.waitFor({ state: 'detached' });
   assert.equal(await desktop.evaluate(() => localStorage.getItem('live-video:account')), 'null');
-  step('desktop: a signed-in admin has a button to the admin area, and only they do');
+  step("desktop: the account's menu, deleting waits for a typed word, and signing out");
 
   await desktop.goto(`${url}privacy.html`);
   await desktop.getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();

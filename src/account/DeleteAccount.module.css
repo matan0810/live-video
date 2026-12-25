@@ -1,0 +1,75 @@
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+.text,
+.error {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.error {
+  color: var(--color-accent);
+  font-size: 0.875rem;
+}
+
+.list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 20px;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* 16px, or an iPhone zooms the page in on it. */
+.input {
+  height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cancel,
+.delete {
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.cancel:hover {
+  background: var(--color-surface-hover);
+}
+
+.delete {
+  border-color: transparent;
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.delete:disabled {
+  opacity: 0.45;
+}

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { MoreIcon } from '../components/icons';
+import { useDismiss } from '../hooks/useDismiss';
 import { useI18n } from '../i18n/context';
 import type { MenuSetting } from './menuSettings';
 import styles from './MoreMenu.module.css';
@@ -28,25 +29,9 @@ export function MoreMenu({ settings, onPictureInPicture }: MoreMenuProps) {
   /** null: closed; 'main': the rows; otherwise the id of the setting whose list is open. */
   const [page, setPage] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  const close = () => setPage(null);
+  const close = useCallback(() => setPage(null), []);
 
-  useEffect(() => {
-    if (page === null) return;
-    const onEvent = (event: Event) => {
-      const isEscape = event instanceof KeyboardEvent && event.key === 'Escape';
-      const isOutside =
-        event instanceof PointerEvent &&
-        event.target instanceof Node &&
-        !rootRef.current?.contains(event.target);
-      if (isEscape || isOutside) setPage(null);
-    };
-    document.addEventListener('pointerdown', onEvent);
-    document.addEventListener('keydown', onEvent);
-    return () => {
-      document.removeEventListener('pointerdown', onEvent);
-      document.removeEventListener('keydown', onEvent);
-    };
-  }, [page]);
+  useDismiss(page !== null, rootRef, close);
 
   const open = settings.find((setting) => setting.id === page);
 
