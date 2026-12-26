@@ -140,9 +140,15 @@ const SIGNED_OUT_SCREENS = {
     await page.goBack();
     await page.locator('nav li').first().waitFor();
   },
-  'the admin area, signed out': async (page) => {
+  'a screen that broke': async (page) => {
+    await page.route(/assets\/AdminPage[^/]*\.js/, (route) => route.abort());
     await page.goto(`${page.url().split('#')[0]}#/admin`);
     await page.locator('main h1').waitFor();
+    await page.unroute(/assets\/AdminPage[^/]*\.js/);
+  },
+  'the admin area, signed out': async (page) => {
+    await page.reload();
+    await page.locator('main h1').getByText('ניהול').waitFor();
   },
 };
 const ADMIN_SCREENS = {

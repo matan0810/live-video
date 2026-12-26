@@ -389,6 +389,39 @@ async function main() {
       assert.equal(await page.getByRole('alert').count(), 0);
       await close();
     },
+    'a screen that breaks says so, and can be loaded again or left': async (name) => {
+      const { page, close } = await visit(name, {
+        account: ACCOUNT,
+        'active-channel': 'one',
+        favorites: ['two'],
+      });
+      let isBlocked = true;
+      await page.route(/assets\/AdminPage[^/]*\.js/, (route) =>
+        isBlocked ? route.abort() : route.continue(),
+      );
+      // The failure stays on the device: nothing may be sent to the server, or anywhere.
+      const sent = [];
+      page.on('request', (request) => {
+        const isOwnFile = new URL(request.url()).hostname === 'localhost';
+        if (request.method() !== 'GET' || !isOwnFile) sent.push(new URL(request.url()).pathname);
+      });
+      await page.goto(`${url}#/admin`);
+      await page.getByRole('heading', { name: 'משהו השתבש' }).waitFor();
+      await page.waitForLoadState('networkidle');
+      // Asking who is signed in is what every visit does first.
+      assert.deepEqual([...new Set(sent)], ['/me'], 'no error report');
+      isBlocked = false;
+      await page.getByRole('button', { name: 'טעינה מחדש' }).click();
+      await page.getByRole('heading', { name: 'ניהול' }).waitFor();
+      isBlocked = true;
+      await page.reload();
+      await page.getByRole('button', { name: 'לדף הראשי' }).click();
+      // Not the channel that was open: it may be what broke.
+      await page.getByText('מה רואים עכשיו?').first().waitFor();
+      const kept = await page.evaluate(() => localStorage.getItem('live-video:favorites'));
+      assert.equal(kept, '["two"]', 'favourites stay');
+      await close();
+    },
     'admin: edits survive a session that ends': async (name) => {
       const { page, world, close } = await visit(name, { account: ACCOUNT }, { saveStatus: 401 });
       await page.goto(`${url}#/admin`);

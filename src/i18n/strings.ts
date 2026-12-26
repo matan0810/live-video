@@ -99,6 +99,11 @@ const he = {
   removeFavorite: (name: string) => `הסרת ${name} מהמועדפים`,
   loading: (name: string) => `טוען את ${name}…`,
   channelUnavailable: (name: string) => `${name} לא זמין כרגע`,
+  errorTitle: 'משהו השתבש',
+  errorText:
+    'הדף לא הצליח להיפתח. טעינה מחדש בדרך כלל פותרת את זה. המועדפים וההגדרות נשארו במכשיר.',
+  errorReload: 'טעינה מחדש',
+  errorStart: 'לדף הראשי',
   retryingSoon: 'מנסה שוב אוטומטית בעוד כמה שניות',
   retryNow: 'נסה שוב עכשיו',
   retrying: (name: string) => `מנסה שוב את ${name}…`,
@@ -335,6 +340,11 @@ const en: Strings = {
   removeFavorite: (name) => `Remove ${name} from favourites`,
   loading: (name) => `Loading ${name}…`,
   channelUnavailable: (name) => `${name} is unavailable right now`,
+  errorTitle: 'Something went wrong',
+  errorText:
+    'The page could not be shown. Loading it again usually helps. Favourites and settings are still on this device.',
+  errorReload: 'Load again',
+  errorStart: 'To the start page',
   retryingSoon: 'Trying again automatically in a few seconds',
   retryNow: 'Try again now',
   retrying: (name) => `Trying ${name} again…`,

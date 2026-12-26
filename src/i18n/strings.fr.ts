@@ -74,6 +74,11 @@ export const fr: Strings = {
   removeFavorite: (name) => `Retirer ${name} des favoris`,
   loading: (name) => `Chargement : ${name}…`,
   channelUnavailable: (name) => `${name} est indisponible pour le moment`,
+  errorTitle: 'Un problème est survenu',
+  errorText:
+    'La page n’a pas pu s’afficher. La recharger suffit généralement. Les favoris et les réglages restent sur cet appareil.',
+  errorReload: 'Recharger',
+  errorStart: 'Page d’accueil',
   retryingSoon: 'Nouvel essai automatique dans quelques secondes',
   retryNow: 'Réessayer maintenant',
   retrying: (name) => `Nouvel essai : ${name}…`,

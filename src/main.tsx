@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AccountProvider } from './account/AccountProvider';
 import { finishSignIn } from './account/signIn';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { clearOldStorage } from './oldStorage';
 import { Root } from './Root';
@@ -39,7 +40,9 @@ createRoot(root).render(
   <StrictMode>
     <LanguageProvider>
       <AccountProvider finished={finished}>
-        <Root />
+        <ErrorBoundary>
+          <Root />
+        </ErrorBoundary>
       </AccountProvider>
     </LanguageProvider>
   </StrictMode>,

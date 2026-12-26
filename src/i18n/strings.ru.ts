@@ -86,6 +86,11 @@ export const ru: Strings = {
   removeFavorite: (name) => `Убрать ${name} из избранного`,
   loading: (name) => `Загрузка: ${name}…`,
   channelUnavailable: (name) => `Сейчас недоступно: ${name}`,
+  errorTitle: 'Что-то пошло не так',
+  errorText:
+    'Не удалось показать страницу. Обычно помогает перезагрузка. Избранное и настройки остались на этом устройстве.',
+  errorReload: 'Перезагрузить',
+  errorStart: 'На главную',
   retryingSoon: 'Автоматическая повторная попытка через несколько секунд',
   retryNow: 'Повторить сейчас',
   retrying: (name) => `Повторная попытка: ${name}…`,
