@@ -2,7 +2,7 @@
 # Runs on demand, and on pushes to master that change the Worker or the shared code.
 #
 # Needs repository secrets (Settings → Secrets and variables → Actions → Secrets):
-#   CLOUDFLARE_API_TOKEN   an API token from the "Edit Cloudflare Workers" template, with D1 → Edit
+#   CLOUDFLARE_API_TOKEN   an Account API token (not a user token); README.md lists its permissions
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
 #   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET   signing in with Google
 # and the repository variable ADMIN_USERS, the admins' account codes. README.md has the details.

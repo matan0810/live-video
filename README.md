@@ -100,10 +100,11 @@ is not deployed until its address is set (step 6). It runs on Cloudflare's free 
 1. Create a free account at https://dash.cloudflare.com. Open **Workers & Pages** once and
    pick a `workers.dev` subdomain when asked.
 2. Copy the **Account ID** (on the account home page, or in the Workers & Pages sidebar).
-3. Create an API token: profile icon → **My Profile** → **API Tokens** → **Create Token** →
-   the **Edit Cloudflare Workers** template → choose your account → add the permission
-   **Account → D1 → Edit** → **Continue to summary**
-   → **Create Token**. Copy it; it is shown once.
+3. Create an account API token (not a user token): **Manage account** → **Account API
+   tokens** → **Create Token**, a custom one named as the repository, on the entire account,
+   with **Workers → Admin**, **Workers KV Storage → Edit**, **D1 → Edit** and **Browser Run →
+   Edit**. Copy it; it is shown once. After the first deploy lower Workers to **Editor**,
+   which updates the Worker but cannot create or delete one.
 4. In the GitHub repository: **Settings** → **Secrets and variables** → **Actions** →
    **Secrets** → **New repository secret**, twice:
    `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
@@ -115,8 +116,7 @@ is not deployed until its address is set (step 6). It runs on Cloudflare's free 
    channels and save, then run Deploy once more so the site also carries a copy of the list.
 
 The admin link finder can open pages in a real browser (Cloudflare Browser Run (formerly Browser Rendering), free up
-to 10 minutes a day). For that the API token also needs **Account → Browser Run (once called Browser Rendering) →
-Edit**; add it under My Profile → API Tokens → the token → Edit, before the next release.
+to 10 minutes a day). That is what the API token's Browser Run permission is for.
 
 **Signing in with Google.** OnAir has a Google Cloud project of its own. In the
 [Google Auth Platform](https://console.cloud.google.com/auth/overview):
