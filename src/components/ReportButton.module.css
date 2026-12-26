@@ -1,27 +1,7 @@
-.dialog {
-  width: min(420px, calc(100vw - 32px));
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.dialog::backdrop {
-  background: rgb(0 0 0 / 60%);
-}
-
-.body {
+.form {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 20px;
-}
-
-.title {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
 }
 
 .reasons {
