@@ -1,5 +1,5 @@
 import { useI18n } from '../i18n/context';
-import type { PlayerStatus } from './useHlsPlayer';
+import type { PlayerStatus } from './playerStatus';
 import styles from './Player.module.css';
 
 interface PlayerStatusOverlayProps {

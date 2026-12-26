@@ -3,7 +3,8 @@ import type { ChannelVerdict, LinkStatus } from '../../shared/linkStatus';
 import type { DraftChannel } from './drafts';
 import { StatusChannel } from './StatusChannel';
 import { StatusCounts } from './StatusCounts';
-import { StatusDot, StatusLegend } from './StatusDot';
+import { StatusDot } from './StatusDot';
+import { StatusLegend } from './StatusLegend';
 import { groupByVerdict, isStale, OPEN_AT_FIRST, VERDICT_TEXT, VERDICT_TONE } from './statusBoard';
 import styles from './StatusBoard.module.css';
 

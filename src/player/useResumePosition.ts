@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { PlayerStatus } from './useHlsPlayer';
+import type { PlayerStatus } from './playerStatus';
 import {
   parsePositions,
   rememberPosition,

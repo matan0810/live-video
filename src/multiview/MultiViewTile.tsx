@@ -3,7 +3,8 @@ import { CloseIcon, ExpandIcon, SpeakerIcon } from '../components/icons';
 import type { Channel } from '../channels';
 import { displayName } from '../channels/displayName';
 import { useI18n } from '../i18n/context';
-import { useHlsPlayer, type PlayerStatus } from '../player/useHlsPlayer';
+import type { PlayerStatus } from '../player/playerStatus';
+import { useHlsPlayer } from '../player/useHlsPlayer';
 import styles from './MultiViewGrid.module.css';
 
 interface MultiViewTileProps {

@@ -1,27 +1,22 @@
 import { Controls, PlayButton } from '@videojs/react';
-import {
-  FullscreenEnterIcon,
-  FullscreenExitIcon,
-  PauseIcon,
-  PipEnterIcon,
-  PlayIcon,
-} from '@videojs/react/icons';
+import { PauseIcon, PlayIcon } from '@videojs/react/icons';
 import type { Channel } from '../channels';
-import { GuideIcon, SeekIcon, TheaterIcon } from '../components/icons';
+import { GuideIcon } from '../components/icons';
 import { useI18n } from '../i18n/context';
 import { DvrSlider } from './DvrSlider';
 import { ControlButton } from './ControlButton';
 import { LiveButton } from './LiveButton';
 import { MoreMenu } from './MoreMenu';
 import type { MenuSetting } from './menuSettings';
-import { StepButton } from './StepButton';
+import { SeekButtons } from './SeekButtons';
 import { SleepChip } from './SleepChip';
+import { StepButton } from './StepButton';
 import type { useDvr } from './useDvr';
+import { ViewButtons } from './ViewButtons';
 import { VolumeControl } from './VolumeControl';
 import styles from './PlayerControls.module.css';
 
 const CAN_PICTURE_IN_PICTURE = document.pictureInPictureEnabled;
-const SEEK_STEP_SECONDS = 10;
 
 interface PlayerControlsProps {
   dvr: ReturnType<typeof useDvr>;
@@ -71,6 +66,7 @@ export function PlayerControls({
   sleepMinutesLeft,
 }: PlayerControlsProps) {
   const { t } = useI18n();
+  const pictureInPicture = hasPicture && CAN_PICTURE_IN_PICTURE ? onTogglePictureInPicture : null;
 
   return (
     <Controls.Root>
@@ -115,27 +111,7 @@ export function PlayerControls({
 
             <span className={styles.spacer} />
 
-            {isPlayable && dvr.canRewind && (
-              <>
-                <ControlButton
-                  className={styles.skip}
-                  label={t.seekBack(SEEK_STEP_SECONDS)}
-                  onClick={() => dvr.seekBy(-SEEK_STEP_SECONDS)}
-                  disabled={dvr.secondsBehindLive >= dvr.windowSeconds}
-                >
-                  <SeekIcon direction="back" seconds={SEEK_STEP_SECONDS} />
-                </ControlButton>
-                <ControlButton
-                  className={styles.skip}
-                  label={t.seekForward(SEEK_STEP_SECONDS)}
-                  onClick={() => dvr.seekBy(SEEK_STEP_SECONDS)}
-                  disabled={dvr.isLive}
-                >
-                  <SeekIcon direction="forward" seconds={SEEK_STEP_SECONDS} />
-                </ControlButton>
-                <span className={`${styles.divider} ${styles.skip}`} aria-hidden="true" />
-              </>
-            )}
+            {isPlayable && dvr.canRewind && <SeekButtons dvr={dvr} />}
             <StepButton
               direction="previous"
               channel={neighbours.previous}
@@ -150,35 +126,14 @@ export function PlayerControls({
             {isPlayable && sleepMinutesLeft !== null && (
               <SleepChip minutesLeft={sleepMinutesLeft} />
             )}
-            {isPlayable && (
-              <MoreMenu
-                settings={menu}
-                onPictureInPicture={
-                  hasPicture && CAN_PICTURE_IN_PICTURE ? onTogglePictureInPicture : null
-                }
-              />
-            )}
-            {isPlayable && hasPicture && CAN_PICTURE_IN_PICTURE && (
-              <ControlButton
-                className={styles.pip}
-                label={t.pictureInPicture}
-                onClick={onTogglePictureInPicture}
-              >
-                <PipEnterIcon />
-              </ControlButton>
-            )}
-            {!isFullscreen && (
-              <ControlButton
-                className={styles.theater}
-                label={isTheaterMode ? t.theaterOff : t.theaterOn}
-                onClick={onToggleTheater}
-              >
-                <TheaterIcon />
-              </ControlButton>
-            )}
-            <ControlButton label={t.fullscreen} onClick={onToggleFullscreen}>
-              {isFullscreen ? <FullscreenExitIcon /> : <FullscreenEnterIcon />}
-            </ControlButton>
+            {isPlayable && <MoreMenu settings={menu} onPictureInPicture={pictureInPicture} />}
+            <ViewButtons
+              onPictureInPicture={isPlayable ? pictureInPicture : null}
+              isTheaterMode={isTheaterMode}
+              onToggleTheater={onToggleTheater}
+              isFullscreen={isFullscreen}
+              onToggleFullscreen={onToggleFullscreen}
+            />
           </div>
         </div>
       </Controls.Content>

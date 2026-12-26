@@ -1,5 +1,5 @@
 import type { ChannelFilter, KindFilter } from './channelFilter';
-import { StatusLegend } from './StatusDot';
+import { StatusLegend } from './StatusLegend';
 import styles from './ChannelEditor.module.css';
 
 interface ChannelFiltersProps {

@@ -2,7 +2,7 @@ import type { NowPlaying } from '../../shared/nowPlaying';
 import type { Channel } from '../channels';
 import { ChannelTile } from '../components/ChannelTile';
 import { useI18n } from '../i18n/context';
-import type { PlayerStatus } from './useHlsPlayer';
+import type { PlayerStatus } from './playerStatus';
 import styles from './RadioStage.module.css';
 
 interface RadioStageProps {

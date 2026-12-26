@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { MoreIcon } from '../components/icons';
 import { useDismiss } from '../hooks/useDismiss';
 import { useI18n } from '../i18n/context';
+import { MenuChevron } from './MenuChevron';
 import type { MenuSetting } from './menuSettings';
 import styles from './MoreMenu.module.css';
 
@@ -9,14 +10,6 @@ interface MoreMenuProps {
   settings: readonly MenuSetting[];
   /** Shown in the menu only on the smallest screens, where the bar has no room for it. */
   onPictureInPicture: (() => void) | null;
-}
-
-function Chevron() {
-  return (
-    <svg className={styles.chevron} viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  );
 }
 
 /**
@@ -55,7 +48,7 @@ export function MoreMenu({ settings, onPictureInPicture }: MoreMenuProps) {
             {open ? (
               <>
                 <button type="button" className={styles.back} onClick={() => setPage('main')}>
-                  <Chevron />
+                  <MenuChevron />
                   {open.label}
                 </button>
                 <div role="group" aria-label={open.label}>
@@ -90,7 +83,7 @@ export function MoreMenu({ settings, onPictureInPicture }: MoreMenuProps) {
                     <span>{setting.label}</span>
                     <span className={styles.value}>
                       <bdi>{setting.value}</bdi>
-                      <Chevron />
+                      <MenuChevron />
                     </span>
                   </button>
                 ))}

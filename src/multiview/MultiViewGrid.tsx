@@ -1,6 +1,6 @@
 import type { Channel } from '../channels';
 import { useI18n } from '../i18n/context';
-import type { PlayerStatus } from '../player/useHlsPlayer';
+import type { PlayerStatus } from '../player/playerStatus';
 import type { MultiView } from './multiView';
 import { MultiViewTile } from './MultiViewTile';
 import styles from './MultiViewGrid.module.css';

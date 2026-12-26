@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { Channel } from '../channels';
-import type { PlayerStatus } from '../player/useHlsPlayer';
+import type { PlayerStatus } from '../player/playerStatus';
 
 /**
  * Channels to mark unavailable in the list: those whose stream failed in this visit, and

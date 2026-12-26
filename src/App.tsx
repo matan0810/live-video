@@ -12,11 +12,8 @@ import { PlayerActions } from './components/PlayerActions';
 import { useActiveChannel } from './hooks/useActiveChannel';
 import { useChannelChoice } from './hooks/useChannelChoice';
 import { useChannelLists } from './hooks/useChannelLists';
-import { useBigScreen } from './hooks/useBigScreen';
 import { useChannelShortcuts } from './hooks/useChannelShortcuts';
-import { useResumeSetting } from './hooks/useResumeSetting';
-import { useListLayout } from './hooks/useListLayout';
-import { useTheme } from './hooks/useTheme';
+import { useSettings } from './hooks/useSettings';
 import { resumeMaxAgeMs } from './player/resumeSetting';
 import { useCustomChannels } from './hooks/useCustomChannels';
 import { useFavorites } from './hooks/useFavorites';
@@ -39,10 +36,8 @@ export function App({ catalogChannels }: AppProps) {
   const { favoriteIds, toggleFavorite } = useFavorites();
   const { customChannels, addCustomChannel, removeCustomChannel } = useCustomChannels();
   const [isTheaterMode, setIsTheaterMode] = useState(false);
-  const [theme, setTheme] = useTheme();
-  const [listLayout, setListLayout] = useListLayout();
-  const [isBigScreen, setBigScreen] = useBigScreen();
-  const [resume, setResume] = useResumeSetting();
+  const settings = useSettings();
+  const { isBigScreen } = settings;
   const searchRef = useRef<HTMLInputElement>(null);
   const lists = useChannelLists(
     catalogChannels,
@@ -88,7 +83,7 @@ export function App({ catalogChannels }: AppProps) {
     onStep: selectByOffset,
     onToggleTheater: toggleTheater,
     onToggleTab: () => lists.changeTab(tab === 'tv' ? 'radio' : 'tv'),
-    onToggleBigScreen: () => setBigScreen(!isBigScreen),
+    onToggleBigScreen: () => settings.onBigScreen(!isBigScreen),
     searchRef,
   });
 
@@ -98,16 +93,7 @@ export function App({ catalogChannels }: AppProps) {
       data-big-screen={isBigScreen}
       data-watching={activeChannel !== null}
     >
-      <AppHeader
-        theme={theme}
-        onTheme={setTheme}
-        listLayout={listLayout}
-        onListLayout={setListLayout}
-        isBigScreen={isBigScreen}
-        onBigScreen={setBigScreen}
-        resume={resume}
-        onResume={setResume}
-      />
+      <AppHeader {...settings} />
 
       <main className={styles.main} data-theater={isTheaterMode}>
         <section className={styles.stage} aria-label={t.player}>
@@ -138,7 +124,7 @@ export function App({ catalogChannels }: AppProps) {
               onStep={selectByOffset}
               isTheaterMode={isTheaterMode}
               onToggleTheater={toggleTheater}
-              resumeMaxAgeMs={resumeMaxAgeMs(resume)}
+              resumeMaxAgeMs={resumeMaxAgeMs(settings.resume)}
               actions={
                 <PlayerActions
                   channel={activeChannel}
@@ -164,7 +150,7 @@ export function App({ catalogChannels }: AppProps) {
         <aside className={styles.sidebar}>
           <ChannelPanel
             lists={lists}
-            layout={listLayout}
+            layout={settings.listLayout}
             activeChannelId={currentChannelId}
             unavailableChannelIds={unavailableChannelIds}
             favoriteIds={favoriteIds}
