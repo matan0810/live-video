@@ -296,11 +296,12 @@ not on this list is a gap: tell the owner.
 
 **The owner's decisions**
 
-| The template                               | OnAir                                                     | Decided    |
-| ------------------------------------------ | --------------------------------------------------------- | ---------- |
-| Error reports from visitors' devices       | None, for privacy (section 5)                             | 2026-12-26 |
-| The admin log says who                     | It says when, what and to what, never who (`SECURITY.md`) | 2026-12-26 |
-| One privacy page for all the owner's sites | A page of its own, `public/privacy.html`                  | 2026-12-23 |
+| The template                                         | OnAir                                                     | Decided    |
+| ---------------------------------------------------- | --------------------------------------------------------- | ---------- |
+| Error reports from visitors' devices                 | None, for privacy (section 5)                             | 2026-12-26 |
+| The admin log says who                               | It says when, what and to what, never who (`SECURITY.md`) | 2026-12-26 |
+| One privacy page for all the owner's sites           | A page of its own, `public/privacy.html`                  | 2026-12-23 |
+| `brand.json` and a script that draws the brand files | None: the files were drawn once and are here              | 2026-12-26 |
 
 **Rules with nothing here to apply to**
 
@@ -314,6 +315,4 @@ not on this list is a gap: tell the owner.
 
 **Not decided yet**
 
-- Counting use (`/uses`) and a message to everyone from the admin area.
 - The about window has no address of its own (`#/about` in the template).
-- `brand.json` and a script that draws the brand files: here the files were drawn once.
