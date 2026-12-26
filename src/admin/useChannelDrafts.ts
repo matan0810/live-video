@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Report } from '../../shared/reports';
 import { ApiError, fetchSavedList, fetchReports, saveChannels } from '../api/client';
 import type { SaveState } from './ChannelEditor';
@@ -48,8 +48,10 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
     setError(null);
   };
 
+  const isSaving = useRef(false);
   const handleSave = async () => {
-    if (!drafts) return;
+    // One at a time: two on their way together could arrive in the wrong order.
+    if (!drafts || isSaving.current) return;
     let channels;
     try {
       channels = draftsToChannels(drafts);
@@ -58,13 +60,18 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
       return;
     }
     setSaveState('saving');
+    setError(null);
+    isSaving.current = true;
     try {
       await saveChannels(token, channels);
       setSaved(drafts);
-      setSaveState('saved');
+      // An edit made meanwhile is not in what was saved: it still waits.
+      setSaveState((current) => (current === 'saving' ? 'saved' : current));
     } catch (caught) {
       setSaveState('dirty');
       handleFailure(caught);
+    } finally {
+      isSaving.current = false;
     }
   };
 
