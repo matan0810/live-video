@@ -121,8 +121,17 @@ export async function deleteAccount(token: string) {
   await request('/me', { method: 'DELETE', token });
 }
 
-export async function saveChannels(token: string, channels: readonly CatalogChannel[]) {
-  await request('/admin/channels', { method: 'PUT', body: { channels }, token });
+/**
+ * Saves the list and answers it as saved. `base` is when the list it was made from was saved:
+ * when a newer one is there by now the Worker refuses (409). Left out, it saves over anything.
+ */
+export async function saveChannels(
+  token: string,
+  channels: readonly CatalogChannel[],
+  base?: string | null,
+): Promise<SavedList> {
+  const options = { method: 'PUT', body: { channels, base }, token };
+  return expect(await request('/admin/channels', options), parseSavedList);
 }
 
 export async function fetchReports(token: string) {

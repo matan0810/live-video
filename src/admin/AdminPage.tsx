@@ -5,6 +5,7 @@ import { ADMIN_HASH } from '../adminHash';
 import { API_URL } from '../api/client';
 import { AdminDashboard } from './AdminDashboard';
 import { readBookmarkletPayload } from './bookmarklet';
+import { readUnsavedDrafts } from './unsavedDrafts';
 import styles from './Admin.module.css';
 
 /** Entry point of the admin area, reached at `#/admin`. Loaded only when visited. */
@@ -50,6 +51,9 @@ export default function AdminPage() {
         <p className={styles.error} role="alert">
           החשבון הזה לא מוגדר כמנהל. הקוד שלו: <bdi className={styles.nowrap}>{account.code}</bdi>
         </p>
+      )}
+      {!account && readUnsavedDrafts() && (
+        <p className={styles.muted}>השינויים שלא נשמרו מחכים כאן, ויחזרו אחרי הכניסה.</p>
       )}
       <GoogleSignIn />
       <a className={styles.muted} href={import.meta.env.BASE_URL}>

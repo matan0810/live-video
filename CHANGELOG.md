@@ -10,6 +10,7 @@ breaking changes are major.
 ### Changed
 - The start screen says what the site is.
 - The privacy page has new wording, and a link to it is at the foot of the site, in the about window, under every "Sign in with Google" button and in the report window.
+- The report window looks like the other windows, with an X in the corner.
 
 ### Fixed
 - A paused channel stays paused when its stream fails and comes back, also after the sleep timer stopped it and while a recorded programme plays.
@@ -21,6 +22,8 @@ breaking changes are major.
 - The ten-second skip is shown again after a visit to the radio, and the sleep timer's message goes away with a new channel.
 - A logo that was replaced shows its new picture after the next release.
 - Admin area: an edit made while saving is still offered to be saved, and an old error goes away after a save that works.
+- Admin area: saving no longer overwrites a list that was saved meanwhile from another device or tab. It says so, and lets you load the new list or save yours in its place.
+- Admin area: edits that were not saved come back after the session ends and you sign in again, or after a refresh, in the same tab.
 - The daily link report, a public issue, no longer shows the channels' links; the admin area does.
 
 ## [2.22.0] - 2026-12-26

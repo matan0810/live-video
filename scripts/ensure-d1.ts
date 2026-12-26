@@ -7,6 +7,7 @@
  * Used by the Deploy Worker workflow, so the id never has to be copied by hand.
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { isRecord } from '../shared/isRecord.ts';
 
 const PLACEHOLDER = 'REPLACE_WITH_D1_DATABASE_ID';
 const API = 'https://api.cloudflare.com/client/v4';
@@ -15,10 +16,6 @@ const [name, configPath] = process.argv.slice(2);
 const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: accountId } = process.env;
 if (!name || !configPath || !token || !accountId)
   throw new Error('Usage: node scripts/ensure-d1.ts <name> <config>, with Cloudflare env vars');
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 async function cloudflare(path: string, init: RequestInit = {}): Promise<unknown> {
   const response = await fetch(`${API}/accounts/${accountId}${path}`, {

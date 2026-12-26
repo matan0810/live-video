@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { changesText } from './changesText';
 import { ConfirmButton } from './ConfirmButton';
-import type { SaveState } from './ChannelEditor';
+import type { SaveState } from './useChannelDrafts';
 import buttons from './Admin.module.css';
 import styles from './ChannelEditor.module.css';
 
@@ -9,9 +9,11 @@ const SAVED_SHOWN_MS = 3000;
 
 interface SaveBarProps {
   saveState: SaveState;
+  /** How many things differ from the saved list. */
   changes: number;
   error: string | null;
   onSave: () => void;
+  /** Back to the saved list. */
   onDiscard: () => void;
 }
 

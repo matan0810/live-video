@@ -33,7 +33,7 @@ function createFakeKv() {
       return value !== null && type === 'json' ? JSON.parse(value) : value;
     },
     getWithMetadata: async (key: string) => ({
-      value: JSON.parse(store.get(key) ?? 'null'),
+      value: store.get(key) ?? null,
       metadata: metadata.get(key) ?? null,
     }),
     put: async (key: string, value: string, options?: { metadata?: unknown }) => {
@@ -221,6 +221,48 @@ describe('channels', () => {
     await save({ channels: [channel] }, token);
     await save({ channels: [{ ...channel, name: 'New' }] }, token);
     expect(JSON.parse(kv.store.get('channels:previous') ?? 'null')).toEqual([channel]);
+  });
+
+  describe('saving over a list that changed since it was opened', () => {
+    afterEach(() => vi.useRealTimers());
+    const changed = { ...channel, name: 'New' };
+    const put = async (token: string, body: unknown) => {
+      const response = await call('PUT', '/admin/channels', { body, token });
+      return { status: response.status, ...((await response.json()) as { savedAt?: string }) };
+    };
+
+    it('is refused, and keeps the newer list', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const token = await signIn();
+      const opened = (await put(token, { channels: [channel] })).savedAt;
+      vi.advanceTimersByTime(1000);
+      expect((await put(token, { channels: [changed], base: opened })).status).toBe(200);
+      vi.advanceTimersByTime(1000);
+      expect((await put(token, { channels: [channel], base: opened })).status).toBe(409);
+      expect((await put(token, { channels: [channel], base: null })).status).toBe(409);
+      expect(await list()).toMatchObject({ channels: [changed] });
+      expect(JSON.parse(kv.store.get('channels:previous') ?? 'null')).toEqual([channel]);
+    });
+
+    it('is allowed from the list just saved, even where the old one is still read', async () => {
+      const token = await signIn();
+      await put(token, { channels: [channel] });
+      const later = new Date(Date.now() + 60_000).toISOString();
+      expect((await put(token, { channels: [changed], base: later })).status).toBe(200);
+    });
+
+    it('is allowed when nothing is saved yet, or when the site does not say', async () => {
+      const token = await signIn();
+      expect((await put(token, { channels: [channel], base: null })).status).toBe(200);
+      expect((await put(token, { channels: [changed] })).status).toBe(200);
+    });
+
+    it('refuses a base that is not a time', async () => {
+      const token = await signIn();
+      for (const base of ['x', 5, {}]) {
+        expect((await put(token, { channels: [channel], base })).status).toBe(400);
+      }
+    });
   });
 });
 

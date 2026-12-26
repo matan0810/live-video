@@ -7,16 +7,13 @@ import {
   type ChannelLanguage,
   type ChannelLimit,
 } from './types.ts';
+import { isRecord } from '../isRecord.ts';
 import { isPlace } from './places.ts';
 import { isStreamSource } from './sources.ts';
 import { isHttpsUrl } from './url.ts';
 
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LOCAL_LOGO_PATTERN = /^logos\/[a-z0-9-]+\.(svg|png|jpg|webp)$/;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;

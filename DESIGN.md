@@ -156,7 +156,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
 
 ## 5. Player
 
-Playback is ours (`src/player/useHlsPlayer.ts`); Video.js 10 supplies the controls' state,
+Playback is ours (`src/player/useHlsPlayer.ts`, `playSources.ts`); Video.js 10 supplies the controls' state,
 their auto-hiding, gestures and translated labels.
 
 ### Playing a channel
@@ -365,7 +365,12 @@ At `#/admin`, a separate chunk viewers never download.
 - **Unsaved changes.** The save button counts them ("שמירת 3 שינויים"; an edit put back
   counts for nothing). "ביטול שינויים" goes back to the list as last loaded or saved, and
   asks twice (the second press within five seconds) so one stray tap loses nothing.
-  Leaving the page with unsaved changes asks first.
+  Leaving the page with unsaved changes asks first. They wait in the tab until saved or taken
+  back, so signing in again after the session ended, or a refresh, brings them back.
+- **Two devices or tabs.** Each save says when the list it was made from was saved, and the
+  Worker refuses it when a newer list is there (KV may be a minute behind elsewhere in the
+  world, so two saves within that minute can still pass). The edits stay, and the admin picks:
+  load the new list, or save theirs in its place; each asks twice.
 - **Link finder**, in stages, stopping at the first that finds something: the page's
   source, the players it embeds, a real browser in the cloud (Cloudflare Browser Run,
   up to 15 times a day), then the iptv-org directory for the same website.
@@ -414,9 +419,9 @@ and are never touched.
 
 A Cloudflare Worker (`worker/`) holds the channel list, reports and the admin API.
 
-- Per-minute limits by Cloudflare's rate limiter, which stores nothing: logins 5, reports
-  3, link searches 10; logins also 5 per 15 minutes in KV. If the limiter is slow or down,
-  requests go through rather than hang.
+- Per-minute limits by Cloudflare's rate limiter, which stores nothing: signing in 5,
+  reports 3, link searches 10, songs on now 30. If the limiter is slow or down, requests go
+  through rather than hang.
 - Each report is its own entry and expires after 90 days.
 - One log line per request (method, path, status, duration) and errors; never addresses,
   tokens or bodies.

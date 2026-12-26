@@ -85,6 +85,7 @@ async function main() {
       beforeAccount: null,
       beforeSave: null,
       saves: [],
+      bases: [],
       ...settings,
     };
     const context = await browser.newContext({
@@ -116,8 +117,13 @@ async function main() {
             return answer({ reports: [] });
           case '/admin/channels':
             world.saves.push(request.postDataJSON().channels);
+            world.bases.push(request.postDataJSON().base);
             await world.beforeSave?.opened;
-            return world.saveStatus ? answer({}, world.saveStatus) : answer(world.list);
+            if (world.saveStatus) return answer({}, world.saveStatus);
+            world.list = { channels: world.saves.at(-1), savedAt: new Date().toISOString() };
+            return answer(world.list);
+          case '/admin/link-status':
+            return answer({ status: null });
           default:
             return answer({}, 404);
         }
@@ -347,6 +353,64 @@ async function main() {
       await save.click();
       await page.getByText('נשמר', { exact: true }).waitFor();
       assert.equal(await page.getByRole('alert').count(), 0);
+      await close();
+    },
+    'admin: a list saved elsewhere meanwhile is not overwritten unasked': async (name) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT });
+      const elsewhere = {
+        channels: CHANNELS.map((one) => (one.id === 'two' ? { ...one, name: 'ממקום אחר' } : one)),
+        savedAt: '2026-12-02T00:00:00.000Z',
+      };
+      const editThenConflict = async (text) => {
+        await page.locator('ul li button[aria-expanded]').first().click();
+        await page.locator('ul li input').first().fill(text);
+        world.saveStatus = 409;
+        world.list = elsewhere;
+        await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+        await page.getByRole('alert').getByText('נשמרה בינתיים').waitFor();
+      };
+      await page.goto(`${url}#/admin`);
+      await editThenConflict('שם אחד');
+      assert.equal(world.bases[0], SAVED_AT);
+      // The edit is still there, and can be saved over the other one, knowingly.
+      assert.equal(await page.locator('ul li input').first().inputValue(), 'שם אחד');
+      world.saveStatus = null;
+      await page.getByRole('button', { name: 'שמירת שלי במקומה' }).click();
+      await page.getByRole('button', { name: 'לחצו שוב' }).click();
+      await page.getByText('נשמר', { exact: true }).waitFor();
+      assert.equal(world.bases[1], undefined);
+
+      // Or dropped for the newer list.
+      await page.locator('ul li button[aria-expanded]').first().click();
+      await editThenConflict('שם אחר');
+      await page.getByRole('button', { name: 'טעינת הרשימה החדשה' }).click();
+      await page.getByRole('button', { name: 'לחצו שוב' }).click();
+      await page.getByText('ממקום אחר').first().waitFor();
+      assert.equal(await page.getByRole('alert').count(), 0);
+      await close();
+    },
+    'admin: edits survive a session that ends': async (name) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT }, { saveStatus: 401 });
+      await page.goto(`${url}#/admin`);
+      await page.locator('ul li button[aria-expanded]').first().click();
+      await page.locator('ul li input').first().fill('שם אחד');
+      await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+      await page.getByText('השינויים שלא נשמרו מחכים').waitFor();
+      world.saveStatus = null;
+      // Back from Google: the page loads anew, signed in.
+      await page.evaluate(
+        (account) => localStorage.setItem('live-video:account', JSON.stringify(account)),
+        ACCOUNT,
+      );
+      await page.reload();
+      await page.getByText('שינוי אחד').waitFor();
+      await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+      await page.getByText('נשמר', { exact: true }).waitFor();
+      assert.equal(world.saves.at(-1)[0].name, 'שם אחד');
+      assert.equal(world.bases.at(-1), SAVED_AT);
+      await page.reload();
+      await page.getByText('שם אחד').first().waitFor();
+      assert.equal(await page.getByText('שלא נשמרו').count(), 0, 'nothing waits once saved');
       await close();
     },
   };

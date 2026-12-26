@@ -1,12 +1,14 @@
 import { AccountButton } from '../account/AccountButton';
 import { deleteReport } from '../api/client';
 import { ChannelEditor } from './ChannelEditor';
+import { ConflictBar } from './ConflictBar';
 import { createEmptyDraft, withPrimarySource } from './drafts';
 import type { BookmarkletPayload } from './bookmarklet';
 import { BookmarkletPanel } from './BookmarkletPanel';
 import { IncomingLinks } from './IncomingLinks';
 import { LinkFinder } from './LinkFinder';
 import { ReportsPanel } from './ReportsPanel';
+import { SaveBar } from './SaveBar';
 import { StatusBoard } from './StatusBoard';
 import { useChannelDrafts } from './useChannelDrafts';
 import { useLinkStatus } from './useLinkStatus';
@@ -34,8 +36,11 @@ export function AdminDashboard({
     saveState,
     error,
     changes,
+    hasConflict,
     handleChange,
     handleSave,
+    handleSaveOver,
+    handleLoadNewer,
     handleDiscard,
     handleFailure,
   } = useChannelDrafts(token, onSignOut);
@@ -80,16 +85,24 @@ export function AdminDashboard({
             }
             onDismiss={handleDismiss}
           />
-          <ChannelEditor
-            drafts={drafts}
-            saveState={saveState}
-            error={error}
-            changes={changes}
-            linkStatus={linkStatus}
-            onChange={handleChange}
-            onSave={handleSave}
-            onDiscard={handleDiscard}
-          />
+          <ChannelEditor drafts={drafts} linkStatus={linkStatus} onChange={handleChange}>
+            {hasConflict ? (
+              <ConflictBar
+                error={error}
+                changes={changes}
+                onLoadNewer={handleLoadNewer}
+                onSaveOver={handleSaveOver}
+              />
+            ) : (
+              <SaveBar
+                saveState={saveState}
+                changes={changes}
+                error={error}
+                onSave={handleSave}
+                onDiscard={handleDiscard}
+              />
+            )}
+          </ChannelEditor>
           <LinkFinder
             token={token}
             onCreateChannel={(url) => {

@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { LinkStatus } from '../../shared/linkStatus';
 import { ChannelEditorRow } from './ChannelEditorRow';
 import { ChannelFilters } from './ChannelFilters';
-import { SaveBar } from './SaveBar';
 import { healthOf, isProblem } from './channelHealth';
 import { filterDrafts, type ChannelFilter } from './channelFilter';
 import { createEmptyDraft, draftSources, moveDraft, type DraftChannel } from './drafts';
@@ -10,34 +9,18 @@ import { useStreamChecks } from './useStreamChecks';
 import styles from './Admin.module.css';
 import layout from './ChannelEditor.module.css';
 
-export type SaveState = 'clean' | 'dirty' | 'saving' | 'saved';
-
 interface ChannelEditorProps {
   drafts: readonly DraftChannel[];
-  saveState: SaveState;
-  error: string | null;
-  /** How many things differ from the saved list. */
-  changes: number;
   /** The daily link check, which gives each channel's state until a check is run here. */
   linkStatus: LinkStatus | null | undefined | 'unavailable';
   onChange: (drafts: DraftChannel[]) => void;
-  onSave: () => void;
-  /** Back to the saved list. */
-  onDiscard: () => void;
+  /** The bar that stays at the bottom while the list is on the screen. */
+  children: ReactNode;
 }
 
 const SHOW_ALL: ChannelFilter = { query: '', kind: 'all' };
 
-export function ChannelEditor({
-  drafts,
-  saveState,
-  error,
-  changes,
-  linkStatus,
-  onChange,
-  onSave,
-  onDiscard,
-}: ChannelEditorProps) {
+export function ChannelEditor({ drafts, linkStatus, onChange, children }: ChannelEditorProps) {
   const { results, check } = useStreamChecks();
   const [filter, setFilter] = useState<ChannelFilter>(SHOW_ALL);
   // One channel open at a time: the list stays short, and so does the thumb's way.
@@ -115,13 +98,7 @@ export function ChannelEditor({
         ))}
       </ul>
 
-      <SaveBar
-        saveState={saveState}
-        changes={changes}
-        error={error}
-        onSave={onSave}
-        onDiscard={onDiscard}
-      />
+      {children}
     </section>
   );
 }

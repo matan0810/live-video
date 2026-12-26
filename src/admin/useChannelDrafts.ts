@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Report } from '../../shared/reports';
 import { ApiError, fetchSavedList, fetchReports, saveChannels } from '../api/client';
-import type { SaveState } from './ChannelEditor';
 import { countChanges, draftsToChannels, toDraft, type DraftChannel } from './drafts';
+import { keepUnsavedDrafts, readUnsavedDrafts } from './unsavedDrafts';
+
+/** The Worker's answer when a newer list is saved already. */
+const CONFLICT = 409;
+
+export type SaveState = 'clean' | 'dirty' | 'saving' | 'saved';
 
 /**
  * The admin's working copy of the channel list: loaded, edited, saved, or taken back to the
@@ -10,11 +15,13 @@ import { countChanges, draftsToChannels, toDraft, type DraftChannel } from './dr
  */
 export function useChannelDrafts(token: string, onSignOut: () => void) {
   const [drafts, setDrafts] = useState<DraftChannel[] | null>(null);
-  /** The list as last loaded or saved: what "cancel changes" goes back to. */
-  const [saved, setSaved] = useState<DraftChannel[] | null>(null);
+  /** The list as last loaded or saved, and when: what "cancel changes" goes back to. */
+  const [saved, setSaved] = useState<{ drafts: DraftChannel[]; base: string | null } | null>(null);
   const [reports, setReports] = useState<Report[]>([]);
   const [saveState, setSaveState] = useState<SaveState>('clean');
   const [error, setError] = useState<string | null>(null);
+  /** The last save was refused: the list was saved from somewhere else since it was loaded. */
+  const [hasConflict, setHasConflict] = useState(false);
 
   /** An expired or revoked session sends the admin back to the login form. */
   const handleFailure = (caught: unknown) => {
@@ -25,12 +32,19 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
   useEffect(() => {
     let isCancelled = false;
     Promise.all([fetchSavedList({ fresh: true }), fetchReports(token)])
-      .then(([{ channels }, loadedReports]) => {
+      .then(([{ channels, savedAt }, loadedReports]) => {
         if (isCancelled) return;
-        const loaded = channels.map(toDraft);
-        setDrafts(loaded);
-        setSaved(loaded);
         setReports(loadedReports);
+        // Edits left when the session ended, or before a refresh, go on from where they were.
+        const unsaved = readUnsavedDrafts();
+        const loaded = channels.map(toDraft);
+        setDrafts(unsaved?.drafts ?? loaded);
+        setSaved(
+          unsaved
+            ? { drafts: unsaved.saved, base: unsaved.base }
+            : { drafts: loaded, base: savedAt },
+        );
+        if (unsaved) setSaveState('dirty');
       })
       .catch((caught: unknown) => {
         if (isCancelled) return;
@@ -42,14 +56,19 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
     };
   }, [token, onSignOut]);
 
+  const clearError = () => {
+    setError(null);
+    setHasConflict(false);
+  };
+
   const handleChange = (next: DraftChannel[]) => {
     setDrafts(next);
     setSaveState('dirty');
-    setError(null);
+    clearError();
   };
 
   const isSaving = useRef(false);
-  const handleSave = async () => {
+  const save = async (base: string | null | undefined) => {
     // One at a time: two on their way together could arrive in the wrong order.
     if (!drafts || isSaving.current) return;
     let channels;
@@ -60,16 +79,17 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
       return;
     }
     setSaveState('saving');
-    setError(null);
+    clearError();
     isSaving.current = true;
     try {
-      await saveChannels(token, channels);
-      setSaved(drafts);
+      const { savedAt } = await saveChannels(token, channels, base);
+      setSaved({ drafts, base: savedAt });
       // An edit made meanwhile is not in what was saved: it still waits.
       setSaveState((current) => (current === 'saving' ? 'saved' : current));
     } catch (caught) {
       setSaveState('dirty');
-      handleFailure(caught);
+      if (caught instanceof ApiError && caught.status === CONFLICT) setHasConflict(true);
+      else handleFailure(caught);
     } finally {
       isSaving.current = false;
     }
@@ -77,10 +97,31 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
 
   const handleDiscard = () => {
     if (!saved) return;
-    setDrafts(saved);
+    setDrafts(saved.drafts);
     setSaveState('clean');
-    setError(null);
+    clearError();
   };
+
+  /** After a conflict: gives the edits up for the list that was saved meanwhile. */
+  const loadNewer = async () => {
+    try {
+      const { channels, savedAt } = await fetchSavedList({ fresh: true });
+      const loaded = channels.map(toDraft);
+      setDrafts(loaded);
+      setSaved({ drafts: loaded, base: savedAt });
+      setSaveState('clean');
+      clearError();
+    } catch (caught) {
+      handleFailure(caught);
+    }
+  };
+
+  const changes = drafts && saved ? countChanges(saved.drafts, drafts) : 0;
+  const isWaiting = changes > 0 && (saveState === 'dirty' || saveState === 'saving');
+  useEffect(() => {
+    if (!drafts || !saved) return;
+    keepUnsavedDrafts(isWaiting ? { drafts, saved: saved.drafts, base: saved.base } : null);
+  }, [drafts, saved, isWaiting]);
 
   // Leaving with unsaved changes (a refresh, the back button) asks first.
   useEffect(() => {
@@ -96,9 +137,12 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
     setReports,
     saveState,
     error,
-    changes: drafts && saved ? countChanges(saved, drafts) : 0,
+    changes,
+    hasConflict,
     handleChange,
-    handleSave: () => void handleSave(),
+    handleSave: () => void save(saved?.base),
+    handleSaveOver: () => void save(undefined),
+    handleLoadNewer: () => void loadNewer(),
     handleDiscard,
     handleFailure,
   };
