@@ -45,6 +45,7 @@ npm run dev
 | `npm run dev`           | Dev server on http://localhost:5173                             |
 | `npm run build`         | Type check, then build into `dist/`                             |
 | `npm run check`         | Types, ESLint, Prettier and unit tests; must pass before a push |
+| `npm run size`          | The built site against its size budget (`scripts/size.ts`)      |
 | `npm run e2e`           | Browser smoke test (needs a prior `npm run build`)              |
 | `npm run e2e:live`      | Playback, account and admin tests, simulated stream and server  |
 | `npm run e2e:a11y`      | Every screen against axe-core's accessibility rules             |
@@ -196,7 +197,7 @@ src/admin/                   the admin area (a separate chunk, loaded only at #/
 src/api/                     client for the Worker API
 src/styles/                  design tokens and global styles
 worker/                      Cloudflare Worker: channel list, reports, admin API, streams
-scripts/                     link checker, daily warnings, weekly uptime check, KV setup, the published copy of the
+scripts/                     size budget, link checker, daily warnings, weekly uptime check, KV setup, the published copy of the
                              list, version bump and release plan, past releases
 tests/e2e/                   browser tests: the site alone (smoke), with a simulated stream and server (live),
                              and every screen against axe-core's rules (accessibility)

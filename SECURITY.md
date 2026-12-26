@@ -90,6 +90,8 @@ change to the policy and a line here.
   else's code signs nobody in. Five starts and five tries per address per minute.
 - **Sessions** are random tokens, kept on the server as keyed hashes. Signing out ends one there,
   and deleting the account ends all of them.
+- **Answers** of the Worker may not be kept by the browser (`no-store`), except the two that are
+  the same for everyone: the channel list and the song on now.
 - **Input:** channel lists and reports are validated on the Worker against the same rules
   as the site (`shared/`). Stream links must be https. Report text is length-limited and
   stripped of control and text-reordering characters, and is rendered as plain text.

@@ -180,10 +180,10 @@ failures do instead. When comparing with the template, this is not a gap.
 `.github/workflows/checks.yml`, on every push to `dev` (and any working branch), every pull
 request, and again on `master` before a deploy (`ci.yml` and `deploy.yml` both call it):
 
-| Job                                    | What it proves                                                       |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`                |
-| Browser tests                          | `npm run e2e`, `npm run e2e:live` and `npm run e2e:a11y` in Chromium |
+| Job                                    | What it proves                                                                                                             |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`                                                                      |
+| Browser tests                          | `npm run size`: the download stays within its budget; `npm run e2e`, `npm run e2e:live` and `npm run e2e:a11y` in Chromium |
 
 A new check belongs in `checks.yml`, so `dev` and `master` can never drift apart.
 
@@ -286,3 +286,34 @@ into `dev` locally, run `npm run check`, `npm run e2e`, `npm run e2e:live` and `
 CHANGELOG if it matters to viewers. An update that breaks the build is not merged: add an
 `ignore` for it in `dependabot.yml` with the reason, and tell the owner. `playwright` is pinned to the version preinstalled in
 cloud sessions, so Dependabot ignores it; do not upgrade it alone.
+
+## 11. Exemptions from the template
+
+OnAir follows the owner's standard,
+[project-template](https://github.com/matan0810/project-template). Where it does not, it is
+written here and only here, so that a comparison does not raise it again. A difference that is
+not on this list is a gap: tell the owner.
+
+**The owner's decisions**
+
+| The template                               | OnAir                                                     | Decided    |
+| ------------------------------------------ | --------------------------------------------------------- | ---------- |
+| Error reports from visitors' devices       | None, for privacy (section 5)                             | 2026-12-26 |
+| The admin log says who                     | It says when, what and to what, never who (`SECURITY.md`) | 2026-12-26 |
+| One privacy page for all the owner's sites | A page of its own, `public/privacy.html`                  | 2026-12-23 |
+
+**Rules with nothing here to apply to**
+
+- Groups, invitations, nicknames and hidden records: there are none; what is deleted is gone.
+- Downloading one's data: the server keeps nothing a person wrote, and favourites and own
+  channels are only on the device (issue #14 would change that).
+- The site asks in its own window: it does. The bookmark alone uses the browser's `alert`,
+  because it runs on another site's page.
+- One component per file, up to 150 lines: `src/components/icons.tsx` holds all the icons, which are
+  drawings with no logic.
+
+**Not decided yet**
+
+- Counting use (`/uses`) and a message to everyone from the admin area.
+- The about window has no address of its own (`#/about` in the template).
+- `brand.json` and a script that draws the brand files: here the files were drawn once.

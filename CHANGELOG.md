@@ -7,6 +7,10 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Fixed
+- A page that breaks while it is drawn says so and offers to load again or go to the start, instead of staying blank.
+- Admin area: the browser no longer keeps copies of the reports and of the link check.
+
 ## [2.24.0] - 2026-12-26
 
 ### Added

@@ -83,6 +83,11 @@ Quiet and made for watching: the video is the brightest thing on the page.
   it has an Install button; on an iPhone it says how (Share, then Add to Home Screen); once
   installed, neither shows.
 
+- **A page that breaks** while it is drawn, or a part of the site that did not load, is a message
+  and two buttons: load again, or go to the start page. The second forgets the channel that was
+  open, since it may be what broke; favourites, own channels and settings stay. Nothing is
+  reported anywhere.
+
 ## 3. Channel list
 
 - **Two tabs, TV and Radio**, above the search: underlined, as in YouTube. They never mix:
