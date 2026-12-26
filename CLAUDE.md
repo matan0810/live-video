@@ -146,6 +146,26 @@ when behaviour changed, pushed to `dev`, CI on `dev` green, owner told.
 - `SECURITY.md` keeps the threat model: each threat, its answer and the test that proves
   it, plus the limits that were accepted. A change to any of them updates it.
 
+### Privacy protocol
+
+You are NOT a privacy advisor. Never give legal opinions, never decide whether a change "needs to be mentioned" in the privacy policy, and never draft privacy policy wording or edit `privacy.html` on your own.
+
+OnAir's policy is a page of its own, `public/privacy.html`, not the page the owner's other sites share. Its text comes from the owner and goes in word for word; a sentence that does not match the code is reported with the code's facts, not rewritten. `SECURITY.md` says what is stored.
+
+**Ignore (do not flag):** new `localStorage`/`sessionStorage` UI preferences/drafts/cache, anonymous aggregate counters (no user/IP link), new views/stats over data already visible to the same group, normal non-sensitive user-created game fields, or shorter retention.
+
+**Stop and surface a factual brief (no opinions/wording) before implementing or releasing any change that:**
+
+1. Stores a new category of personal data (email, phone, real name, photos/uploads, push tokens, device/error reports, raw IP) or extends retention.
+2. Changes what is kept, anonymized, or deleted on account deletion, or changes links/placement of the privacy policy near sign-in or home footer.
+3. Sends user data to or loads runtime assets from a new third party (analytics, error tracker, AI API, email/push, external font/CDN, new host/DB).
+4. Changes visibility (private/group → public, admin inspection UI) or stores data about people who didn't sign up.
+5. Adds tracking cookies/storage, ads/payments, sensitive data, or features aimed at children under 13.
+6. Loads any asset from outside the site: a channel logo or a programme's picture from an external address.
+7. Sends what a person watches or likes to the server: favourites, own channels, the last channel, places in a broadcast, history (issue #14).
+
+**Format when flagging:** list only facts from code — (a) exact data/fields touched, (b) retention/TTL, (c) who can see it, (d) what happens on account deletion, (e) open questions for privacy review.
+
 ## 6. What CI runs
 
 `.github/workflows/checks.yml`, on every push to `dev` (and any working branch), every pull
