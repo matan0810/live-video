@@ -1,0 +1,40 @@
+# Once a day: how close the server came to what Cloudflare gives for free, whether it had
+# failures, and how many reports came in (scripts/warn.ts). It opens an issue for what was not
+# told before, with numbers alone, since issues are public; on an ordinary day it is silent.
+# The day's use needs "Account Analytics: Read" on the API token; without it the run says so,
+# and checks the rest.
+name: Warnings
+
+on:
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warnings
+  cancel-in-progress: false
+
+jobs:
+  warn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Measure, and tell of what is new
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: node scripts/warn.ts
