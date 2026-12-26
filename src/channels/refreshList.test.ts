@@ -35,6 +35,15 @@ describe('refreshList', () => {
     expect(published).not.toHaveBeenCalled();
   });
 
+  it('keeps the links array of a channel whose links did not change', async () => {
+    const kept = list('one', DAY_1);
+    const renamed = list('one', DAY_2);
+    if (renamed.channels[0]) renamed.channels[0].name = 'New name';
+    const { shown } = await refresh(kept, gives(renamed), down);
+    expect(shown).toEqual([renamed]);
+    expect(shown[0]?.channels[0]?.sources).toBe(kept.channels[0]?.sources);
+  });
+
   it('shows the published copy on a first visit while the Worker is slow', async () => {
     const slow = () => new Promise<SavedList>((resolve) => setTimeout(resolve, 5, list('saved')));
     const { shown } = await refresh(null, slow, gives(list('copy')));

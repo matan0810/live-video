@@ -24,7 +24,13 @@ const RESTART_WINDOW_MS = 5 * 60_000;
 // hls.js is most of the site's weight; it loads after the page shows, and only once.
 let hlsModule: Promise<typeof Hls> | null = null;
 function loadHls() {
-  hlsModule ??= import('hls.js').then((module) => module.default);
+  hlsModule ??= import('hls.js')
+    .then((module) => module.default)
+    .catch((error: unknown) => {
+      // The network dropped while it loaded: the next attempt asks again.
+      hlsModule = null;
+      throw error;
+    });
   return hlsModule;
 }
 
@@ -41,8 +47,9 @@ function hasMediaSource() {
  * online) and through freezes (restarted), and dropped only when that keeps failing.
  * Uses hls.js for HLS where Media Source Extensions exist and the browser's own player
  * otherwise, and for plain audio streams (radio).
- */
-/**
+ *
+ * A channel the viewer paused stays paused through all of that, until they play it.
+ *
  * `keepsSound`: the main player follows the viewer's sound choice and records it. Multi-view
  * tiles do not: they are muted and unmuted by which one is heard, not by the viewer's choice.
  */
@@ -51,6 +58,8 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
   const hlsRef = useRef<Hls | null>(null);
   /** The source playing is a plain audio stream (radio), which keeps no past to rewind to. */
   const isPlainAudioRef = useRef(false);
+  /** The sources the viewer paused: loading them again must not start the sound. */
+  const pausedSources = useRef<readonly string[] | null>(null);
   const [status, setStatus] = useState<PlayerStatus>('loading');
   const [attempt, setAttempt] = useState(0);
   const [isAutoMuted, setIsAutoMuted] = useState(false);
@@ -87,7 +96,14 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
     let isMutedForAutoplay = false;
     if (keepsSound) applySound(video);
 
+    const isHeld = () => pausedSources.current === sources;
+    const watchStart = () => {
+      clearTimeout(startTimeout);
+      startTimeout = setTimeout(() => loadNextSource('did not start in time'), START_TIMEOUT_MS);
+    };
+
     const play = () => {
+      if (isHeld()) return;
       video.play().catch((error: unknown) => {
         const isAutoplayBlocked = error instanceof DOMException && error.name === 'NotAllowedError';
         if (isDisposed || !isAutoplayBlocked) return;
@@ -176,7 +192,8 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
         return;
       }
       if (isDisposed) return;
-      startTimeout = setTimeout(() => loadNextSource('did not start in time'), START_TIMEOUT_MS);
+      // Paused, it may load as slowly as the browser likes; playing starts the clock.
+      if (!isHeld()) watchStart();
 
       setIsHlsJs(isHls && Boolean(HlsClass?.isSupported()));
       if (!isHls) {
@@ -205,6 +222,8 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
           if (data.type === HlsClass.ErrorTypes.MEDIA_ERROR && !hasTriedMediaRecovery) {
             hasTriedMediaRecovery = true;
             hls.recoverMediaError();
+            // Attaching the media again leaves it paused.
+            play();
             return;
           }
           const code = data.response?.code;
@@ -231,6 +250,18 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
       clearTimeout(startTimeout);
       hasPlayed = true;
       setStatus('playing');
+    };
+    // Loading resets the element without a pause event, so each one is somebody's doing.
+    const handlePause = () => {
+      if (!video.ended) pausedSources.current = sources;
+    };
+    const handlePlay = () => {
+      pausedSources.current = null;
+      if (!hasPlayed) watchStart();
+    };
+    /** Loaded while paused: as good as playing, and the controls wait for the viewer. */
+    const handleLoaded = () => {
+      if (isHeld()) handlePlaying();
     };
     const handleVolumeChange = () => {
       if (!video.muted) {
@@ -269,6 +300,9 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
     }, WATCH_INTERVAL_MS);
 
     video.addEventListener('playing', handlePlaying);
+    video.addEventListener('pause', handlePause);
+    video.addEventListener('play', handlePlay);
+    video.addEventListener('loadeddata', handleLoaded);
     video.addEventListener('volumechange', handleVolumeChange);
     video.addEventListener('error', handleNativeError);
     window.addEventListener('online', handleOnline);
@@ -278,6 +312,9 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
       isDisposed = true;
       clearInterval(watch);
       video.removeEventListener('playing', handlePlaying);
+      video.removeEventListener('pause', handlePause);
+      video.removeEventListener('play', handlePlay);
+      video.removeEventListener('loadeddata', handleLoaded);
       video.removeEventListener('volumechange', handleVolumeChange);
       video.removeEventListener('error', handleNativeError);
       window.removeEventListener('online', handleOnline);
@@ -285,11 +322,24 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
     };
   }, [sources, attempt, keepsSound]);
 
-  const retry = useCallback(() => {
+  /** Loads the channel again; one that is paused stays so. */
+  const reload = useCallback(() => {
     setStatus('loading');
     setIsAutoMuted(false);
     setAttempt((current) => current + 1);
   }, []);
+
+  /** The viewer asks for it again, so it plays. */
+  const retry = useCallback(() => {
+    pausedSources.current = null;
+    reload();
+  }, [reload]);
+
+  /** Pauses it even while it has nothing to play: a channel that comes back stays silent. */
+  const pause = useCallback(() => {
+    pausedSources.current = sources;
+    videoRef.current?.pause();
+  }, [sources]);
 
   const unmute = useCallback(() => {
     if (videoRef.current) videoRef.current.muted = false;
@@ -315,6 +365,8 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
     status,
     errorDetail,
     retry,
+    reload,
+    pause,
     isAutoMuted,
     unmute,
     getLiveWindow,

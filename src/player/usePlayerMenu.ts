@@ -17,14 +17,14 @@ export function usePlayerMenu(
   hlsRef: RefObject<Hls | null>,
   channelKey: string,
   dvr: { canRewind: boolean; isLive: boolean },
-  /** Also stops a recorded programme when the sleep timer ends. */
+  /** Stops the broadcast, or a recorded programme, when the sleep timer ends. */
   onSleep: () => void,
 ) {
   const { t } = useI18n();
   const captions = useCaptions(videoRef, hlsRef, channelKey);
   const speed = usePlaybackSpeed(videoRef, dvr.isLive, channelKey);
   const quality = useQuality(hlsRef, channelKey);
-  const sleep = useSleepTimer(videoRef, onSleep);
+  const sleep = useSleepTimer(videoRef, channelKey, onSleep);
 
   const settings = useMemo(
     () =>

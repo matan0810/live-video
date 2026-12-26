@@ -9,6 +9,21 @@ interface ListSources {
 
 const isOlder = (list: SavedList, than: SavedList) => (list.savedAt ?? '') < (than.savedAt ?? '');
 
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * The new list, with the old list's own array of links wherever a channel's links are the
+ * same: the player starts over when that array changes, not when another channel is edited.
+ */
+function withKeptLinks(list: SavedList, shown: SavedList): SavedList {
+  const before = new Map(shown.channels.map(({ id, sources }) => [id, sources]));
+  const channels = list.channels.map((channel) => {
+    const sources = before.get(channel.id);
+    return sources && isSame(sources, channel.sources) ? { ...channel, sources } : channel;
+  });
+  return { ...list, channels };
+}
+
 /**
  * Brings the list up to date and hands over each one worth showing. The Worker's answer
  * always wins; the published copy fills in at once on a first visit, and when the Worker does
@@ -22,9 +37,9 @@ export async function refreshList(
   let shown = current;
   let hasSaved = false;
   const show = (list: SavedList) => {
-    // Skipping identical data keeps channel objects stable, so playback is not restarted.
-    if (JSON.stringify(list) !== JSON.stringify(shown)) onList(list);
-    shown = list;
+    if (isSame(list, shown)) return;
+    shown = shown ? withKeptLinks(list, shown) : list;
+    onList(shown);
   };
   const read = async (source: () => Promise<SavedList>) => {
     const list = await source().catch(() => null);

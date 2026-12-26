@@ -20,7 +20,7 @@ export function useChannelLists(
   const [searchQuery, setSearchQuery] = useState('');
   // The tab opens on the kind of the channel last watched (or the one a shared link opens).
   const [tab, setTab] = useState<ChannelKind>(() => {
-    const last = catalogChannels.find((channel) => channel.id === activeChannelId);
+    const last = [...customChannels, ...catalogChannels].find(({ id }) => id === activeChannelId);
     return last ? kindOf(last) : 'tv';
   });
 

@@ -1,7 +1,7 @@
 import { Container, createPlayer } from '@videojs/react';
 import { I18nProvider } from '@videojs/react/i18n';
 import { Video, videoFeatures } from '@videojs/react/video';
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { Channel, ChannelGroup } from '../channels';
 import { isRadio } from '../channels/isRadio';
 import { isAppleMobile } from '../device';
@@ -81,6 +81,8 @@ export function Player({
     status,
     errorDetail,
     retry,
+    reload,
+    pause,
     isAutoMuted,
     unmute,
     getLiveWindow,
@@ -94,14 +96,19 @@ export function Player({
   const radio = isRadio(channel);
   const hue = useLogoTint(channel.logo ? logoUrl(channel.logo) : null) ?? null;
   const nowPlaying = useNowPlaying(videoRef, channel.id, radio && status === 'playing');
-  const episodes = useEpisodePlayer(videoRef, channel.id);
+  const episodes = useEpisodePlayer(videoRef, channel.id, pause);
   const programs = programsOf(channel.id);
   useMediaSession(episodes.isActive ? episodes.audioRef : videoRef, {
     ...mediaTitle(name, episodes.isActive ? episodes.episode : null, nowPlaying),
     logo: channel.logo,
     onStep,
   });
-  const menu = usePlayerMenu(videoRef, hlsRef, channel.id, dvr, episodes.pause);
+  const pauseEpisode = episodes.pause;
+  const pauseAll = useCallback(() => {
+    pause();
+    pauseEpisode();
+  }, [pause, pauseEpisode]);
+  const menu = usePlayerMenu(videoRef, hlsRef, channel.id, dvr, pauseAll);
   useAutoPictureInPicture(videoRef, !radio && status === 'playing');
   // Not on iPhones and iPads: playing on with the screen locked is not sure there once the
   // sound goes through Web Audio, and it cannot be tested from here.
@@ -132,9 +139,9 @@ export function Player({
   useEffect(() => {
     // Nothing changes by retrying a channel with no link or one this browser cannot play.
     if (status !== 'error' || hasNoLink || isUnsupportedFormat) return;
-    const timeout = setTimeout(retry, AUTO_RETRY_DELAY_MS);
+    const timeout = setTimeout(reload, AUTO_RETRY_DELAY_MS);
     return () => clearTimeout(timeout);
-  }, [status, retry, hasNoLink, isUnsupportedFormat]);
+  }, [status, reload, hasNoLink, isUnsupportedFormat]);
 
   return (
     <div
@@ -173,7 +180,8 @@ export function Player({
               {radio && (
                 <RadioStage channel={channel} name={name} status={status} nowPlaying={nowPlaying} />
               )}
-              <SkipIndicator videoRef={videoRef} />
+              {/* Afresh for each channel: it listens to the element, which radio replaces. */}
+              <SkipIndicator key={channel.id} videoRef={videoRef} />
 
               <PlayerStatusOverlay
                 status={status}

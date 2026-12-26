@@ -7,7 +7,11 @@ export type EpisodePlayer = ReturnType<typeof useEpisodePlayer>;
  * The recording being heard. It and the live broadcast never sound together: starting one
  * pauses the other. Changing station ends it.
  */
-export function useEpisodePlayer(videoRef: RefObject<HTMLVideoElement | null>, stationId: string) {
+export function useEpisodePlayer(
+  videoRef: RefObject<HTMLVideoElement | null>,
+  stationId: string,
+  pauseLive: () => void,
+) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [chosen, setChosen] = useState<{ stationId: string; episode: Episode } | null>(null);
   const [isActive, setIsActive] = useState(false);
@@ -26,15 +30,15 @@ export function useEpisodePlayer(videoRef: RefObject<HTMLVideoElement | null>, s
 
   const choose = useCallback(
     (next: Episode) => {
-      videoRef.current?.pause();
+      pauseLive();
       setChosen({ stationId, episode: next });
     },
-    [videoRef, stationId],
+    [pauseLive, stationId],
   );
   const handlePlay = useCallback(() => {
-    videoRef.current?.pause();
+    pauseLive();
     setIsActive(true);
-  }, [videoRef]);
+  }, [pauseLive]);
   const pause = useCallback(() => audioRef.current?.pause(), []);
 
   return {
