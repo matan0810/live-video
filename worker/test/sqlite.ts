@@ -30,6 +30,10 @@ class Prepared implements Statement {
   async run(): Promise<unknown> {
     return this.db.prepare(this.query).run(...this.params());
   }
+
+  async all(): Promise<{ results: unknown[] }> {
+    return { results: this.db.prepare(this.query).all(...this.params()) };
+  }
 }
 
 export function testDatabase(): Sql & { raw: DatabaseSync } {

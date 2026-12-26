@@ -53,6 +53,13 @@ const ANSWERS = {
   '/me': { code: ACCOUNT.code, isAdmin: true },
   '/admin/reports': { reports: [REPORT] },
   '/admin/link-status': { status: STATUS },
+  '/admin/log': {
+    log: [
+      { at: Date.parse(SAVED_AT), action: 'channel-changed', subject: CHANNELS[0].name },
+      { at: Date.parse(SAVED_AT), action: 'channel-removed', subject: 'A channel '.repeat(8) },
+      { at: Date.parse(SAVED_AT), action: 'report-handled', subject: '1a2b3c4d' },
+    ],
+  },
 };
 
 /** The report button's name, in each language of the test. */
@@ -146,6 +153,10 @@ const ADMIN_SCREENS = {
   'the admin area, a channel open': async (page) => {
     await page.locator('ul li button[aria-expanded]').first().click();
     await page.locator('ul li input').first().waitFor();
+  },
+  'the admin area, the log open': async (page) => {
+    await page.getByText('מה נעשה באזור הניהול').click();
+    await page.getByText('דיווח טופל (1a2b3c4d)').waitFor();
   },
 };
 

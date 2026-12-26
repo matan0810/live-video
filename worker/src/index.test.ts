@@ -245,6 +245,7 @@ describe('admin endpoints', () => {
     ['PUT', '/admin/channels'],
     ['GET', '/admin/reports'],
     ['GET', '/admin/link-status'],
+    ['GET', '/admin/log'],
     ['POST', '/admin/extract'],
     ['DELETE', '/admin/reports/some-id'],
   ])('%s %s requires an admin', async (method, path) => {
@@ -426,6 +427,35 @@ describe('reports', () => {
   it('refuses to delete an id that is not a report id', async () => {
     const token = await signIn();
     expect((await call('DELETE', '/admin/reports/..%2Fchannels', { token })).status).toBe(404);
+  });
+});
+
+describe('the admin log', () => {
+  it('says what was done, newest first, and nothing of who or of a report', async () => {
+    const token = await signIn();
+    await call('PUT', '/admin/channels', { body: { channels: [channel] }, token });
+    const renamed = { ...channel, name: 'Demo 2' };
+    await call('PUT', '/admin/channels', { body: { channels: [renamed] }, token });
+    await call('POST', '/reports', { body: { ...report, note: 'private words' } });
+    const id = [...kv.store.keys()].find((key) => key.startsWith('report:'))?.slice(7) ?? '';
+    await call('DELETE', `/admin/reports/${id}`, { token });
+
+    const text = await (await call('GET', '/admin/log', { token })).text();
+    expect(JSON.parse(text)).toEqual({
+      log: [
+        { at: expect.any(Number), action: 'report-handled', subject: id.split('-')[1] },
+        { at: expect.any(Number), action: 'channel-changed', subject: 'Demo 2' },
+        { at: expect.any(Number), action: 'channel-added', subject: 'Demo' },
+      ],
+    });
+    expect(text).not.toContain('private words');
+    expect(text).not.toContain(env.ADMIN_USERS);
+  });
+
+  it('does not record a save that was refused', async () => {
+    const token = await signIn();
+    await call('PUT', '/admin/channels', { body: { channels: [] }, token });
+    expect(await (await call('GET', '/admin/log', { token })).json()).toEqual({ log: [] });
   });
 });
 

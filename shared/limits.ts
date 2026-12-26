@@ -53,3 +53,6 @@ export const IDLE_ACCOUNT_MS = IDLE_YEARS * 365.25 * DAY_MS;
 
 /** The count of each day's failures is kept this long. */
 export const FAILURE_DAYS = 30;
+
+/** The admin log: how long and how many lines it keeps, shows, and gets from one save. */
+export const LOG = { days: 365, lines: 1000, shown: 100, linesPerSave: 30 } as const;

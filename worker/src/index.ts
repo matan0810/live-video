@@ -2,6 +2,7 @@ import { parseLinkStatus } from '../../shared/linkStatus';
 import { BODY_BYTES } from '../../shared/limits';
 import { hasNowPlaying } from '../../shared/nowPlaying';
 import { parseReportInput, REPORT_FIELDS } from '../../shared/reports';
+import { logChanges, readLog } from './adminLog';
 import { requireAdmin } from './admins';
 import { getChannels, saveChannels } from './channels';
 import { cleanUp } from './cleanup';
@@ -13,7 +14,13 @@ import { extractStreams } from './linkFinder';
 import { enforceBurstLimit } from './rateLimit';
 import { readNowPlaying } from './nowPlaying';
 import { deleteMe, readMe } from './me';
-import { addReport, isReportId, listReports as readReports, removeReport } from './reports';
+import {
+  addReport,
+  isReportId,
+  listReports as readReports,
+  removeReport,
+  shortReportId,
+} from './reports';
 import { endSession, startSession } from './session';
 
 async function createReport(request: Request, env: Env) {
@@ -39,7 +46,9 @@ async function getLinkStatus(request: Request, env: Env) {
 async function deleteReport(request: Request, env: Env, reportId: string) {
   await requireAdmin(request, env);
   if (!isReportId(reportId)) throw new HttpError(404, 'Not found');
-  return json({ reports: await removeReport(env, reportId) });
+  const reports = await removeReport(env, reportId);
+  await logChanges(env, [{ action: 'report-handled', subject: shortReportId(reportId) }]);
+  return json({ reports });
 }
 
 /** What a listed radio station plays now. The answer is kept a moment by the browser. */
@@ -87,6 +96,8 @@ function route(request: Request, env: Env): Promise<Response> {
         return listReports(request, env);
       case 'GET /admin/link-status':
         return getLinkStatus(request, env);
+      case 'GET /admin/log':
+        return readLog(request, env);
       case 'POST /admin/extract':
         return extractStreams(request, env);
     }

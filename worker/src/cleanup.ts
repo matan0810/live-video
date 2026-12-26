@@ -1,4 +1,5 @@
 import { CODE_MS, DAY_MS, FAILURE_DAYS, IDLE_ACCOUNT_MS, SIGN_IN_MS } from '../../shared/limits';
+import { forgetOldLines } from './adminLog';
 import { adminCodes } from './admins';
 import type { Env } from './env';
 import { dayOf } from './failures';
@@ -17,6 +18,7 @@ export async function cleanUp(env: Env, now = Date.now()) {
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
     sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
     sql.prepare('DELETE FROM failures WHERE day < ?1').bind(dayOf(now - FAILURE_DAYS * DAY_MS)),
+    forgetOldLines(sql, now),
     ...forgetUsers(
       sql,
       'last_seen_at < ?1 AND substr(id, 1, 12) NOT IN (SELECT value FROM json_each(?2))',

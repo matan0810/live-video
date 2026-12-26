@@ -230,6 +230,31 @@ textarea.input {
   font-size: 0.875rem;
 }
 
+.howTo > p {
+  margin-top: 10px;
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.log li + li {
+  border-top: 1px solid var(--color-border);
+}
+
 .howTo summary {
   cursor: pointer;
   font-weight: 600;

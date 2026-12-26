@@ -7,6 +7,9 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Added
+- Admin area: a log of what was done (channels added, changed, removed or moved, reports handled) and when, for a year. It does not record who.
+
 ## [2.23.0] - 2026-12-26
 
 ### Added

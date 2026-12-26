@@ -6,7 +6,7 @@ import { isRecord } from '../../shared/isRecord';
 import { parseNowPlaying } from '../../shared/nowPlaying';
 import type { ReportInput } from '../../shared/reports';
 import { parseSavedList, type SavedList } from '../../shared/channels/savedList';
-import { parseExtractedLinks, parseReports } from './responses';
+import { parseExtractedLinks, parseLog, parseReports } from './responses';
 
 export type { BrowserOutcome, ExtractedLinks } from './responses';
 
@@ -141,6 +141,11 @@ export async function fetchReports(token: string) {
 export async function deleteReport(token: string, reportId: string) {
   const path = `/admin/reports/${encodeURIComponent(reportId)}`;
   return expect(await request(path, { method: 'DELETE', token }), parseReports);
+}
+
+/** What was done in the admin area, newest first. */
+export async function fetchAdminLog(token: string) {
+  return expect(await request('/admin/log', { token }), parseLog);
 }
 
 /** Asks the Worker to find stream links on a web page (and the players it embeds). */

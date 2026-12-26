@@ -69,6 +69,9 @@ export async function listReports(env: Env, without?: string): Promise<Report[]>
   return reports.filter((report) => report !== null);
 }
 
+/** The start of the id's random part, for the log: the rest of the id says when it was sent. */
+export const shortReportId = (reportId: string) => reportId.slice(14, 22);
+
 export async function removeReport(env: Env, reportId: string) {
   await env.KV.delete(`${PREFIX}${reportId}`);
   return listReports(env, reportId);

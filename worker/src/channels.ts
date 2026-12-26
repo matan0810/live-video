@@ -1,6 +1,8 @@
 import { CHANNEL_FIELDS, parseChannels } from '../../shared/channels/parseChannels';
 import { BODY_BYTES } from '../../shared/limits';
+import { logChanges } from './adminLog';
 import { requireAdmin } from './admins';
+import { channelChanges } from './channelChanges';
 import { KV_KEYS, type Env } from './env';
 import { HttpError, json, onlyFields, readJson } from './http';
 
@@ -21,6 +23,15 @@ function parseBase(value: unknown): string | null | undefined {
   if (value === undefined || value === null) return value;
   if (typeof value === 'string' && !Number.isNaN(Date.parse(value))) return value;
   throw new HttpError(400, 'Invalid base');
+}
+
+/** The list as it was, for the log; one that is missing or cannot be read counts as empty. */
+function listBefore(text: string | null) {
+  try {
+    return parseChannels(JSON.parse(text ?? '[]'));
+  } catch {
+    return [];
+  }
 }
 
 export async function saveChannels(request: Request, env: Env) {
@@ -52,5 +63,6 @@ export async function saveChannels(request: Request, env: Env) {
   if (previous.text) await env.KV.put(KV_KEYS.previousChannels, previous.text);
   const savedAt = new Date().toISOString();
   await env.KV.put(KV_KEYS.channels, JSON.stringify(channels), { metadata: { savedAt } });
+  await logChanges(env, channelChanges(listBefore(previous.text), channels));
   return json({ channels, savedAt });
 }

@@ -380,6 +380,10 @@ At `#/admin`, a separate chunk viewers never download.
   up to 15 times a day), then the iptv-org directory for the same website.
 - **Bookmark**: run on a channel's own site while it plays, it sends the stream links that
   page loaded to the admin area (`#/admin?add=…`), for sites that hide them from the cloud.
+- **Log**, at the bottom, opened by a press: what was done here and when, newest first, the last
+  100 lines. A save gives a line for each channel it added, changed or removed and one for a new
+  order; one that touches more than 30 is a single line with their number. Who did it is not
+  recorded (SECURITY.md).
 - **Channel status**, at the top: the latest daily link check. How many channels stand where
   is plain words, not buttons ("3 בלי קישור · 2 עובדים, עם הגבלות · 86 תקינים"); pressing one
   shows or hides its channels. What needs a look starts open (not working, not watchable, a

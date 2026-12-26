@@ -1,3 +1,4 @@
+import { parseLogEntry, type AdminLogEntry } from '../../shared/adminLog';
 import { isRecord } from '../../shared/isRecord';
 import { parseReport, type Report } from '../../shared/reports';
 import { isHttpsUrl } from '../../shared/channels/url';
@@ -28,6 +29,12 @@ export interface ExtractedLinks {
 export function parseReports(data: unknown): Report[] | null {
   if (!isRecord(data) || !Array.isArray(data.reports)) return null;
   return data.reports.flatMap((report: unknown) => parseReport(report) ?? []);
+}
+
+/** The admin log; a line this version does not know is left out. */
+export function parseLog(data: unknown): AdminLogEntry[] | null {
+  if (!isRecord(data) || !Array.isArray(data.log)) return null;
+  return data.log.flatMap((entry: unknown) => parseLogEntry(entry) ?? []);
 }
 
 function parseFoundLink(data: unknown): FoundLink | null {

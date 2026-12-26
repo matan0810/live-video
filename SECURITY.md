@@ -29,6 +29,10 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   under way after 10 minutes, codes after 2, sessions after a year, accounts unused for 8 years, except an admin's (`ADMIN_USERS`).
 - **Failures (D1):** how many requests a day failed through the server's own fault. A number per
   day, for 30 days, with nothing of what was asked or by whom (`worker/src/failures.ts`).
+- **The admin log (D1):** when, what and to what: a channel's name, or the first eight characters
+  of a handled report's random id. No account, name or address, by the owner's decision, so
+  deleting an account changes nothing in it. A year or 1,000 lines; read by admins only
+  (`worker/src/adminLog.ts`).
 - **The key** of every keyed hash is the Worker secret `ACCOUNT_PEPPER`, made by the deploy once
   and never replaced: a new one would orphan every account. Without it the Worker refuses to sign
   anyone in.

@@ -7,6 +7,7 @@ import type { BookmarkletPayload } from './bookmarklet';
 import { BookmarkletPanel } from './BookmarkletPanel';
 import { IncomingLinks } from './IncomingLinks';
 import { LinkFinder } from './LinkFinder';
+import { LogPanel } from './LogPanel';
 import { ReportsPanel } from './ReportsPanel';
 import { SaveBar } from './SaveBar';
 import { StatusBoard } from './StatusBoard';
@@ -112,6 +113,7 @@ export function AdminDashboard({
           />
           <BookmarkletPanel />
           <StreamSearch />
+          <LogPanel token={token} />
         </>
       )}
     </main>
