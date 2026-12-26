@@ -168,6 +168,11 @@ OnAir's policy is a page of its own, `public/privacy.html`, not the page the own
 6. Loads any asset from outside the site: a channel logo or a programme's picture from an external address.
 7. Sends what a person watches or likes to the server: favourites, own channels, the last channel, places in a broadcast, history (issue #14).
 
+**Decided, not to be raised again:** OnAir does not collect error reports from viewers' devices,
+unlike the owner's template. The owner gave them up on purpose (2026-12-26), for privacy: an
+error's text can name the channel being watched. The report window and the server's own count of
+failures do instead. When comparing with the template, this is not a gap.
+
 **Format when flagging:** list only facts from code — (a) exact data/fields touched, (b) retention/TTL, (c) who can see it, (d) what happens on account deletion, (e) open questions for privacy review.
 
 ## 6. What CI runs
