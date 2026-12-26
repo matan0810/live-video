@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.23.0] - 2026-12-26
+
 ### Added
 - For the owner: a daily warning when the server nears what is free, has failures or gets new reports, and a weekly check that the site is up. Each opens an issue with numbers alone.
 
