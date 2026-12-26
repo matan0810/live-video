@@ -295,6 +295,7 @@ async function main() {
   await about.waitFor();
   await about.getByRole('heading', { name: 'קיצורי מקלדת' }).waitFor();
   await about.getByText('תשעת הערוצים הראשונים').waitFor();
+  await about.getByRole('link', { name: 'פרטיות' }).waitFor();
   await about.getByRole('button', { name: 'סגירה' }).click();
   await about.waitFor({ state: 'hidden' });
   step('desktop: the about window explains the site and lists the shortcuts');
@@ -611,9 +612,11 @@ async function main() {
   assert.equal(await desktop.evaluate(() => localStorage.getItem('live-video:account')), 'null');
   step("desktop: the account's menu, deleting waits for a typed word, and signing out");
 
-  await desktop.goto(`${url}privacy.html`);
+  // From the page itself, signed out and with no window open.
+  await desktop.goto(url);
+  await desktop.locator('footer').getByRole('link', { name: 'פרטיות' }).click();
   await desktop.getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
-  step('desktop: the privacy page');
+  step('desktop: the privacy page, by the link at the foot of the site');
 
   // ---------- Offline ----------
   // A context of its own: request interception would bypass the service worker.

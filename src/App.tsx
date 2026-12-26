@@ -7,6 +7,7 @@ import { AppHeader } from './components/AppHeader';
 import { BigScreenBar } from './components/BigScreenBar';
 import { ChannelPanel } from './components/ChannelPanel';
 import { EmptyStage } from './components/EmptyStage';
+import { PrivacyLink } from './components/PrivacyLink';
 import { PlayerActions } from './components/PlayerActions';
 import { useActiveChannel } from './hooks/useActiveChannel';
 import { useChannelChoice } from './hooks/useChannelChoice';
@@ -175,6 +176,10 @@ export function App({ catalogChannels }: AppProps) {
           />
         </aside>
       </main>
+
+      <footer className={styles.footer}>
+        <PrivacyLink />
+      </footer>
     </div>
   );
 }

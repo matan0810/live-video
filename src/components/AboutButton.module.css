@@ -97,6 +97,17 @@ kbd {
   }
 }
 
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footer a {
+  align-self: auto;
+}
+
 .version {
   color: var(--color-text-muted);
   font-size: 0.75rem;

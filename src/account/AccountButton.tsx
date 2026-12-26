@@ -31,9 +31,6 @@ export function AccountButton() {
       </button>
       <Dialog isOpen={isOpen} onClose={() => setIsOpen(false)} title={t.signIn} isNarrow>
         <GoogleSignIn />
-        <a className={styles.privacy} href={`${import.meta.env.BASE_URL}privacy.html`}>
-          {t.privacy}
-        </a>
       </Dialog>
     </>
   );

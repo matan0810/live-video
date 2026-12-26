@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/context';
 import type { Strings } from '../i18n/strings';
 import { IconButton } from './IconButton';
 import { FlagIcon } from './icons';
+import { PrivacyLink } from './PrivacyLink';
 import styles from './ReportButton.module.css';
 
 type SubmitState = 'editing' | 'sending' | 'sent' | 'failed';
@@ -136,6 +137,7 @@ export function ReportButton({ channel }: ReportButtonProps) {
                 {t.cancel}
               </button>
             </div>
+            <PrivacyLink opensNewTab />
           </form>
         )}
       </dialog>

@@ -1,10 +1,11 @@
+import { PrivacyLink } from '../components/PrivacyLink';
 import { useI18n } from '../i18n/context';
 import { useAccount } from './context';
 import { GoogleIcon } from './GoogleIcon';
 import styles from './GoogleSignIn.module.css';
 import { goToGoogle } from './signIn';
 
-/** The way to Google and, when it was just tried and did not work, why. */
+/** The way to Google, why it did not work when it was just tried, and what the site keeps. */
 export function GoogleSignIn() {
   const { t } = useI18n();
   const { problem } = useAccount();
@@ -19,6 +20,7 @@ export function GoogleSignIn() {
           {t.signInProblems[problem]}
         </p>
       )}
+      <PrivacyLink />
     </>
   );
 }

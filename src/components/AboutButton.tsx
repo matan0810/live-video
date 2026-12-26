@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/context';
 import { Dialog } from './Dialog';
 import { IconButton } from './IconButton';
 import { InfoIcon } from './icons';
+import { PrivacyLink } from './PrivacyLink';
 import styles from './AboutButton.module.css';
 
 /**
@@ -64,7 +65,10 @@ export function AboutButton() {
             ))}
           </dl>
         </section>
-        <span className={styles.version}>{t.aboutVersion(__APP_VERSION__)}</span>
+        <div className={styles.footer}>
+          <span className={styles.version}>{t.aboutVersion(__APP_VERSION__)}</span>
+          <PrivacyLink />
+        </div>
       </Dialog>
     </>
   );

@@ -43,6 +43,13 @@
   display: none;
 }
 
+.footer {
+  display: flex;
+  justify-content: center;
+  margin-block-start: auto;
+  padding: 0 24px 12px;
+}
+
 /* Big screen, for a TV across the room: the player alone, sized so the channel bar under
    it fits on the screen, and everything a step larger (the root font size, see global.css). */
 .app[data-big-screen='true'] .main {
@@ -50,7 +57,8 @@
   max-width: none;
 }
 
-.app[data-big-screen='true'] .sidebar {
+.app[data-big-screen='true'] .sidebar,
+.app[data-big-screen='true'] .footer {
   display: none;
 }
 

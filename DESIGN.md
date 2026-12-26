@@ -341,6 +341,9 @@ At `#/admin`, a separate chunk viewers never download.
 - **Deleting the account** follows the owner's one procedure for all their sites
   ([project-template#5](https://github.com/matan0810/project-template/issues/5)): a window says
   what goes and what stays, Cancel has the focus, and the red button waits for a typed word.
+- **The privacy page** (`public/privacy.html`) is linked from the foot of the site (not in TV
+  mode), the about window, under every "Sign in with Google" button, the account's menu and the
+  report window, where it opens in a new tab so that nothing written is lost.
 - **Admins** are accounts whose code is in the repository's variable `ADMIN_USERS`. Only they get
   "Admin" in the account's menu. It is a shortcut: the Worker checks
   on every request. Another account at `#/admin` sees its own code, to give the owner.
