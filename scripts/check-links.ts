@@ -33,6 +33,14 @@ const ISRAEL_ONLY_HOSTS = new Set([
 const USER_AGENT =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
+/** The error's code or kind, never its message, which names the stream's host. */
+function failureReason(error: unknown) {
+  if (!(error instanceof Error)) return 'failed';
+  const { cause } = error;
+  if (cause instanceof Error && 'code' in cause) return String(cause.code);
+  return error.name;
+}
+
 async function checkSource(url: string): Promise<SourceResult> {
   const down = (detail: string): SourceResult => ({
     url,
@@ -65,7 +73,7 @@ async function checkSource(url: string): Promise<SourceResult> {
     const state = isSevere ? 'problems' : problems.length > 0 ? 'limited' : 'ok';
     return { url, state, detail: 'OK', problems };
   } catch (error) {
-    return down(error instanceof Error ? String(error.cause ?? error) : String(error));
+    return down(failureReason(error));
   }
 }
 

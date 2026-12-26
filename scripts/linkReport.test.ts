@@ -49,6 +49,8 @@ describe('formatReport', () => {
     );
     expect(report).toContain('### עונים, אבל אי אפשר לצפות');
     expect(report).toContain('קישור ראשי: בלי קול');
+    // It becomes a public issue: no channel's link in it.
+    expect(report).not.toContain('https://');
     expect(report).toContain('### לא ניתן לבדוק מחוץ לישראל');
     expect(report).not.toContain('Fine');
     expect(report).toContain('### בלי קישור (מוצגים לצופים כלא זמינים)');

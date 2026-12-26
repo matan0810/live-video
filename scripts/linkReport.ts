@@ -22,9 +22,10 @@ export function needsAttention(channels: readonly ChannelResult[]) {
   });
 }
 
+/** Without the address: the report becomes a public issue. The admin area shows it. */
 function describeSource(source: SourceResult, index: number) {
   const label = index === 0 ? 'קישור ראשי' : `גיבוי ${index}`;
-  return `  - ${label}: ${describeSourceProblem(source)}\n    ${source.url}`;
+  return `  - ${label}: ${describeSourceProblem(source)}`;
 }
 
 function describe(channel: ChannelResult, onlyBroken: boolean) {
