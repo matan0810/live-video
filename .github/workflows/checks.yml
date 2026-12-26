@@ -45,6 +45,7 @@ jobs:
       - name: Install the browser
         run: npx playwright install --with-deps chromium
       - run: npm run build
+      - run: npm run size
       - run: npm run e2e
       - run: npm run e2e:live
       - run: npm run e2e:a11y

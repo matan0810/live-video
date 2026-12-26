@@ -17,6 +17,7 @@
     "worker:dev": "wrangler d1 migrations apply DB --local --config worker/wrangler.jsonc && wrangler dev --config worker/wrangler.jsonc",
     "worker:sample": "wrangler kv key put channels --path tests/fixtures/channels.json --binding KV --config worker/wrangler.jsonc --local",
     "worker:deploy": "wrangler deploy --config worker/wrangler.jsonc",
+    "size": "node scripts/size.ts",
     "e2e": "node tests/e2e/smoke.mjs",
     "e2e:live": "node tests/e2e/live.mjs",
     "e2e:a11y": "node tests/e2e/accessibility.mjs",
