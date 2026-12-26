@@ -1,19 +1,13 @@
 import { isHttpsUrl } from '../../shared/channels/url';
-import { isRecord } from '../../shared/isRecord';
+import { BODY_BYTES, BROWSER_SEARCHES, PAGE } from '../../shared/limits';
 import { findIframes, findStreamLinks, type FoundLink } from '../../shared/streamLinks';
 import { requireAdmin } from './admins';
 import { captureStreamRequests } from './browserCapture';
 import { startCloudflareSession } from './cloudflareBrowser';
 import type { Env } from './env';
-import { HttpError, json, readJson } from './http';
+import { HttpError, json, onlyFields, readJson } from './http';
 import { enforceBurstLimit, enforceWindowLimit } from './rateLimit';
 
-/** The free plan allows 10 browser minutes a day; at ~25 s a search this keeps well inside it. */
-const BROWSER_LIMIT = { scope: 'browser', maxRequests: 15, windowSeconds: 24 * 60 * 60 };
-const MAX_EXTRACT_BYTES = 1024;
-const MAX_PAGE_CHARS = 2 * 1024 * 1024;
-const MAX_IFRAMES = 3;
-const PAGE_TIMEOUT_MS = 10_000;
 const PAGE_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; OnAir link finder)' };
 
 /** Downloads a page as text, giving up on slow pages and cutting oversized ones. */
@@ -22,10 +16,10 @@ async function fetchPage(url: string): Promise<string | null> {
     const response = await fetch(url, {
       headers: PAGE_HEADERS,
       redirect: 'follow',
-      signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
+      signal: AbortSignal.timeout(PAGE.timeoutMs),
     });
     if (!response.ok) return null;
-    return (await response.text()).slice(0, MAX_PAGE_CHARS);
+    return (await response.text()).slice(0, PAGE.chars);
   } catch {
     return null;
   }
@@ -42,7 +36,7 @@ async function captureWithBrowser(
   const binding = env.BROWSER;
   if (!binding) return { links: [], outcome: 'unavailable' };
   try {
-    await enforceWindowLimit(request, env, BROWSER_LIMIT);
+    await enforceWindowLimit(request, env, BROWSER_SEARCHES);
   } catch {
     return { links: [], outcome: 'limit-reached' };
   }
@@ -63,14 +57,13 @@ async function captureWithBrowser(
 export async function extractStreams(request: Request, env: Env) {
   await requireAdmin(request, env);
   await enforceBurstLimit(request, env, env.EXTRACT_LIMITER, 'extract');
-  const body = await readJson(request, MAX_EXTRACT_BYTES);
-  const url = isRecord(body) ? body.url : null;
+  const { url } = onlyFields(await readJson(request, BODY_BYTES.linkSearch), ['url']);
   if (!isHttpsUrl(url)) throw new HttpError(400, 'The page address must be an https URL');
 
   const page = await fetchPage(url);
   const links: FoundLink[] =
     page === null ? [] : findStreamLinks(page, url).map((link) => ({ url: link, source: 'page' }));
-  const iframes = page === null ? [] : findIframes(page, url).slice(0, MAX_IFRAMES);
+  const iframes = page === null ? [] : findIframes(page, url).slice(0, PAGE.frames);
   for (const frame of iframes) {
     const framePage = await fetchPage(frame);
     if (framePage === null) continue;

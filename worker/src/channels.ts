@@ -1,10 +1,8 @@
-import { parseChannels } from '../../shared/channels/parseChannels';
-import { isRecord } from '../../shared/isRecord';
+import { CHANNEL_FIELDS, parseChannels } from '../../shared/channels/parseChannels';
+import { BODY_BYTES } from '../../shared/limits';
 import { requireAdmin } from './admins';
 import { KV_KEYS, type Env } from './env';
-import { HttpError, json, readJson } from './http';
-
-const MAX_CHANNELS_BYTES = 256 * 1024;
+import { HttpError, json, onlyFields, readJson } from './http';
 
 /** The saved list and when it was saved, which is kept with it so the two can never disagree. */
 async function readSaved(env: Env) {
@@ -27,9 +25,11 @@ function parseBase(value: unknown): string | null | undefined {
 
 export async function saveChannels(request: Request, env: Env) {
   await requireAdmin(request, env);
-  const body = await readJson(request, MAX_CHANNELS_BYTES);
-  const { channels: sent, base: sentBase } = isRecord(body) ? body : {};
+  const body = await readJson(request, BODY_BYTES.channels);
+  const { channels: sent, base: sentBase } = onlyFields(body, ['channels', 'base']);
   const base = parseBase(sentBase);
+  // A viewer's page skips what it does not know; saving must not lose it in silence.
+  if (Array.isArray(sent)) for (const item of sent) onlyFields(item, CHANNEL_FIELDS);
   let channels;
   try {
     channels = parseChannels(sent ?? null);

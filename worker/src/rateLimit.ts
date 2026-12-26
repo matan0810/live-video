@@ -1,5 +1,6 @@
 import type { Env } from './env';
-import { HttpError } from './http';
+import { LIMITER_SECONDS } from '../../shared/limits';
+import { tooMany } from './http';
 import { keyed } from './pepper';
 
 /** How long to wait for Cloudflare's rate limiter before letting a request through. */
@@ -44,7 +45,7 @@ export async function enforceBurstLimit(
     })
     .finally(() => clearTimeout(timer));
   if (outcome === null) console.error(`Rate limiter gave no answer (${scope}); request allowed`);
-  else if (!outcome.success) throw new HttpError(429, 'Too many requests, try again later');
+  else if (!outcome.success) throw tooMany(LIMITER_SECONDS);
 }
 
 /**
@@ -55,6 +56,6 @@ export async function enforceBurstLimit(
 export async function enforceWindowLimit(request: Request, env: Env, limit: WindowLimit) {
   const key = `rate:${limit.scope}:${await addressKey(request, env, limit.scope)}`;
   const count = Number((await env.KV.get(key)) ?? 0);
-  if (count >= limit.maxRequests) throw new HttpError(429, 'Too many requests, try again later');
+  if (count >= limit.maxRequests) throw tooMany(limit.windowSeconds);
   await env.KV.put(key, String(count + 1), { expirationTtl: limit.windowSeconds });
 }

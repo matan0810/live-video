@@ -1,12 +1,14 @@
 import { parseLinkStatus } from '../../shared/linkStatus';
+import { BODY_BYTES } from '../../shared/limits';
 import { hasNowPlaying } from '../../shared/nowPlaying';
-import { parseReportInput } from '../../shared/reports';
+import { parseReportInput, REPORT_FIELDS } from '../../shared/reports';
 import { requireAdmin } from './admins';
 import { getChannels, saveChannels } from './channels';
 import { cleanUp } from './cleanup';
+import { countFailure, health } from './failures';
 import { finishGoogleSignIn, startGoogleSignIn } from './googleSignIn';
 import { KV_KEYS, type Env } from './env';
-import { corsHeaders, HttpError, json, readJson } from './http';
+import { corsHeaders, HttpError, json, onlyFields, readJson } from './http';
 import { extractStreams } from './linkFinder';
 import { enforceBurstLimit } from './rateLimit';
 import { readNowPlaying } from './nowPlaying';
@@ -14,11 +16,10 @@ import { deleteMe, readMe } from './me';
 import { addReport, isReportId, listReports as readReports, removeReport } from './reports';
 import { endSession, startSession } from './session';
 
-const MAX_REPORT_BYTES = 4 * 1024;
-
 async function createReport(request: Request, env: Env) {
   await enforceBurstLimit(request, env, env.REPORT_LIMITER, 'report');
-  const input = parseReportInput(await readJson(request, MAX_REPORT_BYTES));
+  const sent = onlyFields(await readJson(request, BODY_BYTES.report), REPORT_FIELDS);
+  const input = parseReportInput(sent);
   if (!input) throw new HttpError(400, 'Invalid report');
   await addReport(env, input);
   return json({ ok: true }, 201);
@@ -64,6 +65,8 @@ function route(request: Request, env: Env): Promise<Response> {
 
   if (third === '') {
     switch (endpoint) {
+      case 'GET /health':
+        return health(env, KV_KEYS.channels);
       case 'GET /channels':
         return getChannels(env);
       case 'POST /reports':
@@ -103,10 +106,13 @@ export default {
     try {
       response = await route(request, env);
     } catch (error) {
-      if (!(error instanceof HttpError)) console.error(error);
+      if (!(error instanceof HttpError)) {
+        console.error(error);
+        await countFailure(env);
+      }
       response =
         error instanceof HttpError
-          ? json({ error: error.message }, error.status)
+          ? json({ error: error.message }, error.status, error.headers)
           : json({ error: 'Internal error' }, 500);
     }
 
@@ -120,6 +126,6 @@ export default {
   },
   // The cron of wrangler.jsonc: deletions that must happen on time, not on a request.
   async scheduled(_event, env): Promise<void> {
-    await cleanUp(env.DB);
+    await cleanUp(env);
   },
 } satisfies ExportedHandler<Env>;

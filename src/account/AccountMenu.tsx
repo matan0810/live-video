@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { IDLE_YEARS } from '../../shared/limits';
 import { ADMIN_HASH } from '../adminHash';
 import { AdminIcon, PersonIcon, PrivacyIcon, SignOutIcon, TrashIcon } from '../components/icons';
 import { useDismiss } from '../hooks/useDismiss';
@@ -78,6 +79,7 @@ export function AccountMenu({ account }: { account: SignedIn }) {
             <TrashIcon />
             {t.deleteAccount}
           </button>
+          <p className={styles.note}>{t.accountIdle(IDLE_YEARS)}</p>
         </div>
       )}
     </div>

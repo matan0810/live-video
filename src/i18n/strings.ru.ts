@@ -62,8 +62,6 @@ export const ru: Strings = {
   favorites: 'Избранное',
   collapseAll: 'Свернуть все разделы',
   expandAll: 'Развернуть все разделы',
-  collapseSection: (title) => `Свернуть: ${title}`,
-  expandSection: (title) => `Развернуть: ${title}`,
   channelCount: (count) => counted(count, 'канал', 'канала', 'каналов'),
   playingInside: 'Играет отсюда',
   myChannels: 'Мои каналы',
@@ -186,6 +184,7 @@ export const ru: Strings = {
   accountCodeCopy: 'Скопировать код',
   accountCodeCopied: 'Код скопирован:',
   deleteAccount: 'Удалить аккаунт',
+  accountIdle: (years) => `Аккаунт, которым не пользовались ${years} лет, удаляется автоматически.`,
   deleteAccountIntro:
     'Аккаунт сразу удаляется с сервера, и на всех устройствах выполняется выход. Отменить это нельзя.',
   deleteAccountGoes: 'Удаляются: аккаунт и все его входы',

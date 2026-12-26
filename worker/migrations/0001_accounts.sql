@@ -5,7 +5,7 @@
 CREATE TABLE users (
   id TEXT PRIMARY KEY,
   created_at INTEGER NOT NULL,
-  -- When the account was last used: one left idle for 24 months is deleted (cleanup.ts).
+  -- When the account was last used: one left idle for years is deleted (cleanup.ts).
   last_seen_at INTEGER NOT NULL
 );
 CREATE INDEX users_last_seen ON users (last_seen_at);

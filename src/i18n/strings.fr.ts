@@ -50,8 +50,6 @@ export const fr: Strings = {
   favorites: 'Favoris',
   collapseAll: 'Fermer toutes les sections',
   expandAll: 'Ouvrir toutes les sections',
-  collapseSection: (title) => `Replier : ${title}`,
-  expandSection: (title) => `Déplier : ${title}`,
   channelCount: (count) => (count === 1 ? '1 chaîne' : `${count} chaînes`),
   playingInside: 'En lecture ici',
   myChannels: 'Mes chaînes',
@@ -176,6 +174,7 @@ export const fr: Strings = {
   accountCodeCopy: 'Copier le code',
   accountCodeCopied: 'Code copié :',
   deleteAccount: 'Supprimer le compte',
+  accountIdle: (years) => `Un compte inutilisé pendant ${years} ans est supprimé automatiquement.`,
   deleteAccountIntro:
     'Le compte est supprimé du serveur immédiatement, et tous les appareils connectés sont déconnectés. C’est irréversible.',
   deleteAccountGoes: 'Supprimés : le compte et toutes ses connexions',

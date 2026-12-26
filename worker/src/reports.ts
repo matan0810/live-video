@@ -1,10 +1,9 @@
+import { DAY_MS, REPORT_DAYS, REPORTS_LISTED } from '../../shared/limits';
 import { parseReportInput, type Report, type ReportInput } from '../../shared/reports';
 import type { Env } from './env';
 
-/** Reports the admin sees at most, newest first. */
-export const MAX_REPORTS = 200;
 /** Old reports remove themselves. */
-const REPORT_TTL_SECONDS = 90 * 24 * 60 * 60;
+const REPORT_TTL_SECONDS = (REPORT_DAYS * DAY_MS) / 1000;
 const PREFIX = 'report:';
 /** Before reports had a key each, they were one list under this key. */
 const LEGACY_KEY = 'reports';
@@ -60,7 +59,7 @@ async function migrateLegacy(env: Env) {
 
 export async function listReports(env: Env, without?: string): Promise<Report[]> {
   await migrateLegacy(env);
-  const { keys } = await env.KV.list({ prefix: PREFIX, limit: MAX_REPORTS });
+  const { keys } = await env.KV.list({ prefix: PREFIX, limit: REPORTS_LISTED });
   const reports = await Promise.all(
     keys
       // A just-deleted key can still be listed for a while: KV listings lag behind.

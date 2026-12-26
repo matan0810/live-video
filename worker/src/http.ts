@@ -1,9 +1,11 @@
+import { isRecord } from '../../shared/isRecord';
 import type { Env } from './env';
 
 export class HttpError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly headers: Record<string, string> = {},
   ) {
     super(message);
   }
@@ -18,6 +20,8 @@ export function corsHeaders(request: Request, env: Env): Record<string, string> 
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    // Without this the browser hides from the site how long a refusal lasts.
+    'Access-Control-Expose-Headers': 'Retry-After',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -45,4 +49,23 @@ export async function readJson(request: Request, maxBytes: number): Promise<unkn
   } catch {
     throw new HttpError(400, 'Request body is not valid JSON');
   }
+}
+
+/** A 429 that says how long to wait (`Retry-After`, in seconds). */
+export function tooMany(seconds: number) {
+  return new HttpError(429, 'Too many requests, try again later', {
+    'Retry-After': String(seconds),
+  });
+}
+
+/**
+ * The fields of an object a client sent, refusing any this server does not know: a typo or a
+ * probe is told so, never quietly dropped. The value of a field is not echoed.
+ */
+export function onlyFields(data: unknown, known: readonly string[]): Record<string, unknown> {
+  if (!isRecord(data)) throw new HttpError(400, 'The request must be an object');
+  if (Object.keys(data).some((name) => !known.includes(name))) {
+    throw new HttpError(400, 'Unknown field');
+  }
+  return data;
 }

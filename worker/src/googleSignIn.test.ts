@@ -1,14 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SIGN_IN_CODE } from '../../shared/account';
+import { accountCode, SIGN_IN_CODE } from '../../shared/account';
 import { sha256 } from '../../shared/hash';
 import { testDatabase } from '../test/sqlite';
-import { cleanUp, IDLE_ACCOUNT_MS } from './cleanup';
+import { CODE_MS, DAY_MS, IDLE_ACCOUNT_MS, SIGN_IN_MS } from '../../shared/limits';
+import { cleanUp } from './cleanup';
 import type { Env } from './env';
-import { SIGN_IN_MS } from './googleSignIn';
 import worker from './index';
 import { keyed } from './pepper';
-import { CODE_MS } from './session';
 
 vi.mock('./cloudflareBrowser', () => ({ startCloudflareSession: vi.fn() }));
 
@@ -255,17 +254,27 @@ describe('the schedule', () => {
     await start();
     await goRound();
     const now = Date.now();
-    await cleanUp(db, now);
+    await cleanUp(env, now);
     expect([count('users'), count('sessions'), count('sign_ins')]).toEqual([1, 1, 1]);
-    await cleanUp(db, now + SIGN_IN_MS + 1000);
+    await cleanUp(env, now + SIGN_IN_MS + 1000);
     expect([count('sign_ins'), count('sign_in_codes'), count('users')]).toEqual([0, 0, 1]);
-    // Used yesterday, by then: the account stays; left alone for 24 months: it goes.
+    // Used yesterday, by then: the account stays; left alone for 8 years: it goes.
     db.raw.prepare('UPDATE users SET last_seen_at = 0').run();
     expect((await call('GET', '/me', { token })).status).toBe(200);
-    await cleanUp(db, now + IDLE_ACCOUNT_MS - 60_000);
+    await cleanUp(env, now + IDLE_ACCOUNT_MS - 60_000);
     expect(count('users')).toBe(1);
-    await cleanUp(db, now + IDLE_ACCOUNT_MS + 60_000);
+    await cleanUp(env, now + IDLE_ACCOUNT_MS + 60_000);
     expect(count('users')).toBe(0);
+  });
+
+  it('keeps an admin, idle or not, and forgets everyone else idle for 8 years', async () => {
+    expect(IDLE_ACCOUNT_MS).toBe(2922 * DAY_MS);
+    await signIn();
+    await signIn({ sub: '999' });
+    const admin = await keyed(env, 'google:999');
+    env.ADMIN_USERS = `0000-0000-0000, ${accountCode(admin).toUpperCase()}`;
+    await cleanUp(env, Date.now() + IDLE_ACCOUNT_MS + 60_000);
+    expect(db.raw.prepare('SELECT id FROM users').all()).toMatchObject([{ id: admin }]);
   });
 
   it('keys an account by the secret, so it cannot be found by trying Google ids', async () => {

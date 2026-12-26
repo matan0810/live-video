@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { parseReportInput, REPORT_LIMITS } from './reports';
+import { REPORT_LIMITS } from './limits';
+import { parseReportInput } from './reports';
 
 const valid = { channelId: 'kan11', channelName: 'כאן 11', reason: 'not-working' };
 

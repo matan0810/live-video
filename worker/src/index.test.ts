@@ -1,8 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DAY_MS, FAILURE_DAYS } from '../../shared/limits';
 import { signedIn } from '../test/account';
 import { testDatabase } from '../test/sqlite';
+import { cleanUp } from './cleanup';
 import type { Env } from './env';
 import worker from './index';
+import { enforceWindowLimit } from './rateLimit';
+import { first } from './sql';
 
 const capture = vi.hoisted(() => ({ urls: [] as string[], calls: 0 }));
 vi.mock('./cloudflareBrowser', () => ({
@@ -119,6 +124,92 @@ describe('CORS', () => {
     });
     const response = await worker.fetch(request, env);
     expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+});
+
+describe('a field the server does not know', () => {
+  it('is refused, whatever else is right, without saying what it held', async () => {
+    const token = await signIn();
+    const extra = { surprise: 'kept to ourselves' };
+    const requests: [string, string, object][] = [
+      ['POST', '/reports', { ...report, ...extra }],
+      ['POST', '/auth/session', { code: 'c', secret: 's', ...extra }],
+      ['PUT', '/admin/channels', { channels: [channel], ...extra }],
+      ['PUT', '/admin/channels', { channels: [{ ...channel, ...extra }] }],
+      ['POST', '/admin/extract', { url: 'https://tv.example/live', ...extra }],
+    ];
+    for (const [method, path, body] of requests) {
+      const response = await call(method, path, { body, token });
+      expect(response.status, path).toBe(400);
+      expect(await response.json(), path).toEqual({ error: 'Unknown field' });
+    }
+    expect(kv.store.size).toBe(0);
+  });
+
+  it('is nothing the site sends: every field of the full list is known', async () => {
+    const channels: unknown = JSON.parse(
+      readFileSync(new URL('../../tests/fixtures/channels.json', import.meta.url), 'utf8'),
+    );
+    const body = { channels, base: null };
+    const response = await call('PUT', '/admin/channels', { body, token: await signIn() });
+    expect(response.status).toBe(200);
+  });
+});
+
+describe('too many requests', () => {
+  it('are told when to try again, where the site can read it', async () => {
+    for (let count = 0; count < 3; count += 1) await call('POST', '/reports', { body: report });
+    const refused = await call('POST', '/reports', { body: report });
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get('Retry-After')).toBe('60');
+    expect(refused.headers.get('Access-Control-Expose-Headers')).toContain('Retry-After');
+  });
+
+  it('say so for a limit over a day too', async () => {
+    const request = new Request('https://api.example/');
+    const limit = { scope: 'day', maxRequests: 1, windowSeconds: 86_400 };
+    await enforceWindowLimit(request, env, limit);
+    await expect(enforceWindowLimit(request, env, limit)).rejects.toMatchObject({
+      status: 429,
+      headers: { 'Retry-After': '86400' },
+    });
+  });
+});
+
+describe('health', () => {
+  it('is well only with a database and a channel list, and tells nothing more', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect((await call('GET', '/health')).status).toBe(500);
+    await call('PUT', '/admin/channels', { body: { channels: [channel] }, token: await signIn() });
+    const response = await call('GET', '/health');
+    expect([response.status, await response.json()]).toEqual([200, { ok: true }]);
+    vi.restoreAllMocks();
+  });
+});
+
+describe('failures', () => {
+  afterEach(() => vi.restoreAllMocks());
+  const counted = async () =>
+    first(env.DB.prepare('SELECT COUNT(*) AS days, SUM(count) AS n FROM failures'));
+
+  it('of the server are counted by day; a refusal is not one', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(env.KV, 'getWithMetadata').mockRejectedValue(new Error('KV is down'));
+    expect((await call('GET', '/channels')).status).toBe(500);
+    expect((await call('GET', '/channels')).status).toBe(500);
+    expect((await call('GET', '/nope')).status).toBe(404);
+    expect(await counted()).toMatchObject({ days: 1, n: 2 });
+    await cleanUp(env, Date.now() + (FAILURE_DAYS + 1) * DAY_MS);
+    expect(await counted()).toMatchObject({ days: 0 });
+  });
+
+  it('are still answered when they cannot be counted', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(env.KV, 'getWithMetadata').mockRejectedValue(new Error('KV is down'));
+    vi.spyOn(env.DB, 'prepare').mockImplementation(() => {
+      throw new Error('D1 is down');
+    });
+    expect((await call('GET', '/channels')).status).toBe(500);
   });
 });
 

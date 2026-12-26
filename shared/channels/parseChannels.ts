@@ -12,6 +12,20 @@ import { isPlace } from './places.ts';
 import { isStreamSource } from './sources.ts';
 import { isHttpsUrl } from './url.ts';
 
+/** The fields a channel of the list may have. */
+export const CHANNEL_FIELDS = [
+  'id',
+  'name',
+  'nameEn',
+  'short',
+  'logo',
+  'language',
+  'place',
+  'limits',
+  'group',
+  'sources',
+] as const satisfies readonly (keyof CatalogChannel)[];
+
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LOCAL_LOGO_PATTERN = /^logos\/[a-z0-9-]+\.(svg|png|jpg|webp)$/;
 

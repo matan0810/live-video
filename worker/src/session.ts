@@ -1,18 +1,13 @@
 import { SIGN_IN_CODE, SIGN_IN_SECRET } from '../../shared/account';
 import { sha256 } from '../../shared/hash';
-import { isRecord } from '../../shared/isRecord';
+import { BODY_BYTES, CODE_MS, SESSION_MS } from '../../shared/limits';
 import type { Env } from './env';
-import { HttpError, json, noContent, readJson } from './http';
+import { HttpError, json, noContent, onlyFields, readJson } from './http';
 import { describeAccount } from './admins';
 import { hasPepper, keyed } from './pepper';
 import { enforceBurstLimit } from './rateLimit';
 import { base64url, seal, unseal } from './seal';
 import { first } from './sql';
-
-/** How long a finished sign-in's code may be traded for the session. */
-export const CODE_MS = 2 * 60 * 1000;
-const SESSION_MS = 365 * 24 * 60 * 60 * 1000;
-const MAX_BODY_BYTES = 1024;
 
 export const randomToken = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
@@ -41,9 +36,9 @@ export async function giveCode(env: Env, user: string, name: string, device: str
  */
 export async function startSession(request: Request, env: Env) {
   await enforceBurstLimit(request, env, env.LOGIN_LIMITER, 'session');
-  const body = await readJson(request, MAX_BODY_BYTES);
-  const given = isRecord(body) && typeof body.code === 'string' ? body.code : '';
-  const secret = isRecord(body) && typeof body.secret === 'string' ? body.secret : '';
+  const body = onlyFields(await readJson(request, BODY_BYTES.signIn), ['code', 'secret']);
+  const given = typeof body.code === 'string' ? body.code : '';
+  const secret = typeof body.secret === 'string' ? body.secret : '';
   if (!SIGN_IN_CODE.test(given) || !SIGN_IN_SECRET.test(secret)) {
     throw new HttpError(400, 'Invalid code');
   }

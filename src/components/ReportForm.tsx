@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { REPORT_LIMITS, REPORT_REASONS, type ReportReason } from '../../shared/reports';
+import { REPORT_LIMITS } from '../../shared/limits';
+import { REPORT_REASONS, type ReportReason } from '../../shared/reports';
 import { ApiError, submitReport } from '../api/client';
 import type { Channel } from '../channels';
 import { useI18n } from '../i18n/context';

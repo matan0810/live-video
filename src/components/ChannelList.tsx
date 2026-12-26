@@ -82,9 +82,6 @@ export function ChannelList({
                 className={styles.toggle}
                 aria-expanded={!isClosed}
                 aria-controls={`section-${section.id}`}
-                aria-label={
-                  isClosed ? t.expandSection(section.title) : t.collapseSection(section.title)
-                }
                 onClick={() => onToggleSection(section)}
               >
                 <span className={styles.chevron} aria-hidden="true" />

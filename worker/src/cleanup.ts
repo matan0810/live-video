@@ -1,20 +1,27 @@
-import { SIGN_IN_MS } from './googleSignIn';
+import { CODE_MS, DAY_MS, FAILURE_DAYS, IDLE_ACCOUNT_MS, SIGN_IN_MS } from '../../shared/limits';
+import { adminCodes } from './admins';
+import type { Env } from './env';
+import { dayOf } from './failures';
 import { forgetUsers } from './me';
-import { CODE_MS } from './session';
-import type { Sql } from './sql';
-
-/** An account nobody used for this long (24 months) is deleted, with all it holds. */
-export const IDLE_ACCOUNT_MS = 730 * 24 * 60 * 60 * 1000;
 
 /**
  * Deletes what has had its time, on the Worker's schedule (wrangler.jsonc), so nothing about a
- * person waits for a request. Reports in KV delete themselves (reports.ts).
+ * person waits for a request. Reports in KV delete themselves (reports.ts). An idle account
+ * goes with all it holds, unless it is an admin's: the site must not lose its admin.
  */
-export async function cleanUp(sql: Sql, now = Date.now()) {
+export async function cleanUp(env: Env, now = Date.now()) {
+  const sql = env.DB;
+  const admins = adminCodes(env).map((code) => code.replaceAll('-', ''));
   await sql.batch([
     sql.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
     sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
-    ...forgetUsers(sql, 'last_seen_at < ?1', now - IDLE_ACCOUNT_MS),
+    sql.prepare('DELETE FROM failures WHERE day < ?1').bind(dayOf(now - FAILURE_DAYS * DAY_MS)),
+    ...forgetUsers(
+      sql,
+      'last_seen_at < ?1 AND substr(id, 1, 12) NOT IN (SELECT value FROM json_each(?2))',
+      now - IDLE_ACCOUNT_MS,
+      JSON.stringify(admins),
+    ),
   ]);
 }

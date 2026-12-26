@@ -1,10 +1,20 @@
 import { isHttpsUrl } from './channels/url';
 import { withoutUnsafeCharacters } from './cleanText';
 import { isRecord } from './isRecord';
+import { REPORT_LIMITS } from './limits';
 
 export const REPORT_REASONS = ['not-working', 'new-link', 'wrong-content', 'other'] as const;
 
 export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** The fields a viewer's report may have, and no others. */
+export const REPORT_FIELDS = [
+  'channelId',
+  'channelName',
+  'reason',
+  'note',
+  'suggestedUrl',
+] as const;
 
 /** What a viewer sends when reporting a problem with a channel. */
 export interface ReportInput {
@@ -20,13 +30,6 @@ export interface Report extends ReportInput {
   id: string;
   createdAt: string;
 }
-
-export const REPORT_LIMITS = {
-  channelId: 64,
-  channelName: 80,
-  note: 500,
-  suggestedUrl: 2000,
-} as const;
 
 function cleanText(value: unknown, maxLength: number): string | null {
   if (typeof value !== 'string') return null;

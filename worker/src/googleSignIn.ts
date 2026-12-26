@@ -5,6 +5,7 @@ import {
   type SignInProblem,
 } from '../../shared/account';
 import { isRecord } from '../../shared/isRecord';
+import { SIGN_IN_MS } from '../../shared/limits';
 import type { Env } from './env';
 import { hasPepper, keyed } from './pepper';
 import { enforceBurstLimit } from './rateLimit';
@@ -21,8 +22,6 @@ const AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 const CALLBACK_PATH = '/auth/google/callback';
-/** How long a person may take at Google. */
-export const SIGN_IN_MS = 10 * 60 * 1000;
 const TIMEOUT_MS = 10_000;
 
 function redirect(location: string) {
