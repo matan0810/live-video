@@ -1,0 +1,379 @@
+// Browser test with a simulated live stream and a simulated Worker, for what smoke.mjs cannot
+// reach: playback that is paused, lost and found again, signing out, and saving in the admin
+// area. It builds the site for itself, with an API address that only exists here.
+//
+//   npm run e2e:live
+//
+// The stream is silence: MP3 frames in HLS segments, made here, so no media file is kept.
+
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { build, preview } from 'vite';
+
+const SEGMENT_SECONDS = 2;
+const WINDOW_SEGMENTS = 45;
+const STARTED_AT = Date.now();
+/** One frame of silence: MPEG-1 layer III, 128 kbit/s, 44.1 kHz, stereo. */
+const FRAME = Buffer.concat([Buffer.from([0xff, 0xfb, 0x90, 0x00]), Buffer.alloc(413)]);
+const SEGMENT = Buffer.concat(
+  Array.from({ length: Math.round((SEGMENT_SECONDS * 44_100) / 1152) }, () => FRAME),
+);
+
+function playlist() {
+  const last = 100 + Math.floor((Date.now() - STARTED_AT) / 1000 / SEGMENT_SECONDS);
+  const first = last - WINDOW_SEGMENTS;
+  const segments = Array.from(
+    { length: WINDOW_SEGMENTS },
+    (_, index) => `#EXTINF:${SEGMENT_SECONDS}.0,\n${first + index}.mp3`,
+  );
+  return [
+    '#EXTM3U',
+    '#EXT-X-VERSION:3',
+    `#EXT-X-TARGETDURATION:${SEGMENT_SECONDS + 1}`,
+    `#EXT-X-MEDIA-SEQUENCE:${first}`,
+    ...segments,
+  ].join('\n');
+}
+
+const channel = (id, name, group = 'israel') => ({
+  id,
+  name,
+  short: id,
+  group,
+  sources: [`https://stream.example/${id}/live.m3u8`],
+});
+const CHANNELS = [
+  channel('one', 'ערוץ ראשון'),
+  channel('two', 'ערוץ שני'),
+  channel('fm', 'תחנת רדיו', 'radio-national'),
+];
+const SAVED_AT = '2026-12-01T00:00:00.000Z';
+const ACCOUNT = { token: 't'.repeat(43), name: 'Dana', code: 'aaaa-bbbb-cccc', isAdmin: true };
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': '*',
+  'Access-Control-Allow-Methods': '*',
+};
+
+/** A promise and the function that settles it, for answers the test holds back. */
+function gate() {
+  let open;
+  const opened = new Promise((resolve) => (open = resolve));
+  return { opened, open };
+}
+
+async function main() {
+  const outDir = await mkdtemp(join(tmpdir(), 'onair-live-'));
+  process.env.VITE_API_URL = 'https://api.example';
+  await build({ logLevel: 'silent', build: { outDir, emptyOutDir: true } });
+  const server = await preview({ build: { outDir }, preview: { port: 0 }, logLevel: 'silent' });
+  const url = server.resolvedUrls.local[0];
+  const browser = await chromium.launch({
+    args: ['--autoplay-policy=no-user-gesture-required'],
+  });
+  const problems = [];
+
+  /** A visit, with `stored` already in the browser, and a server the test can change. */
+  const visit = async (name, stored = {}, settings = {}) => {
+    const world = {
+      isStreamDown: false,
+      list: { channels: CHANNELS, savedAt: SAVED_AT },
+      beforeList: null,
+      beforeAccount: null,
+      beforeSave: null,
+      saves: [],
+      ...settings,
+    };
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      locale: 'he-IL',
+      serviceWorkers: 'block',
+    });
+    await context.route(
+      (target) => target.hostname !== 'localhost',
+      async (route) => {
+        const request = route.request();
+        const target = new URL(request.url());
+        if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+        if (target.host === 'stream.example') {
+          if (world.isStreamDown) return route.fulfill({ status: 503, headers: CORS });
+          return target.pathname.endsWith('.m3u8')
+            ? route.fulfill({ body: playlist(), headers: CORS })
+            : route.fulfill({ body: SEGMENT, headers: { ...CORS, 'Content-Type': 'audio/mpeg' } });
+        }
+        const answer = (json, status = 200) => route.fulfill({ status, json, headers: CORS });
+        switch (target.pathname) {
+          case '/channels':
+            await world.beforeList?.opened;
+            return answer(world.list);
+          case '/me':
+            await world.beforeAccount?.opened;
+            return answer({ code: ACCOUNT.code, isAdmin: true });
+          case '/admin/reports':
+            return answer({ reports: [] });
+          case '/admin/channels':
+            world.saves.push(request.postDataJSON().channels);
+            await world.beforeSave?.opened;
+            return world.saveStatus ? answer({}, world.saveStatus) : answer(world.list);
+          default:
+            return answer({}, 404);
+        }
+      },
+    );
+    await context.addInitScript((entries) => {
+      if (!sessionStorage.getItem('isPrepared')) {
+        sessionStorage.setItem('isPrepared', 'yes');
+        for (const [key, value] of Object.entries(entries))
+          localStorage.setItem(`live-video:${key}`, JSON.stringify(value));
+      }
+      // Once a test asks for it, long waits (retry back-off) pass a hundred times faster.
+      const wait = window.setTimeout.bind(window);
+      window.setTimeout = (run, ms, ...rest) =>
+        wait(run, window.isHurried && ms >= 1000 ? ms / 100 : ms, ...rest);
+    }, stored);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
+    page.on('pageerror', (error) => problems.push(`${name}: ${error.message}`));
+    return { page, world, close: () => context.close() };
+  };
+
+  const isPlaying = (page) =>
+    page.waitForFunction(() => {
+      const video = document.querySelector('video');
+      return video && !video.paused && video.currentTime > 0 && video.readyState >= 3;
+    });
+  const isPaused = (page) => page.evaluate(() => document.querySelector('video').paused);
+  const pause = (page) => page.evaluate(() => document.querySelector('video').pause());
+  const hurry = (page) => page.evaluate(() => (window.isHurried = true));
+  const failed = (page) => page.getByRole('alert').getByText('לא זמין כרגע').waitFor();
+  /** The stream answered again after an error: the message is gone. */
+  const recovered = (page) =>
+    page.waitForFunction(
+      () =>
+        !document.querySelector('[role="alert"]') && document.querySelector('video').readyState > 1,
+    );
+
+  const tests = {
+    'a paused channel that fails and returns stays paused': async (name) => {
+      const { page, world, close } = await visit(name, { 'active-channel': 'one' });
+      await page.goto(url);
+      await isPlaying(page);
+      await pause(page);
+      world.isStreamDown = true;
+      await hurry(page);
+      await failed(page);
+      world.isStreamDown = false;
+      await recovered(page);
+      assert.equal(await isPaused(page), true, 'nobody pressed play');
+      await page.keyboard.press('Space');
+      await isPlaying(page);
+      await close();
+    },
+    'a playing channel that fails and returns plays on': async (name) => {
+      const { page, world, close } = await visit(name, { 'active-channel': 'one' });
+      await page.goto(url);
+      await isPlaying(page);
+      world.isStreamDown = true;
+      await hurry(page);
+      await failed(page);
+      world.isStreamDown = false;
+      await isPlaying(page);
+      await close();
+    },
+    'the player library that did not load is asked for again': async (name) => {
+      const { page, close } = await visit(name);
+      let isBlocked = true;
+      await page.route(/assets\/hls[^/]*\.js/, (route) =>
+        isBlocked ? route.abort() : route.continue(),
+      );
+      await page.goto(url);
+      await page.locator('aside').getByRole('button', { name: 'ערוץ ראשון' }).first().click();
+      await failed(page);
+      isBlocked = false;
+      await page.getByRole('button', { name: 'נסה שוב עכשיו' }).click();
+      await isPlaying(page);
+      await close();
+    },
+    'an edited list does not restart the channel being watched': async (name) => {
+      const beforeList = gate();
+      const list = {
+        channels: CHANNELS.map((one) => (one.id === 'two' ? { ...one, name: 'שם חדש' } : one)),
+        savedAt: '2026-12-02T00:00:00.000Z',
+      };
+      const { page, close } = await visit(
+        name,
+        { 'active-channel': 'one', 'channel-list': { channels: CHANNELS, savedAt: SAVED_AT } },
+        { beforeList, list },
+      );
+      await page.goto(url);
+      await isPlaying(page);
+      await page.evaluate(() => {
+        window.restarts = 0;
+        document.querySelector('video').addEventListener('emptied', () => (window.restarts += 1));
+      });
+      beforeList.open();
+      await page.locator('aside').getByRole('button', { name: 'שם חדש' }).first().waitFor();
+      await isPlaying(page);
+      assert.equal(await page.evaluate(() => window.restarts), 0);
+      await close();
+    },
+    'a skip is shown after a visit to the radio': async (name) => {
+      const { page, close } = await visit(name, { 'active-channel': 'one' });
+      await page.goto(url);
+      await isPlaying(page);
+      await page.getByRole('tab', { name: 'רדיו' }).click();
+      await page.locator('aside').getByRole('button', { name: 'תחנת רדיו' }).first().click();
+      await isPlaying(page);
+      await page.getByRole('tab', { name: 'טלוויזיה' }).click();
+      await page.locator('aside').getByRole('button', { name: 'ערוץ ראשון' }).first().click();
+      await isPlaying(page);
+      await page.getByRole('button', { name: /שניות אחורה/ }).waitFor({ state: 'attached' });
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press('ArrowLeft');
+      await page.locator('[data-direction="back"]').waitFor({ state: 'attached', timeout: 3000 });
+      await close();
+    },
+    'keys go to the focused button and the open window': async (name) => {
+      const { page, close } = await visit(name, { 'active-channel': 'one' });
+      await page.goto(url);
+      await isPlaying(page);
+      // A channel picked with the mouse: Space still pauses, as in any video site.
+      await page.locator('aside').getByRole('button', { name: 'ערוץ ראשון' }).first().click();
+      await page.keyboard.press('Space');
+      assert.equal(await isPaused(page), true, 'after a click, Space is the player’s');
+      await page.keyboard.press('Space');
+      await isPlaying(page);
+      // A button reached with the keyboard: Space presses it.
+      const about = page.getByRole('button', { name: 'על האתר' });
+      for (let tabs = 0; tabs < 12; tabs += 1) {
+        await page.keyboard.press('Tab');
+        if (await about.evaluate((button) => button === document.activeElement)) break;
+      }
+      await page.keyboard.press('Space');
+      await page.locator('dialog[open]').waitFor();
+      assert.equal(await isPaused(page), false, 'and leaves the player alone');
+      await page.keyboard.press('Digit2');
+      assert.equal(new URL(page.url()).searchParams.get('ch') ?? 'one', 'one');
+      await close();
+    },
+    'the sleep timer holds while a channel is down, and its message goes with it': async (name) => {
+      const { page, world, close } = await visit(name, { 'active-channel': 'one' });
+      await page.goto(url);
+      await isPlaying(page);
+      await hurry(page);
+      await page.getByRole('button', { name: 'אפשרויות נוספות' }).click();
+      await page.getByRole('menuitem', { name: /טיימר שינה/ }).click();
+      await page.getByRole('menuitemradio', { name: /15/ }).click();
+      world.isStreamDown = true;
+      await failed(page);
+      const message = page.getByText('הנגן נעצר לפי טיימר השינה');
+      await message.waitFor({ timeout: 20_000 });
+      world.isStreamDown = false;
+      await recovered(page);
+      assert.equal(await isPaused(page), true, 'nobody pressed play');
+      await page.getByRole('tab', { name: 'רדיו' }).click();
+      await page.locator('aside').getByRole('button', { name: 'תחנת רדיו' }).first().click();
+      await isPlaying(page);
+      assert.equal(await message.count(), 0);
+      await close();
+    },
+    'an account without a name still shows a picture': async (name) => {
+      const { page, close } = await visit(name, { account: { ...ACCOUNT, name: '' } });
+      await page.goto(url);
+      await page.getByRole('button', { name: 'החשבון' }).locator('svg').waitFor();
+      await close();
+    },
+    'an own station opens on the radio tab': async (name) => {
+      const own = { ...channel('custom-1', 'התחנה שלי', 'radio-world') };
+      const { page, close } = await visit(name, {
+        'custom-channels': [own],
+        'active-channel': own.id,
+      });
+      await page.goto(url);
+      const open = page.getByRole('tab', { selected: true });
+      assert.equal(await open.innerText(), 'רדיו');
+      await close();
+    },
+    'signing out holds when the server answers late': async (name) => {
+      const beforeAccount = gate();
+      const { page, close } = await visit(name, { account: ACCOUNT }, { beforeAccount });
+      await page.goto(url);
+      await page.getByRole('button', { name: 'החשבון' }).click();
+      await page.getByRole('button', { name: 'התנתקות' }).click();
+      const signIn = page.getByRole('button', { name: 'התחברות' });
+      await signIn.waitFor();
+      const answered = page.waitForResponse((response) => response.url().endsWith('/me'));
+      beforeAccount.open();
+      await (await answered).finished();
+      await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      assert.equal(await signIn.isVisible(), true);
+      assert.equal(await page.evaluate(() => localStorage.getItem('live-video:account')), 'null');
+      await close();
+    },
+    'admin: an edit made while saving is still to be saved': async (name) => {
+      const beforeSave = gate();
+      const { page, world, close } = await visit(name, { account: ACCOUNT }, { beforeSave });
+      await page.goto(`${url}#/admin`);
+      await page.locator('ul li button[aria-expanded]').first().click();
+      const field = page.locator('ul li input').first();
+      const save = page.getByRole('button', { name: 'שמירה' });
+      await field.fill('שם אחד');
+      await save.click();
+      await field.fill('שם אחר');
+      const answered = page.waitForResponse((response) => response.url().endsWith('/channels'));
+      beforeSave.open();
+      await answered;
+      await page.getByText('שינוי אחד').waitFor();
+      await save.click();
+      await page.getByText('נשמר', { exact: true }).waitFor();
+      assert.deepEqual(
+        world.saves.map(([first]) => first.name),
+        ['שם אחד', 'שם אחר'],
+      );
+      await close();
+    },
+    'admin: a save that works clears the error before it': async (name) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT }, { saveStatus: 500 });
+      await page.goto(`${url}#/admin`);
+      await page.locator('ul li button[aria-expanded]').first().click();
+      await page.locator('ul li input').first().fill('שם אחד');
+      const save = page.getByRole('button', { name: 'שמירה' });
+      await save.click();
+      await page.getByRole('alert').waitFor();
+      world.saveStatus = null;
+      await save.click();
+      await page.getByText('נשמר', { exact: true }).waitFor();
+      assert.equal(await page.getByRole('alert').count(), 0);
+      await close();
+    },
+  };
+
+  // Each has a browser context of its own, so they run side by side.
+  const failures = [];
+  await Promise.all(
+    Object.entries(tests).map(async ([name, run]) => {
+      try {
+        await run(name);
+        console.log(`ok  ${name}`);
+      } catch (error) {
+        failures.push(name);
+        console.error(`FAILED  ${name}\n${error instanceof Error ? error.message : error}`);
+      }
+    }),
+  );
+
+  await browser.close();
+  await new Promise((resolve) => server.httpServer.close(resolve));
+  await rm(outDir, { recursive: true });
+  assert.deepEqual(problems, [], 'no page errors');
+  if (failures.length > 0) process.exit(1);
+  console.log('\nLive test passed.');
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

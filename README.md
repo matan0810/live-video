@@ -46,6 +46,7 @@ npm run dev
 | `npm run build`         | Type check, then build into `dist/`                             |
 | `npm run check`         | Types, ESLint, Prettier and unit tests; must pass before a push |
 | `npm run e2e`           | Browser smoke test (needs a prior `npm run build`)              |
+| `npm run e2e:live`      | Playback, account and admin tests, simulated stream and server  |
 | `npm run format`        | Rewrite files with Prettier                                     |
 | `npm run check:links`   | Check that every channel's stream answers (needs `API_URL`)     |
 | `npm run bump -- minor` | Prepare a release: version and CHANGELOG (see CLAUDE.md)        |
@@ -185,7 +186,7 @@ src/styles/                  design tokens and global styles
 worker/                      Cloudflare Worker: channel list, reports, admin API, streams
 scripts/                     link checker, KV setup, the published copy of the
                              list, version bump and release plan, past releases
-tests/e2e/                   browser smoke test
+tests/e2e/                   browser tests: the site alone (smoke), and with a simulated stream and server (live)
 tests/fixtures/              a sample channel list with made-up links
 .github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml,
                              check-links.yml

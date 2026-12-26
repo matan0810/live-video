@@ -11,6 +11,18 @@ breaking changes are major.
 - The start screen says what the site is.
 - The privacy page has new wording, and a link to it is at the foot of the site, in the about window, under every "Sign in with Google" button and in the report window.
 
+### Fixed
+- A paused channel stays paused when its stream fails and comes back, also after the sleep timer stopped it and while a recorded programme plays.
+- Editing the channel list in the admin area no longer restarts the channel viewers are watching.
+- Signing out right after the page opens no longer signs you back in.
+- A lost connection while the player was loading no longer leaves channels unplayable until a refresh.
+- Space presses the button you reached with the keyboard instead of pausing, and keys no longer switch channel behind an open window.
+- The site opens on the radio tab when your own station played last.
+- The ten-second skip is shown again after a visit to the radio, and the sleep timer's message goes away with a new channel.
+- A logo that was replaced shows its new picture after the next release.
+- Admin area: an edit made while saving is still offered to be saved, and an old error goes away after a save that works.
+- The daily link report, a public issue, no longer shows the channels' links; the admin area does.
+
 ## [2.22.0] - 2026-12-26
 
 ### Changed

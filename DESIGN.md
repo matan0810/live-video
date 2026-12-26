@@ -243,7 +243,10 @@ their auto-hiding, gestures and translated labels.
   the left or right half skips 10 seconds.
 - **Keyboard**: Space play/pause, M mute, F full screen, P picture in picture, ← / → 10
   seconds (on rewindable channels only), ↑ / ↓ previous / next channel, 1–9 the first nine channels of the open tab, T theatre mode,
-  R TV or radio, B TV mode, G channel guide, / search.
+  R TV or radio, B TV mode, G channel guide, / search. Space presses a button reached with the
+  keyboard; after a mouse click it stays play/pause. While a window is open the keys are its own.
+- **Paused stays paused**: a channel the viewer (or the sleep timer) paused is still loaded again
+  when its stream fails, but only the viewer starts it.
 - **Full screen** is the player's frame, so the site's overlays stay. On phones it turns the
   picture sideways where the browser allows.
 - **Channel guide.** Where the channel list is hidden (full screen, theatre and TV mode) the
@@ -391,7 +394,8 @@ At `#/admin`, a separate chunk viewers never download.
   the site, which open an issue; HEVC only is a limitation, listed without an issue. A radio station's plain audio stream
   counts as working when it answers with an audio type (its headers alone are read). Kan's
   hosts refuse anyone abroad and are listed as not checkable. Channels with no link are
-  listed apart. Each run is also saved to the Worker for the admin's status board.
+  listed apart. Each run is also saved to the Worker for the admin's status board, the only
+  place that shows the links: the issue is public, so it names channels without their links.
 
 ## 8. Addresses
 

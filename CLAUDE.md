@@ -77,8 +77,9 @@ If `master` has commits that `dev` lacks, stop and tell the owner; that should n
      list is tested against the full sample list (`tests/fixtures`), logic that reads other real
      data (a playlist) against the real data too.
    - A bug fix starts with a test that fails without the fix.
-   - Any UI change is checked in a real browser: `npm run build && npm run e2e` (extend
-     `tests/e2e/smoke.mjs` for new screens or flows), and look at screenshots: desktop
+   - Any UI change is checked in a real browser: `npm run build && npm run e2e` and
+     `npm run e2e:live` (extend `tests/e2e/smoke.mjs` for new screens or flows, `live.mjs` for
+     playback, the account and the admin area), and look at screenshots: desktop
      1280×800 and a 390px phone, no page errors, no sideways scroll, nothing blocked by the
      Content Security Policy (the smoke test fails on a violation).
    - Browser tests wait for a condition, never for a fixed time, and fail in seconds, not
@@ -174,7 +175,7 @@ request, and again on `master` before a deploy (`ci.yml` and `deploy.yml` both c
 | Job                                    | What it proves                                        |
 | -------------------------------------- | ----------------------------------------------------- |
 | Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check` |
-| Browser smoke test                     | `npm run e2e` in Chromium: desktop and phone          |
+| Browser smoke test                     | `npm run e2e` and `npm run e2e:live` in Chromium      |
 
 A new check belongs in `checks.yml`, so `dev` and `master` can never drift apart.
 
@@ -273,7 +274,7 @@ CHANGELOG alone always tells what is live.
 Dependabot opens at most two pull requests a month against `dev`: one with every npm
 update, one with every GitHub Actions update (`.github/dependabot.yml`). When the owner
 asks to handle them: read the changelog of each update, merge the pull request's branch
-into `dev` locally, run `npm run check` and `npm run e2e`, push `dev`, and note it in the
+into `dev` locally, run `npm run check`, `npm run e2e` and `npm run e2e:live`, push `dev`, and note it in the
 CHANGELOG if it matters to viewers. An update that breaks the build is not merged: add an
 `ignore` for it in `dependabot.yml` with the reason, and tell the owner. `playwright` is pinned to the version preinstalled in
 cloud sessions, so Dependabot ignores it; do not upgrade it alone.

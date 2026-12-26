@@ -18,6 +18,7 @@
     "worker:sample": "wrangler kv key put channels --path tests/fixtures/channels.json --binding KV --config worker/wrangler.jsonc --local",
     "worker:deploy": "wrangler deploy --config worker/wrangler.jsonc",
     "e2e": "node tests/e2e/smoke.mjs",
+    "e2e:live": "node tests/e2e/live.mjs",
     "bump": "node scripts/bump.ts"
   },
   "dependencies": {
