@@ -78,8 +78,8 @@ If `master` has commits that `dev` lacks, stop and tell the owner; that should n
      data (a playlist) against the real data too.
    - A bug fix starts with a test that fails without the fix.
    - Any UI change is checked in a real browser: `npm run build && npm run e2e` and
-     `npm run e2e:live` (extend `tests/e2e/smoke.mjs` for new screens or flows, `live.mjs` for
-     playback, the account and the admin area), and look at screenshots: desktop
+     `npm run e2e:live` and `npm run e2e:a11y` (extend `tests/e2e/smoke.mjs` for new screens or flows, `live.mjs` for
+     playback, the account and the admin area, `accessibility.mjs` for every new screen), and look at screenshots: desktop
      1280×800 and a 390px phone, no page errors, no sideways scroll, nothing blocked by the
      Content Security Policy (the smoke test fails on a violation).
    - Browser tests wait for a condition, never for a fixed time, and fail in seconds, not
@@ -128,7 +128,10 @@ when behaviour changed, pushed to `dev`, CI on `dev` green, owner told.
 
 ## 5. Security rules
 
-- Validate every value from a client on the Worker against a closed list; cap every length.
+- Validate every value from a client on the Worker against a closed list; cap every length;
+  refuse unknown fields (`onlyFields`). Limits live in `shared/limits.ts` and nowhere else.
+- Issues and workflow logs are public: an automatic one carries a dry signal or a count, never a
+  viewer's text, a channel's link, an address or an id.
 - Render viewer text as React text (`{note}`), never with `dangerouslySetInnerHTML`.
 - Every admin endpoint calls `requireAdmin` first, and has a test that it refuses
   unauthenticated requests.
@@ -172,10 +175,10 @@ OnAir's policy is a page of its own, `public/privacy.html`, not the page the own
 `.github/workflows/checks.yml`, on every push to `dev` (and any working branch), every pull
 request, and again on `master` before a deploy (`ci.yml` and `deploy.yml` both call it):
 
-| Job                                    | What it proves                                        |
-| -------------------------------------- | ----------------------------------------------------- |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check` |
-| Browser smoke test                     | `npm run e2e` and `npm run e2e:live` in Chromium      |
+| Job                                    | What it proves                                                       |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`                |
+| Browser tests                          | `npm run e2e`, `npm run e2e:live` and `npm run e2e:a11y` in Chromium |
 
 A new check belongs in `checks.yml`, so `dev` and `master` can never drift apart.
 
@@ -274,7 +277,7 @@ CHANGELOG alone always tells what is live.
 Dependabot opens at most two pull requests a month against `dev`: one with every npm
 update, one with every GitHub Actions update (`.github/dependabot.yml`). When the owner
 asks to handle them: read the changelog of each update, merge the pull request's branch
-into `dev` locally, run `npm run check`, `npm run e2e` and `npm run e2e:live`, push `dev`, and note it in the
+into `dev` locally, run `npm run check`, `npm run e2e`, `npm run e2e:live` and `npm run e2e:a11y`, push `dev`, and note it in the
 CHANGELOG if it matters to viewers. An update that breaks the build is not merged: add an
 `ignore` for it in `dependabot.yml` with the reason, and tell the owner. `playwright` is pinned to the version preinstalled in
 cloud sessions, so Dependabot ignores it; do not upgrade it alone.

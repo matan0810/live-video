@@ -26,7 +26,9 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   token. No name, no address, no picture: the first name crosses to the site sealed in the one-time
   code. The browser keeps the token, the first name, the account's code and whether it is an admin.
   Every ten minutes the Worker deletes what has had its time (`worker/src/cleanup.ts`): sign-ins
-  under way after 10 minutes, codes after 2, sessions after a year, accounts unused for 24 months.
+  under way after 10 minutes, codes after 2, sessions after a year, accounts unused for 8 years, except an admin's (`ADMIN_USERS`).
+- **Failures (D1):** how many requests a day failed through the server's own fault. A number per
+  day, for 30 days, with nothing of what was asked or by whom (`worker/src/failures.ts`).
 - **The key** of every keyed hash is the Worker secret `ACCOUNT_PEPPER`, made by the deploy once
   and never replaced: a new one would orphan every account. Without it the Worker refuses to sign
   anyone in.
@@ -41,6 +43,15 @@ Keys in each viewer's browser (`localStorage`), each parsed and checked when rea
 cast: `live-video:active-channel`, `:favorites`, `:custom-channels`, `:collapsed-sections`,
 `:language`, `:theme`, `:list-layout`, `:big-screen`, `:resume-age` (the setting), `:channel-list`, `:logo-tints`, `:resume`, `:multi-view`, and `:account` when signed in. While at Google, also `:sign-in`: the browser's one-time secret and where to return to.
 In `sessionStorage`, so gone with the tab: `:unsaved-channels`, an admin's edits to the channel list until they are saved.
+
+## What the public issues say
+
+The repository is public, and so is every issue and workflow log. The daily warnings
+(`scripts/warn.ts`) and the weekly check that the site is up (`scripts/uptime.ts`) say a dry signal
+only: a share of the free allowance, how many requests failed, how many reports came in, which
+part does not answer. New reports are counted by the names of their storage keys, which hold a
+time; the reports are not opened. No viewer's text, channel, address or id goes in, and the functions that write the
+words are handed numbers alone (`scripts/warnings.ts`).
 
 ## Hosts
 
@@ -78,7 +89,8 @@ change to the policy and a line here.
 - **Input:** channel lists and reports are validated on the Worker against the same rules
   as the site (`shared/`). Stream links must be https. Report text is length-limited and
   stripped of control and text-reordering characters, and is rendered as plain text.
-  Request bodies are size-capped.
+  Request bodies are size-capped, and a field the server does not know is refused. Every limit
+  is in `shared/limits.ts`; a refusal for asking too often says when to try again (`Retry-After`).
 - **On now:** thirty requests per address per minute, and only for a closed list of stations,
   so the Worker cannot be made to fetch an address of a caller's choosing.
 - **Reports:** three per address per minute. The limit writes nothing to KV, so a flood of
@@ -109,6 +121,8 @@ change to the policy and a line here.
 | A forged or replayed Google sign-in, or a link with another person's code | State, nonce and PKCE; issuer, audience and expiry checked; a two-minute code tied to the browser's secret  | unit (`googleSignIn.test.ts`)                                                |
 | The database read by someone else                                         | Only keyed hashes and times; the key is not in it                                                           | unit (`googleSignIn.test.ts`: nothing kept in clear)                         |
 | A flood of reports                                                        | Three per address per minute, counted without writing to KV                                                 | unit (`index.test.ts`)                                                       |
+| A request with fields of its own, or one too large                        | Unknown fields and oversized bodies refused; the answer does not repeat what was sent                       | unit (`index.test.ts`, `limits.test.ts`)                                     |
+| Something private in a public issue                                       | The warnings are made of numbers alone; no address or id in the log                                         | unit (`warnings.test.ts`)                                                    |
 | The Worker used to fetch any address                                      | "On now" takes a station id from a closed list; the addresses are in the code or the admin's list           | unit (`index.test.ts`, `nowPlaying.test.ts`)                                 |
 | Hostile text in a feed or a stream                                        | Read as plain text, cleaned and shown as React text; recordings must be https                               | unit (`xmlText.test.ts`, `episodes.test.ts`)                                 |
 | The Worker used to fetch arbitrary pages                                  | Admin only, https only, time, size and daily browser limits                                                 | unit (`index.test.ts`: link finder)                                          |

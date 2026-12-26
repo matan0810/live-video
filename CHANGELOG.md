@@ -7,12 +7,19 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Added
+- For the owner: a daily warning when the server nears what is free, has failures or gets new reports, and a weekly check that the site is up. Each opens an issue with numbers alone.
+
 ### Changed
 - The start screen says what the site is.
 - The privacy page has new wording, and a link to it is at the foot of the site, in the about window, under every "Sign in with Google" button and in the report window.
+- An account is deleted after 8 years without use, instead of 24 months, and the account menu says so. An admin's account stays.
+- Names of unavailable channels, the red buttons and the small red text are easier to read.
 - The report window looks like the other windows, with an X in the corner.
 
 ### Fixed
+- The wall of logos no longer makes the page wider than a small phone where a channel's note is long.
+- Screen readers hear how many channels a closed section holds, and find the admin area's main part.
 - A paused channel stays paused when its stream fails and comes back, also after the sleep timer stopped it and while a recorded programme plays.
 - Editing the channel list in the admin area no longer restarts the channel viewers are watching.
 - Signing out right after the page opens no longer signs you back in.

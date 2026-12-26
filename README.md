@@ -47,6 +47,7 @@ npm run dev
 | `npm run check`         | Types, ESLint, Prettier and unit tests; must pass before a push |
 | `npm run e2e`           | Browser smoke test (needs a prior `npm run build`)              |
 | `npm run e2e:live`      | Playback, account and admin tests, simulated stream and server  |
+| `npm run e2e:a11y`      | Every screen against axe-core's accessibility rules             |
 | `npm run format`        | Rewrite files with Prettier                                     |
 | `npm run check:links`   | Check that every channel's stream answers (needs `API_URL`)     |
 | `npm run bump -- minor` | Prepare a release: version and CHANGELOG (see CLAUDE.md)        |
@@ -103,8 +104,8 @@ is not deployed until its address is set (step 6). It runs on Cloudflare's free 
 2. Copy the **Account ID** (on the account home page, or in the Workers & Pages sidebar).
 3. Create an account API token (not a user token): **Manage account** → **Account API
    tokens** → **Create Token**, a custom one named as the repository, on the entire account,
-   with **Workers → Admin**, **Workers KV Storage → Edit**, **D1 → Edit** and **Browser Run →
-   Edit**. Copy it; it is shown once. After the first deploy lower Workers to **Editor**,
+   with **Workers → Admin**, **Workers KV Storage → Edit**, **D1 → Edit**, **Browser Run →
+   Edit** and **Account Analytics → Read** (for the daily warnings). Copy it; it is shown once. After the first deploy lower Workers to **Editor**,
    which updates the Worker but cannot create or delete one.
 4. In the GitHub repository: **Settings** → **Secrets and variables** → **Actions** →
    **Secrets** → **New repository secret**, twice:
@@ -164,6 +165,17 @@ check runs from your own browser and covers them. With the Cloudflare secrets se
 same ones the Worker's deploy uses), each run is also saved to the Worker's KV and shown
 on the admin area's status board.
 
+## Warnings and the check that the site is up
+
+`.github/workflows/warnings.yml` runs `scripts/warn.ts` daily: use of Cloudflare's free plan,
+failures of the server and new reports. `.github/workflows/uptime.yml` runs `scripts/uptime.ts`
+weekly. Each opens an issue only when there is something to say. What they may say is in
+[SECURITY.md](SECURITY.md); the rules are in [DESIGN.md](DESIGN.md), section 10.
+
+The day's use needs **Account Analytics → Read** on the API token: Cloudflare → **Manage
+account** → **Account API tokens** → the token → **Edit**. Without it the run says so and checks
+the rest.
+
 ## Layout
 
 ```
@@ -184,12 +196,13 @@ src/admin/                   the admin area (a separate chunk, loaded only at #/
 src/api/                     client for the Worker API
 src/styles/                  design tokens and global styles
 worker/                      Cloudflare Worker: channel list, reports, admin API, streams
-scripts/                     link checker, KV setup, the published copy of the
+scripts/                     link checker, daily warnings, weekly uptime check, KV setup, the published copy of the
                              list, version bump and release plan, past releases
-tests/e2e/                   browser tests: the site alone (smoke), and with a simulated stream and server (live)
+tests/e2e/                   browser tests: the site alone (smoke), with a simulated stream and server (live),
+                             and every screen against axe-core's rules (accessibility)
 tests/fixtures/              a sample channel list with made-up links
 .github/workflows/           checks.yml (shared), ci.yml, deploy.yml, deploy-worker.yml,
-                             check-links.yml
+                             check-links.yml, warnings.yml, uptime.yml
 ```
 
 ## Branches

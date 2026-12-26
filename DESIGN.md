@@ -22,12 +22,12 @@ Quiet and made for watching: the video is the brightest thing on the page.
 
 - **Colour.** Near-black surfaces, light text, and one accent, red `#ff4654`
   (`--color-accent` in `src/styles/global.css`), used for "live", the active channel, the
-  timeline's fill and primary buttons. Nothing else is red: a marked favourite's star is amber
+  timeline's fill and, a shade darker (`--color-accent-fill`), primary buttons. Nothing else is red: a marked favourite's star is amber
   (`--color-favorite`).
 - **Light and dark.** The look follows the device (light or dark) unless the viewer picks
   one in the settings; the choice is kept on the device and applied before the first paint.
-  The light look has the same tokens with light values (accent `#e0313f`, a darker red that
-  reads on white). The player and the multi-view grid stay dark in both
+  The light look has the same tokens with light values (accent `#cf2636`, a darker red that
+  reads on every light surface). The player and the multi-view grid stay dark in both
   (`data-surface="dark"`): pictures look best on black, and its controls are drawn over
   video. The shadow around the player follows the page; on a phone, where the video runs
   edge to edge, there is none.
@@ -40,6 +40,10 @@ Quiet and made for watching: the video is the brightest thing on the page.
   asks this of the home page of a site that signs in with it), and offers four channels to start from, one tap away: the
   favourites, then the leading channels in the interface's language, only ones with a link
   (`src/channels/startPicks.ts`).
+- **Readable by everyone.** Every text has a contrast of at least 4.5 to 1 with what is behind it,
+  in both looks; a channel that is unavailable has a dimmed logo and a muted name, never a faint one.
+  `npm run e2e:a11y` holds every screen to this and to the rest of axe-core's rules, down to a
+  window 320px wide.
 - **Type.** Heebo (variable), bundled with the site: no font host.
 - **Channel tiles.** A logo sits on a light card tinted with the logo's own main colour
   (`src/channels/logoTint.ts`), so the list is not a column of white squares; a channel
@@ -419,10 +423,17 @@ and are never touched.
 
 A Cloudflare Worker (`worker/`) holds the channel list, reports and the admin API.
 
-- Per-minute limits by Cloudflare's rate limiter, which stores nothing: signing in 5,
-  reports 3, link searches 10, songs on now 30. If the limiter is slow or down, requests go
+- Every limit, how large, how often and how long, is in `shared/limits.ts`. Per-minute ones are
+  held by Cloudflare's rate limiter, which stores nothing. A refusal says when to try again
+  (`Retry-After`), and a field the server does not know is refused. If the limiter is slow or down, requests go
   through rather than hang.
 - Each report is its own entry and expires after 90 days.
+- An account nobody used for 8 years is deleted, except an admin's; the account menu says so.
+- `GET /health` answers that the Worker, its database and the channel list are there. A weekly
+  workflow asks it and the site, and opens an issue when either is down.
+- A daily workflow warns the owner by an issue: a day past 50% or 80% of what Cloudflare gives
+  for free, failures of the server, new reports. Numbers alone, because issues are public
+  (SECURITY.md); on an ordinary day it is silent, and nothing is told twice while its issue is open.
 - One log line per request (method, path, status, duration) and errors; never addresses,
   tokens or bodies.
 - Some browsers' tracker blocking refuses `workers.dev` addresses: on those, reports and
