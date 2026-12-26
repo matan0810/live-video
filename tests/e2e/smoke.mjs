@@ -4,8 +4,8 @@
 //   npm run build && npm run e2e
 //
 // Streams are not reachable from CI, so every request that leaves localhost is refused.
-// That makes the "channel unavailable" path deterministic; real playback, rewind and the
-// admin area (which needs the Worker) are checked by hand, as CLAUDE.md describes.
+// That makes the "channel unavailable" path deterministic; playback, the account and the
+// admin area are tested in live.mjs, against a simulated stream and Worker.
 
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -629,10 +629,31 @@ async function main() {
   await off.reload();
   await off.waitForFunction(() => navigator.serviceWorker.controller !== null);
   // Let the logos on screen load once and be saved before going offline.
-  await off.waitForFunction(async () => {
-    const saved = await (await caches.open('onair-v1')).keys();
-    return saved.some((request) => request.url.includes('/logos/'));
+  // (waitForFunction does not wait for a promise, so the asking is repeated from here.)
+  const untilSaved = async (what, isRight) => {
+    for (const deadline = Date.now() + 10_000; ;) {
+      const saved = await off.evaluate(async () =>
+        (await (await caches.open('onair-v1')).keys()).map((request) => request.url),
+      );
+      if (isRight(saved)) return;
+      assert.ok(Date.now() < deadline, what);
+    }
+  };
+  await untilSaved('logos are saved', (urls) => urls.some((one) => one.includes('/logos/')));
+  // A release may replace a logo's file, so the logos kept from another one go.
+  await off.evaluate(async () => {
+    const cache = await caches.open('onair-v1');
+    await cache.put(`${location.pathname}logos/old.svg`, new Response('old'));
+    const page = '<div id="root"></div><script src="/live-video/assets/old.js"></script>';
+    await cache.put(location.pathname, new Response(page));
   });
+  await off.reload();
+  await untilSaved(
+    'a new release drops the old logos',
+    (urls) => !urls.some((one) => one.endsWith('old.svg')),
+  );
+  await off.reload();
+  await untilSaved('and saves its own', (urls) => urls.some((one) => one.includes('/logos/')));
   await off.goto(`${url}privacy.html`);
   await off.getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
   await off.goto(url);

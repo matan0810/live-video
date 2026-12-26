@@ -7,7 +7,8 @@
 //   release shows on the next visit; otherwise the saved copy is used.
 // - Files in assets/ carry a hash of their content in the name and never change, so a
 //   saved copy is always right. Those the page loads later (the video library, the admin
-//   area) and channel logos are saved the first time they are used.
+//   area) and channel logos are saved the first time they are used, and dropped with the
+//   release they came with.
 // - A page is saved only if it really is the site (it has the app's root element and
 //   script), so an error page from the host never replaces it.
 
@@ -20,6 +21,8 @@ const PAGE = SCOPE;
 const EXTRAS = ['favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'].map(
   (file) => SCOPE + file,
 );
+// What a new release may change.
+const REPLACED = [`${SCOPE}assets/`, `${SCOPE}logos/`];
 const PAGE_WAIT_MS = 2500;
 // Servers mark files as varying by headers such as Origin, which differ between how a file
 // was saved and how the page asks for it (a module script sends an Origin). The saved
@@ -42,7 +45,7 @@ function isSitePage(html) {
 }
 
 // Save a fresh page with everything it needs. When a release changes the page's own
-// files, drop the saved assets of the old release.
+// files, drop the saved assets of the old release, and the logos, which it may have replaced.
 async function savePage(response, html) {
   const cache = await caches.open(CACHE);
   const assets = assetsOf(html);
@@ -50,7 +53,8 @@ async function savePage(response, html) {
   const isNewRelease = !previous || assetsOf(await previous.text()).join() !== assets.join();
   if (isNewRelease) {
     for (const request of await cache.keys()) {
-      if (new URL(request.url).pathname.startsWith(`${SCOPE}assets/`)) await cache.delete(request);
+      const { pathname } = new URL(request.url);
+      if (REPLACED.some((folder) => pathname.startsWith(folder))) await cache.delete(request);
     }
   }
   await cache.addAll([...EXTRAS, ...assets]);
