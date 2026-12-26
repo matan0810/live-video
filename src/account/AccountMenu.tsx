@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { ADMIN_HASH } from '../adminHash';
-import { AdminIcon, PrivacyIcon, SignOutIcon, TrashIcon } from '../components/icons';
+import { AdminIcon, PersonIcon, PrivacyIcon, SignOutIcon, TrashIcon } from '../components/icons';
 import { useDismiss } from '../hooks/useDismiss';
 import { useI18n } from '../i18n/context';
 import type { SignedIn } from './account';
@@ -23,7 +23,8 @@ export function AccountMenu({ account }: { account: SignedIn }) {
     rootRef,
     useCallback(() => setIsOpen(false), []),
   );
-  const initial = [...account.name][0]?.toUpperCase();
+  // Google may give no name.
+  const initial = [...account.name][0]?.toUpperCase() ?? <PersonIcon />;
   const isInAdminArea = window.location.hash.startsWith(ADMIN_HASH);
 
   return (

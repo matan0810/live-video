@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ApiError,
   deleteAccount as requestDeletion,
@@ -47,24 +47,31 @@ export function AccountProvider({ finished, children }: AccountProviderProps) {
     };
   }, [session, setAccount]);
 
-  // On each visit: whether they are still an admin, and whether the session still holds.
+  const token = account?.token;
+  const currentToken = useRef(token);
+  useEffect(() => {
+    currentToken.current = token;
+  }, [token]);
+
+  // On each visit: whether they are still an admin, and whether the session still holds. An
+  // answer that comes after they signed out is about nobody.
   useEffect(() => {
     if (!kept) return;
     let isCancelled = false;
+    const isCurrent = () => !isCancelled && currentToken.current === kept.token;
     fetchAccount(kept.token)
       .then((current) => {
-        if (!isCancelled) setAccount({ ...kept, ...current });
+        if (isCurrent()) setAccount({ ...kept, ...current });
       })
       .catch((error: unknown) => {
         const isRefused = error instanceof ApiError && error.status === 401;
-        if (!isCancelled && isRefused) setAccount(null);
+        if (isRefused && isCurrent()) setAccount(null);
       });
     return () => {
       isCancelled = true;
     };
   }, [kept, setAccount]);
 
-  const token = account?.token;
   const signOut = useCallback(() => {
     // This browser forgets the session whether or not the server can be told now.
     if (token) endSession(token).catch(() => undefined);
