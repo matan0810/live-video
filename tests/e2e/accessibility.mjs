@@ -125,7 +125,14 @@ const SCREENS = {
   },
 };
 const SIGNED_OUT_SCREENS = {
-  'the start, signed out': SCREENS['the start'],
+  'the privacy page': async (page) => {
+    await page.goto(`${page.url()}privacy.html`);
+    await page.locator('main h1').first().waitFor();
+  },
+  'the start, signed out': async (page) => {
+    await page.goBack();
+    await page.locator('nav li').first().waitFor();
+  },
   'the admin area, signed out': async (page) => {
     await page.goto(`${page.url().split('#')[0]}#/admin`);
     await page.locator('main h1').waitFor();

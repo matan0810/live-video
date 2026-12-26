@@ -19,7 +19,7 @@ breaking changes are major.
 
 ### Fixed
 - The wall of logos no longer makes the page wider than a small phone where a channel's note is long.
-- Screen readers hear how many channels a closed section holds, and find the admin area's main part.
+- Screen readers hear how many channels a closed section holds, and find the main part of the admin area and of the privacy page.
 - A paused channel stays paused when its stream fails and comes back, also after the sleep timer stopped it and while a recorded programme plays.
 - Editing the channel list in the admin area no longer restarts the channel viewers are watching.
 - Signing out right after the page opens no longer signs you back in.
