@@ -36,7 +36,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
   under the picture on a phone. It never touches the picture. A black and white logo has no
   glow, and neither does multi-view. A radio station's card takes the same colour.
 - **Start screen.** The site returns to the channel last watched by itself, so the empty
-  player is seen on a first visit. It offers four channels to start from, one tap away: the
+  player is seen on a first visit. It says what the site is, in the about window's words (Google
+  asks this of the home page of a site that signs in with it), and offers four channels to start from, one tap away: the
   favourites, then the leading channels in the interface's language, only ones with a link
   (`src/channels/startPicks.ts`).
 - **Type.** Heebo (variable), bundled with the site: no font host.

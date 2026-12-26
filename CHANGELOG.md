@@ -8,6 +8,7 @@ breaking changes are major.
 ## [Unreleased]
 
 ### Changed
+- The start screen says what the site is.
 - The privacy page has new wording, and a link to it is at the foot of the site, in the about window, under every "Sign in with Google" button and in the report window.
 
 ## [2.22.0] - 2026-12-26

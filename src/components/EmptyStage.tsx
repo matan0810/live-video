@@ -14,7 +14,7 @@ interface EmptyStageProps {
   startsFocused: boolean;
 }
 
-/** Before a channel was ever chosen: a question, and a few channels as an answer. */
+/** Before a channel was ever chosen: a question, what the site is, and a few channels to start. */
 export function EmptyStage({ picks, onSelect, startsFocused }: EmptyStageProps) {
   const { t, language } = useI18n();
   const listRef = useRef<HTMLUListElement>(null);
@@ -24,7 +24,7 @@ export function EmptyStage({ picks, onSelect, startsFocused }: EmptyStageProps) 
   return (
     <div className={styles.empty}>
       <strong className={styles.title}>{t.emptyTitle}</strong>
-      <span className={styles.hint}>{t.emptyHint}</span>
+      <p className={styles.intro}>{t.aboutIntro}</p>
       <ul
         ref={listRef}
         className={styles.picks}

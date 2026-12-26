@@ -76,7 +76,6 @@ export const ru: Strings = {
   listFailed: 'Список каналов не загрузился',
   listFailedHint: 'Проверьте подключение к интернету и попробуйте ещё раз',
   emptyTitle: 'Что посмотрим?',
-  emptyHint: 'Выберите канал из списка, чтобы начать просмотр',
   playingNow: 'Сейчас играет',
   unavailable: 'Сейчас недоступен',
   limits: {

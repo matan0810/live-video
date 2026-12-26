@@ -20,7 +20,10 @@
   font-weight: 700;
 }
 
-.hint {
+.intro {
+  max-width: 34rem;
+  margin: 0;
+  text-wrap: balance;
   color: var(--color-text-muted);
 }
 
@@ -91,7 +94,7 @@
     font-size: 1.25rem;
   }
 
-  .hint {
+  .intro {
     font-size: 0.875rem;
   }
 

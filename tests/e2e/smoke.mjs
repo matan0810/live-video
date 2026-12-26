@@ -76,12 +76,13 @@ async function main() {
   await desktop.getByRole('button', { name: 'על האתר' }).click();
   await desktop.getByText(`גרסה ${version}`, { exact: true }).waitFor();
   await desktop.keyboard.press('Escape');
-  await desktop.getByText('בחרו ערוץ מהרשימה').waitFor();
   const policy = await desktop
     .locator('meta[http-equiv="Content-Security-Policy"]')
     .getAttribute('content');
   assert.match(policy ?? '', /default-src 'none'/, 'the page carries its CSP');
   assert.match(policy ?? '', /require-trusted-types-for 'script'/, 'with Trusted Types');
+  // What the site is, on the page itself and not only in the about window.
+  await desktop.locator('main').getByText('כל ערוצי החדשות').waitFor();
   const picks = desktop.getByRole('list', { name: 'מה רואים עכשיו?' }).getByRole('button');
   assert.equal(await picks.count(), 4, 'a few channels to start from');
   step('desktop: channel list, empty state, version and the CSP');

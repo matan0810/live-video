@@ -64,7 +64,6 @@ export const fr: Strings = {
   listFailed: 'La liste des chaînes ne s’est pas chargée',
   listFailedHint: 'Vérifiez la connexion à Internet et réessayez',
   emptyTitle: 'On regarde quoi ?',
-  emptyHint: 'Choisissez une chaîne dans la liste pour commencer',
   playingNow: 'En lecture',
   unavailable: 'Indisponible pour le moment',
   limits: {
@@ -199,7 +198,7 @@ export const fr: Strings = {
   about: 'À propos du site',
   aboutTitle: 'Bienvenue sur OnAir',
   aboutIntro:
-    'Toutes les chaînes d’info et les radios en direct sur une seule page. Sans inscription, sans publicité, sans chercher sur dix sites : choisissez une chaîne, elle joue déjà.',
+    'Toutes les chaînes d’info et les radios en direct sur une seule page. Sans inscription, sans publicité, sans chercher sur dix sites\u00A0: choisissez une chaîne, elle joue déjà.',
   aboutTips: [
     'L’étoile à côté d’une chaîne la place en haut de la liste.',
     'On peut revenir en arrière sur les chaînes qui gardent leurs dernières minutes, et le site retient où vous vous êtes arrêté.',

@@ -89,7 +89,6 @@ const he = {
   listFailed: 'רשימת הערוצים לא נטענה',
   listFailedHint: 'בדקו את החיבור לאינטרנט ונסו שוב',
   emptyTitle: 'מה רואים עכשיו?',
-  emptyHint: 'בחרו ערוץ מהרשימה כדי להתחיל לצפות',
   playingNow: 'מנגן עכשיו',
   unavailable: 'לא זמין כרגע',
   limits: {
@@ -327,7 +326,6 @@ const en: Strings = {
   listFailed: 'The channel list did not load',
   listFailedHint: 'Check your internet connection and try again',
   emptyTitle: 'What’s on?',
-  emptyHint: 'Pick a channel from the list to start watching',
   playingNow: 'Playing now',
   unavailable: 'Unavailable right now',
   limits: {
