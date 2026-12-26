@@ -34,12 +34,15 @@
   text-align: start;
 }
 
-.card[data-unavailable='true'] .tile,
-.card[data-unavailable='true'] .name {
+/* An unavailable channel is dimmed, its name still readable (contrast of 4.5 and up). */
+.card[data-unavailable='true'] .tile {
   opacity: 0.45;
 }
 
-/* Dimmed with the name when the channel is unavailable. */
+.card[data-unavailable='true'] .name {
+  color: var(--color-text-muted);
+}
+
 .tile {
   transition: opacity var(--transition);
 }
@@ -66,7 +69,7 @@
 }
 
 .card[data-active='true'] .state {
-  color: var(--color-accent);
+  color: color-mix(in srgb, var(--color-accent) 70%, var(--color-text));
 }
 
 .actions {

@@ -10,6 +10,8 @@
   --color-text: #f2f4f7;
   --color-text-muted: #9aa3b2;
   --color-accent: #ff4654;
+  /* Behind white text: dark enough to read it (a contrast of 4.5). */
+  --color-accent-fill: #d92b39;
   --color-accent-soft: rgb(255 70 84 / 14%);
   /* Works only in part (a channel's limits): amber, never the accent's red. */
   --color-warning: #f0a43a;
@@ -34,8 +36,9 @@
   --color-border-strong: #c3cad4;
   --color-text: #14171c;
   --color-text-muted: #5b6472;
-  --color-accent: #e0313f;
-  --color-accent-soft: rgb(224 49 63 / 12%);
+  --color-accent: #cf2636;
+  --color-accent-fill: #cf2636;
+  --color-accent-soft: rgb(207 38 54 / 12%);
   --color-warning: #a86200;
   --color-favorite: #c98500;
   --color-success: #1d8a5b;
@@ -55,8 +58,9 @@
     --color-border-strong: #c3cad4;
     --color-text: #14171c;
     --color-text-muted: #5b6472;
-    --color-accent: #e0313f;
-    --color-accent-soft: rgb(224 49 63 / 12%);
+    --color-accent: #cf2636;
+    --color-accent-fill: #cf2636;
+    --color-accent-soft: rgb(207 38 54 / 12%);
     --color-warning: #a86200;
     --color-favorite: #c98500;
     --color-success: #1d8a5b;

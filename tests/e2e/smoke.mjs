@@ -233,17 +233,20 @@ async function main() {
   );
   step('desktop: favourites come first, with an amber star');
 
-  const arabic = desktop.getByRole('button', { name: 'קיפול: ערבית' });
+  const arabic = desktop.getByRole('button', { name: /^ערבית/, expanded: true });
   await arabic.click();
-  await desktop.getByRole('button', { name: 'הרחבה: ערבית' }).getByText('10 ערוצים').waitFor();
+  await desktop
+    .getByRole('button', { name: /^ערבית/, expanded: false })
+    .getByText('10 ערוצים')
+    .waitFor();
   assert.equal(await desktop.locator('#section-arabic').isHidden(), true);
   await desktop.reload();
   assert.equal(await desktop.locator('#section-arabic').isHidden(), true, 'folding is remembered');
-  await desktop.getByRole('button', { name: 'הרחבה: ערבית' }).click();
+  await desktop.getByRole('button', { name: /^ערבית/, expanded: false }).click();
   assert.equal(await desktop.locator('#section-arabic').isVisible(), true);
   // A language's own section starts folded; opening it is remembered too.
   assert.equal(await desktop.locator('#section-language-ru').isHidden(), true);
-  await desktop.getByRole('button', { name: 'הרחבה: רוסית' }).click();
+  await desktop.getByRole('button', { name: /^רוסית/, expanded: false }).click();
   await desktop.reload();
   await desktop.locator('#section-language-ru').getByText('Настоящее Время').waitFor();
   // One button folds everything, and then opens everything.
@@ -252,7 +255,7 @@ async function main() {
   assert.equal(await openSections.count(), 0, 'all folded');
   await desktop.getByRole('button', { name: 'פתיחת כל הקטגוריות' }).click();
   assert.equal(await desktop.locator('nav button[aria-expanded="false"]').count(), 0, 'all open');
-  await desktop.getByRole('button', { name: 'קיפול: רוסית' }).click();
+  await desktop.getByRole('button', { name: /^רוסית/, expanded: true }).click();
   step('desktop: sections fold and unfold, and it is remembered');
 
   assert.equal(

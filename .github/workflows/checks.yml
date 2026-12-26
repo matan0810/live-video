@@ -31,7 +31,7 @@ jobs:
       - run: npm run check
 
   browser:
-    name: Browser smoke test (desktop and phone)
+    name: Browser tests (desktop and phone)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -47,3 +47,4 @@ jobs:
       - run: npm run build
       - run: npm run e2e
       - run: npm run e2e:live
+      - run: npm run e2e:a11y

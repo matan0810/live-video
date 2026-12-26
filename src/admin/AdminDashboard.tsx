@@ -51,7 +51,7 @@ export function AdminDashboard({
   };
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.heading}>ניהול</h1>
         <div className={styles.actions}>
@@ -114,6 +114,6 @@ export function AdminDashboard({
           <StreamSearch />
         </>
       )}
-    </div>
+    </main>
   );
 }

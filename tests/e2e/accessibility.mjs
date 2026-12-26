@@ -1,0 +1,233 @@
+// Accessibility test: axe-core's rules (contrast, names, roles, headings, landmarks) on every
+// screen, in both themes, from a desktop to the smallest phone; and that no screen is wider
+// than the window. It builds the site for itself, with a simulated Worker, so it reaches the
+// account and the admin area too. A new screen gets a line in SCREENS or ADMIN_SCREENS.
+//
+//   npm run e2e:a11y
+
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { build, preview } from 'vite';
+
+const AXE = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const CHANNELS = JSON.parse(
+  await readFile(new URL('../fixtures/channels.json', import.meta.url), 'utf8'),
+);
+const SAVED_AT = '2026-12-01T00:00:00.000Z';
+const ACCOUNT = { token: 't'.repeat(43), name: 'Dana', code: 'aaaa-bbbb-cccc', isAdmin: true };
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': '*',
+  'Access-Control-Allow-Methods': '*',
+};
+const REPORT = {
+  id: '9999999999999-00000000-0000-4000-8000-000000000000',
+  createdAt: SAVED_AT,
+  channelId: CHANNELS[0].id,
+  channelName: CHANNELS[0].name,
+  reason: 'not-working',
+  note: 'נתקע אחרי דקה',
+};
+/** A daily check with links in every state. */
+const STATES = ['ok', 'limited', 'problems', 'down', 'abroad'];
+const STATUS = {
+  checkedAt: SAVED_AT,
+  from: 'השרת',
+  channels: CHANNELS.map((channel, index) => ({
+    id: channel.id,
+    name: channel.name,
+    sources: channel.sources.map((source, at) => ({
+      url: source,
+      state: STATES[(index + at) % STATES.length],
+      detail: 'HTTP 404',
+      problems: [],
+    })),
+  })),
+};
+const ANSWERS = {
+  '/channels': { channels: CHANNELS, savedAt: SAVED_AT },
+  '/me': { code: ACCOUNT.code, isAdmin: true },
+  '/admin/reports': { reports: [REPORT] },
+  '/admin/link-status': { status: STATUS },
+};
+
+/** The report button's name, in each language of the test. */
+const REPORT_NAME = /^(דיווח|Report|Signaler|Сообщить)/;
+
+const MULTI_VIEW_NAME = /^(צפייה מרובה|Multi-|Несколько)/;
+const MULTI_VIEW_EXIT_NAME = /^(חזרה לערוץ|Back to one|Revenir|Вернуться)/;
+
+const dialog = (page) => page.locator('dialog[open]');
+const closeDialog = async (page) => {
+  await page.keyboard.press('Escape');
+  await dialog(page).waitFor({ state: 'detached' });
+};
+const openAccountMenu = async (page) => {
+  await page.locator('header button[aria-expanded]').click();
+  await page.locator('header [role="group"]').waitFor();
+};
+
+/** What opens each screen, from the one before it. */
+const SCREENS = {
+  'the start': (page) => page.locator('nav li').first().waitFor(),
+  'the radio tab': async (page) => {
+    await page.getByRole('tab').nth(1).click();
+    await page.locator('nav li').first().waitFor();
+  },
+  'the wall of logos': async (page) => {
+    await page.evaluate(() => localStorage.setItem('live-video:list-layout', '"logos"'));
+    await page.reload();
+    await page.locator('nav [data-layout="logos"]').first().waitFor();
+  },
+  'a channel that is unavailable': async (page) => {
+    await page.evaluate(() => localStorage.setItem('live-video:list-layout', '"rows"'));
+    await page.reload();
+    await page.locator('nav li button').first().click();
+    await page.getByRole('alert').first().waitFor();
+  },
+  'the report window': async (page) => {
+    await page.getByRole('button', { name: REPORT_NAME }).first().click();
+    await dialog(page).locator('textarea').waitFor();
+  },
+  'the settings': async (page) => {
+    await closeDialog(page);
+    await page.locator('header button').nth(1).click();
+    await dialog(page).waitFor();
+  },
+  'the about window': async (page) => {
+    await closeDialog(page);
+    await page.locator('header button').first().click();
+    await dialog(page).waitFor();
+  },
+  'several channels at once': async (page) => {
+    await closeDialog(page);
+    await page.getByRole('button', { name: MULTI_VIEW_NAME }).first().click();
+    await page.locator('nav li button').nth(2).click();
+    await page.getByRole('button', { name: MULTI_VIEW_EXIT_NAME }).first().waitFor();
+  },
+  'TV mode': async (page) => {
+    await page.getByRole('button', { name: MULTI_VIEW_EXIT_NAME }).first().click();
+    await page.keyboard.press('b');
+    await page.locator('html[data-big-screen]').waitFor();
+  },
+  'the account menu': async (page) => {
+    await page.keyboard.press('b');
+    await page.locator('html:not([data-big-screen])').waitFor();
+    await openAccountMenu(page);
+  },
+  'deleting the account': async (page) => {
+    await page.locator('header [role="group"] button').last().click();
+    await dialog(page).locator('input').waitFor();
+  },
+};
+const SIGNED_OUT_SCREENS = {
+  'the start, signed out': SCREENS['the start'],
+  'the admin area, signed out': async (page) => {
+    await page.goto(`${page.url().split('#')[0]}#/admin`);
+    await page.locator('main h1').waitFor();
+  },
+};
+const ADMIN_SCREENS = {
+  'the admin area': async (page) => {
+    await page.goto(`${page.url().split('#')[0]}#/admin`);
+    await page.locator('ul li button[aria-expanded]').first().waitFor();
+  },
+  'the admin area, a channel open': async (page) => {
+    await page.locator('ul li button[aria-expanded]').first().click();
+    await page.locator('ul li input').first().waitFor();
+  },
+};
+
+async function main() {
+  const outDir = await mkdtemp(join(tmpdir(), 'onair-a11y-'));
+  process.env.VITE_API_URL = 'https://api.example';
+  await build({ logLevel: 'silent', build: { outDir, emptyOutDir: true } });
+  const server = await preview({ build: { outDir }, preview: { port: 0 }, logLevel: 'silent' });
+  const url = server.resolvedUrls.local[0];
+  const browser = await chromium.launch();
+  const problems = [];
+
+  /** Notes every rule the page breaks as it stands. */
+  const check = async (page, where) => {
+    // Run by the test tool, not by the page: the page's own policy allows no such script.
+    await page.evaluate(`${AXE};0`);
+    const broken = await page.evaluate(async () => {
+      const { violations } = await window.axe.run(document, { resultTypes: ['violations'] });
+      return violations.flatMap(({ id, nodes }) =>
+        nodes.map((node) => `${id}: ${node.target.join(' ')} (${node.any[0]?.message ?? ''})`),
+      );
+    });
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    if (extra > 0) broken.push(`${extra}px wider than the window`);
+    problems.push(...broken.map((problem) => `${where}: ${problem}`));
+  };
+
+  const visit = async (width, colorScheme, locale, screens, account = ACCOUNT) => {
+    const tag = `${width}px ${colorScheme} ${locale}`;
+    const context = await browser.newContext({
+      viewport: { width, height: 800 },
+      colorScheme,
+      locale,
+      // Contrast is measured on the final colours, not halfway through a fade.
+      reducedMotion: 'reduce',
+      serviceWorkers: 'block',
+    });
+    await context.route(
+      (target) => target.hostname !== 'localhost',
+      (route) => {
+        if (route.request().method() === 'OPTIONS')
+          return route.fulfill({ status: 204, headers: CORS });
+        const json = ANSWERS[new URL(route.request().url()).pathname];
+        return json ? route.fulfill({ json, headers: CORS }) : route.abort();
+      },
+    );
+    await context.addInitScript((signedIn) => {
+      if (signedIn) localStorage.setItem('live-video:account', JSON.stringify(signedIn));
+    }, account);
+    const page = await context.newPage();
+    page.setDefaultTimeout(10_000);
+    page.on('pageerror', (error) => problems.push(`${tag}: ${error.message}`));
+    await page.goto(url);
+    for (const [name, open] of Object.entries(screens)) {
+      try {
+        await open(page);
+      } catch (error) {
+        throw new Error(`${tag}, ${name}: ${error.message}`, { cause: error });
+      }
+      await check(page, `${tag}, ${name}`);
+    }
+    await context.close();
+    console.log(`ok  ${tag}: ${Object.keys(screens).length} screens`);
+  };
+
+  await Promise.all([
+    visit(1280, 'dark', 'he-IL', SCREENS),
+    visit(1280, 'light', 'en-US', SCREENS),
+    visit(390, 'light', 'he-IL', SCREENS),
+    visit(360, 'dark', 'ru-RU', SCREENS),
+    visit(320, 'light', 'fr-FR', SCREENS),
+    // The admin area is in Hebrew alone.
+    visit(1280, 'light', 'he-IL', ADMIN_SCREENS),
+    visit(390, 'dark', 'he-IL', ADMIN_SCREENS),
+    visit(320, 'light', 'he-IL', ADMIN_SCREENS),
+    visit(320, 'dark', 'he-IL', SIGNED_OUT_SCREENS, null),
+    visit(1280, 'light', 'he-IL', SIGNED_OUT_SCREENS, null),
+  ]);
+
+  await browser.close();
+  await new Promise((resolve) => server.httpServer.close(resolve));
+  await rm(outDir, { recursive: true });
+  assert.deepEqual([...new Set(problems)], [], 'every screen passes');
+  console.log('\nAccessibility test passed.');
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

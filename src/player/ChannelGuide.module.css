@@ -72,8 +72,12 @@
   height: 72%;
 }
 
-.channel[data-unavailable='true'] {
+.channel[data-unavailable='true'] .tile {
   opacity: 0.45;
+}
+
+.channel[data-unavailable='true'] .name {
+  color: var(--color-text-muted);
 }
 
 .channel[aria-pressed='true'] .tile {
@@ -88,7 +92,6 @@
 /* Where the remote is: white and a little larger, to be seen from across the room. */
 .channel:focus-visible {
   outline: none;
-  opacity: 1;
 }
 
 .channel:focus-visible .tile {

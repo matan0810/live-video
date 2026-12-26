@@ -46,8 +46,12 @@
   background: var(--color-accent-soft);
 }
 
-.channel[data-unavailable='true'] {
+.channel[data-unavailable='true'] .tile {
   opacity: 0.45;
+}
+
+.channel[data-unavailable='true'] .name {
+  color: var(--color-text-muted);
 }
 
 .tile {

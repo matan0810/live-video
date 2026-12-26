@@ -31,21 +31,21 @@ export default function AdminPage() {
   }
   if (!API_URL) {
     return (
-      <div className={styles.login}>
+      <main className={styles.login}>
         <h1 className={styles.heading}>הניהול לא פעיל</h1>
         <p className={styles.muted}>האתר נבנה בלי כתובת API.</p>
-      </div>
+      </main>
     );
   }
   if (isFinishing) {
     return (
-      <div className={styles.login} role="status">
-        מתחבר…
-      </div>
+      <main className={styles.login}>
+        <p role="status">מתחבר…</p>
+      </main>
     );
   }
   return (
-    <div className={styles.login}>
+    <main className={styles.login}>
       <h1 className={styles.heading}>ניהול</h1>
       {account && (
         <p className={styles.error} role="alert">
@@ -59,6 +59,6 @@ export default function AdminPage() {
       <a className={styles.muted} href={import.meta.env.BASE_URL}>
         חזרה לאתר
       </a>
-    </div>
+    </main>
   );
 }
