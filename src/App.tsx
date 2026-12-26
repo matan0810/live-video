@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from 'react';
-import { isRadio } from './channels/isRadio';
 import type { CatalogChannel, Channel } from './channels';
 import { startPicks } from './channels/startPicks';
 import type { ChannelKind } from './channels/channelKinds';
@@ -8,7 +7,7 @@ import { BigScreenBar } from './components/BigScreenBar';
 import { ChannelPanel } from './components/ChannelPanel';
 import { EmptyStage } from './components/EmptyStage';
 import { PrivacyLink } from './components/PrivacyLink';
-import { PlayerActions } from './components/PlayerActions';
+import { Stage } from './components/Stage';
 import { useActiveChannel } from './hooks/useActiveChannel';
 import { useChannelChoice } from './hooks/useChannelChoice';
 import { useChannelLists } from './hooks/useChannelLists';
@@ -21,8 +20,6 @@ import { useMediaQuery } from './hooks/useMediaQuery';
 import { useUnavailableChannels } from './hooks/useUnavailableChannels';
 import { useI18n } from './i18n/context';
 import { MAX_CHANNELS_NARROW, MAX_CHANNELS_WIDE } from './multiview/multiView';
-import { MultiViewGrid } from './multiview/MultiViewGrid';
-import { Player } from './player/Player';
 import styles from './App.module.css';
 
 interface AppProps {
@@ -50,8 +47,8 @@ export function App({ catalogChannels }: AppProps) {
   const { orderedChannels, tab } = lists;
   const activeChannel = orderedChannels.find((channel) => channel.id === activeChannelId) ?? null;
   const maxTiles = useMediaQuery('(min-width: 600px)') ? MAX_CHANNELS_WIDE : MAX_CHANNELS_NARROW;
-  const { multiView, currentChannelId, neighbours, chooseChannel, selectByOffset } =
-    useChannelChoice(orderedChannels, activeChannelId, selectChannel, maxTiles);
+  const choice = useChannelChoice(orderedChannels, activeChannelId, selectChannel, maxTiles);
+  const { chooseChannel } = choice;
   const { unavailableChannelIds, handleStatusChange } = useUnavailableChannels(orderedChannels);
   const tabChannels = lists.tabSections.flatMap((section) => section.channels);
   /** The open tab's channels, for the views that stand in for the list. */
@@ -80,7 +77,7 @@ export function App({ catalogChannels }: AppProps) {
   useChannelShortcuts({
     channels: tabChannels,
     onChoose: chooseChannel,
-    onStep: selectByOffset,
+    onStep: choice.selectByOffset,
     onToggleTheater: toggleTheater,
     onToggleTab: () => lists.changeTab(tab === 'tv' ? 'radio' : 'tv'),
     onToggleBigScreen: () => settings.onBigScreen(!isBigScreen),
@@ -97,52 +94,29 @@ export function App({ catalogChannels }: AppProps) {
 
       <main className={styles.main} data-theater={isTheaterMode}>
         <section className={styles.stage} aria-label={t.player}>
-          {multiView.view ? (
-            <MultiViewGrid
-              view={multiView.view}
-              channels={orderedChannels}
-              maxChannels={maxTiles}
-              onFocus={multiView.focus}
-              onExpand={(channelId) => {
-                multiView.exit();
-                selectChannel(channelId);
-              }}
-              onRemove={multiView.remove}
-              onExit={() => {
-                selectChannel(multiView.view?.focusedId ?? activeChannelId);
-                multiView.exit();
-              }}
-              onStatusChange={handleStatusChange}
-            />
-          ) : activeChannel ? (
-            <Player
-              channel={activeChannel}
-              onStatusChange={handleStatusChange}
-              isListHidden={isTheaterMode || isBigScreen}
-              neighbours={neighbours}
-              guide={guide}
-              onStep={selectByOffset}
-              isTheaterMode={isTheaterMode}
-              onToggleTheater={toggleTheater}
-              resumeMaxAgeMs={resumeMaxAgeMs(settings.resume)}
-              actions={
-                <PlayerActions
-                  channel={activeChannel}
-                  canMultiView={!isRadio(activeChannel)}
-                  isFavorite={favoriteIds.includes(activeChannel.id)}
-                  onToggleFavorite={toggleFavorite}
-                  onStartMultiView={() => multiView.start(activeChannel.id)}
-                />
-              }
-            />
-          ) : (
-            <EmptyStage
-              picks={startPicks(lists.tabSections, language, unavailableChannelIds)}
-              onSelect={chooseChannel}
-              startsFocused={isBigScreen}
-            />
-          )}
-          {isBigScreen && !multiView.view && (
+          <Stage
+            channels={orderedChannels}
+            activeChannelId={activeChannelId}
+            choice={choice}
+            onSelect={selectChannel}
+            onStatusChange={handleStatusChange}
+            maxTiles={maxTiles}
+            guide={guide}
+            isListHidden={isTheaterMode || isBigScreen}
+            isTheaterMode={isTheaterMode}
+            onToggleTheater={toggleTheater}
+            resumeMaxAgeMs={resumeMaxAgeMs(settings.resume)}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={toggleFavorite}
+            empty={
+              <EmptyStage
+                picks={startPicks(lists.tabSections, language, unavailableChannelIds)}
+                onSelect={chooseChannel}
+                startsFocused={isBigScreen}
+              />
+            }
+          />
+          {isBigScreen && !choice.multiView.view && (
             <BigScreenBar {...guide} activeChannelId={activeChannel?.id ?? null} />
           )}
         </section>
@@ -151,7 +125,7 @@ export function App({ catalogChannels }: AppProps) {
           <ChannelPanel
             lists={lists}
             layout={settings.listLayout}
-            activeChannelId={currentChannelId}
+            activeChannelId={choice.currentChannelId}
             unavailableChannelIds={unavailableChannelIds}
             favoriteIds={favoriteIds}
             searchRef={searchRef}
