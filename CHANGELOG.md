@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.22.0] - 2026-12-26
+
 ### Changed
 - The account is a small menu under your initial: the code with a copy button, the admin area for an admin, privacy, signing out and deleting the account. The admin area has the same menu.
 - Deleting the account says what goes and what stays, and asks for a typed word. Afterwards the site says that it was deleted.
