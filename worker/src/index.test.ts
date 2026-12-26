@@ -430,6 +430,25 @@ describe('reports', () => {
   });
 });
 
+describe('an answer', () => {
+  it('to an admin is never kept by the browser', async () => {
+    const token = await signIn();
+    for (const path of ['/admin/reports', '/admin/link-status', '/admin/log']) {
+      const response = await call('GET', path, { token });
+      expect(response.headers.get('Cache-Control')).toBe('no-store');
+    }
+    const saved = await call('PUT', '/admin/channels', { body: { channels: [channel] }, token });
+    expect(saved.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('may be kept for a moment only where it is the same for everyone', async () => {
+    const list = await call('GET', '/channels');
+    expect(list.headers.get('Cache-Control')).toBe('public, max-age=60');
+    const refused = await call('GET', '/admin/reports');
+    expect(refused.headers.get('Cache-Control')).toBe('no-store');
+  });
+});
+
 describe('the admin log', () => {
   it('says what was done, newest first, and nothing of who or of a report', async () => {
     const token = await signIn();

@@ -26,5 +26,5 @@ export async function countFailure(env: Env, now = Date.now()) {
 export async function health(env: Env, listKey: string) {
   await first(env.DB.prepare('SELECT COUNT(*) AS n FROM failures'));
   if ((await env.KV.get(listKey)) === null) throw new Error('There is no channel list');
-  return json({ ok: true }, 200, { 'Cache-Control': 'no-store' });
+  return json({ ok: true });
 }

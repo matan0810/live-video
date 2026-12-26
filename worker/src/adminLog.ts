@@ -46,7 +46,5 @@ export async function readLog(request: Request, env: Env) {
   )
     .bind(LOG.shown)
     .all();
-  return json({ log: results.map(parseLogEntry).filter((entry) => entry !== null) }, 200, {
-    'Cache-Control': 'no-store',
-  });
+  return json({ log: results.map(parseLogEntry).filter((entry) => entry !== null) });
 }

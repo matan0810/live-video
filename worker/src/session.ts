@@ -59,9 +59,7 @@ export async function startSession(request: Request, env: Env) {
     .bind(await keyed(env, token), row.user, now, now + SESSION_MS)
     .run();
   const name = (await unseal(env, code, sealed)) ?? '';
-  return json({ token, name, ...describeAccount(env, row.user) }, 200, {
-    'Cache-Control': 'no-store',
-  });
+  return json({ token, name, ...describeAccount(env, row.user) });
 }
 
 function bearer(request: Request) {

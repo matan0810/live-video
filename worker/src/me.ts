@@ -6,9 +6,7 @@ import type { Sql, Statement, Value } from './sql';
 
 /** GET /me: the account's code, and whether it is an admin now. */
 export async function readMe(request: Request, env: Env) {
-  return json(describeAccount(env, await requireUser(request, env)), 200, {
-    'Cache-Control': 'no-store',
-  });
+  return json(describeAccount(env, await requireUser(request, env)));
 }
 
 /** DELETE /me: the account and everything it has, on every device. */
