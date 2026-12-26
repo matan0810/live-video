@@ -3,6 +3,7 @@ import type Hls from 'hls.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isHlsSource, resolveStreamUrl } from '../../shared/channels/sources';
 import { UNSUPPORTED_FORMAT } from './codecSupport';
+import { loadHls } from './loadHls';
 import { nativeLiveWindow, rangePairs, type LiveWindow } from './liveWindow';
 import { WATCHED_MAX_SECONDS } from './watchedPart';
 import { networkRetryDelay, RestartBudget, StallWatch } from './recovery';
@@ -20,19 +21,6 @@ const WATCH_INTERVAL_MS = 2000;
 /** More restarts than this within the window and the source is considered broken. */
 const MAX_RESTARTS = 2;
 const RESTART_WINDOW_MS = 5 * 60_000;
-
-// hls.js is most of the site's weight; it loads after the page shows, and only once.
-let hlsModule: Promise<typeof Hls> | null = null;
-function loadHls() {
-  hlsModule ??= import('hls.js')
-    .then((module) => module.default)
-    .catch((error: unknown) => {
-      // The network dropped while it loaded: the next attempt asks again.
-      hlsModule = null;
-      throw error;
-    });
-  return hlsModule;
-}
 
 function hasMediaSource() {
   return 'MediaSource' in window || 'ManagedMediaSource' in window;
