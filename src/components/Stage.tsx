@@ -6,6 +6,7 @@ import { MultiViewGrid } from '../multiview/MultiViewGrid';
 import type { GuideChannels } from '../player/ChannelGuide';
 import { Player } from '../player/Player';
 import type { PlayerStatus } from '../player/playerStatus';
+import { useCounted } from '../usage/useCounted';
 import { PlayerActions } from './PlayerActions';
 
 interface StageProps {
@@ -45,6 +46,7 @@ export function Stage({
 }: StageProps) {
   const { multiView, neighbours, selectByOffset } = choice;
   const { view } = multiView;
+  useCounted('multi-view', view !== null);
   const channel = channels.find(({ id }) => id === activeChannelId);
 
   if (view) {

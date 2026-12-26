@@ -4,6 +4,7 @@ import { displayName } from '../channels/displayName';
 import { isRadio } from '../channels/isRadio';
 import { isAppleMobile } from '../device';
 import { useI18n } from '../i18n/context';
+import { useCounted } from '../usage/useCounted';
 import { UNSUPPORTED_FORMAT } from './codecSupport';
 import type { PlayerStatus } from './playerStatus';
 import { useAutoPictureInPicture } from './useAutoPictureInPicture';
@@ -48,6 +49,8 @@ export function usePlayback({
     pause,
     onStep,
   });
+  useCounted(radio ? 'radio' : 'tv', status === 'playing');
+  useCounted('recording', station.episodes.isActive);
   const menu = usePlayerMenu(videoRef, hlsRef, channel.id, dvr, station.pauseAll);
   useAutoPictureInPicture(videoRef, !radio && status === 'playing');
   // Not on iPhones and iPads: playing on with the screen locked is not sure there once the

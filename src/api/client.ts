@@ -5,8 +5,10 @@ import { parseLinkStatus } from '../../shared/linkStatus';
 import { isRecord } from '../../shared/isRecord';
 import { parseNowPlaying } from '../../shared/nowPlaying';
 import type { ReportInput } from '../../shared/reports';
+import { parseSiteMessage, type MessageInput } from '../../shared/siteMessage';
+import type { Use } from '../../shared/usage';
 import { parseSavedList, type SavedList } from '../../shared/channels/savedList';
-import { parseExtractedLinks, parseLog, parseReports } from './responses';
+import { parseExtractedLinks, parseLog, parseReports, parseUses } from './responses';
 
 export type { BrowserOutcome, ExtractedLinks } from './responses';
 
@@ -92,6 +94,26 @@ export async function submitReport(report: ReportInput) {
   await request('/reports', { method: 'POST', body: report });
 }
 
+/** Tells that something was used, and nothing of who or of which channel (src/usage). */
+export async function sendUse(use: Use) {
+  await request('/uses', { method: 'POST', body: { use } });
+}
+
+const messageIn = (data: unknown) => (isRecord(data) ? parseSiteMessage(data.message) : null);
+
+/** The admin's message to every viewer, or null. */
+export async function fetchMessage({ fresh = false } = {}) {
+  return messageIn(await request('/message', fresh ? { cache: 'no-cache' } : {}));
+}
+
+export async function saveMessage(token: string, body: MessageInput) {
+  return messageIn(await request('/admin/message', { method: 'PUT', body, token }));
+}
+
+export async function removeMessage(token: string) {
+  return messageIn(await request('/admin/message', { method: 'DELETE', token }));
+}
+
 /** What a station plays now; null when it does not say. */
 export async function fetchNowPlaying(stationId: string) {
   return parseNowPlaying(await request(`/now-playing/${encodeURIComponent(stationId)}`));
@@ -146,6 +168,11 @@ export async function deleteReport(token: string, reportId: string) {
 /** What was done in the admin area, newest first. */
 export async function fetchAdminLog(token: string) {
   return expect(await request('/admin/log', { token }), parseLog);
+}
+
+/** On how many devices the site was used, in sums. */
+export async function fetchUses(token: string) {
+  return expect(await request('/admin/uses', { token }), parseUses);
 }
 
 /** Asks the Worker to find stream links on a web page (and the players it embeds). */

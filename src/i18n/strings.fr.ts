@@ -147,6 +147,7 @@ export const fr: Strings = {
   send: 'Envoyer',
   sending: 'Envoi…',
   cancel: 'Annuler',
+  siteMessage: 'Message du site',
   close: 'Fermer',
   multiView: 'Multi-écran',
   multiViewExit: 'Revenir à une seule chaîne',

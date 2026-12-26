@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DAY_MS, FAILURE_DAYS } from '../../shared/limits';
+import { DAY_MS, FAILURE_DAYS, MESSAGE, USE } from '../../shared/limits';
 import { signedIn } from '../test/account';
 import { testDatabase } from '../test/sqlite';
 import { cleanUp } from './cleanup';
@@ -85,6 +85,7 @@ beforeEach(() => {
     REPORT_LIMITER: createFakeLimiter(3),
     EXTRACT_LIMITER: createFakeLimiter(10),
     NOW_PLAYING_LIMITER: createFakeLimiter(2),
+    USE_LIMITER: createFakeLimiter(30),
   };
 });
 
@@ -246,6 +247,9 @@ describe('admin endpoints', () => {
     ['GET', '/admin/reports'],
     ['GET', '/admin/link-status'],
     ['GET', '/admin/log'],
+    ['GET', '/admin/uses'],
+    ['PUT', '/admin/message'],
+    ['DELETE', '/admin/message'],
     ['POST', '/admin/extract'],
     ['DELETE', '/admin/reports/some-id'],
   ])('%s %s requires an admin', async (method, path) => {
@@ -475,6 +479,99 @@ describe('the admin log', () => {
     const token = await signIn();
     await call('PUT', '/admin/channels', { body: { channels: [] }, token });
     expect(await (await call('GET', '/admin/log', { token })).json()).toEqual({ log: [] });
+  });
+});
+
+describe('counting use', () => {
+  const rows = () =>
+    (env.DB as ReturnType<typeof testDatabase>).raw.prepare('SELECT * FROM uses').all();
+
+  it('keeps a sum for each day and thing, and no place for anything else', async () => {
+    for (let device = 0; device < 3; device += 1) {
+      expect((await call('POST', '/uses', { body: { use: 'radio' } })).status).toBe(204);
+    }
+    expect(rows()).toEqual([
+      { day: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), use: 'radio', devices: 3 },
+    ]);
+  });
+
+  it('refuses anything that is not on the list, a channel above all', async () => {
+    for (const body of [{ use: 'kan11' }, { use: 'tv', channelId: 'kan11' }, { use: ['tv'] }, {}]) {
+      expect((await call('POST', '/uses', { body })).status).toBe(400);
+    }
+    expect(rows()).toEqual([]);
+  });
+
+  it('stops writing at the limit of a day, without troubling the viewer', async () => {
+    await env.DB.prepare('INSERT INTO uses VALUES (?1, ?2, ?3)')
+      .bind(new Date().toISOString().slice(0, 10), 'visit', USE.perDay)
+      .run();
+    expect((await call('POST', '/uses', { body: { use: 'tv' } })).status).toBe(204);
+    expect((await call('POST', '/uses', { body: { use: 'visit' } })).status).toBe(204);
+    expect(rows()).toMatchObject([{ use: 'visit', devices: USE.perDay }]);
+  });
+
+  it('tells the admin the last week and month, and forgets after its time', async () => {
+    const token = await signIn();
+    const now = Date.now();
+    const add = (daysAgo: number) =>
+      env.DB.prepare('INSERT INTO uses VALUES (?1, ?2, 5)')
+        .bind(new Date(now - daysAgo * DAY_MS).toISOString().slice(0, 10), 'visit')
+        .run();
+    for (const daysAgo of [0, 6, 7, 29, 30]) await add(daysAgo);
+    const { uses } = (await (await call('GET', '/admin/uses', { token })).json()) as {
+      uses: unknown[];
+    };
+    expect(uses[0]).toEqual({ use: 'visit', week: 10, month: 20 });
+    expect(uses[1]).toEqual({ use: 'tv', week: 0, month: 0 });
+    await cleanUp(env, now + (USE.keepDays + 1) * DAY_MS);
+    expect(rows()).toEqual([]);
+  });
+});
+
+describe('the message to everyone', () => {
+  const message = { he: 'הלילה תחזוקה', en: 'Maintenance tonight', days: 1 };
+  const shown = async () => (await call('GET', '/message')).json();
+
+  it('is shown to everyone until its time is over or it is taken down', async () => {
+    expect(await shown()).toEqual({ message: null });
+    const token = await signIn();
+    expect((await call('PUT', '/admin/message', { body: message, token })).status).toBe(200);
+    expect(await shown()).toEqual({
+      message: { he: message.he, en: message.en, until: expect.any(Number) },
+    });
+    await call('PUT', '/admin/message', { body: { he: 'אחרת', en: null, days: 3 }, token });
+    expect(await shown()).toMatchObject({ message: { he: 'אחרת', en: null } });
+    await call('DELETE', '/admin/message', { token });
+    expect(await shown()).toEqual({ message: null });
+
+    await call('PUT', '/admin/message', { body: message, token });
+    await cleanUp(env, Date.now() + DAY_MS + 1000);
+    expect(await shown()).toEqual({ message: null });
+  });
+
+  it('is one clean line, for one of the offered times', async () => {
+    const token = await signIn();
+    const put = (body: unknown) => call('PUT', '/admin/message', { body, token });
+    for (const wrong of [
+      { ...message, he: ' ' },
+      { ...message, he: 'x'.repeat(MESSAGE.chars + 1) },
+      { ...message, days: 365 },
+      { ...message, until: 1 },
+      { ...message, en: 7 },
+    ]) {
+      expect((await put(wrong)).status).toBe(400);
+    }
+    await put({ ...message, he: 'שורה\nועוד\u202e' });
+    expect(await shown()).toMatchObject({ message: { he: 'שורה ועוד' } });
+  });
+
+  it('is in the log without its words', async () => {
+    const token = await signIn();
+    await call('PUT', '/admin/message', { body: message, token });
+    expect(await (await call('GET', '/admin/log', { token })).json()).toEqual({
+      log: [{ at: expect.any(Number), action: 'message-shown', subject: '' }],
+    });
   });
 });
 

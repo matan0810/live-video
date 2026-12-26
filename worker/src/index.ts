@@ -22,6 +22,8 @@ import {
   shortReportId,
 } from './reports';
 import { endSession, startSession } from './session';
+import { putMessage, readMessage, removeMessage } from './siteMessage';
+import { countUse, readUses } from './uses';
 
 async function createReport(request: Request, env: Env) {
   await enforceBurstLimit(request, env, env.REPORT_LIMITER, 'report');
@@ -78,6 +80,10 @@ function route(request: Request, env: Env): Promise<Response> {
         return health(env, KV_KEYS.channels);
       case 'GET /channels':
         return getChannels(env);
+      case 'GET /message':
+        return readMessage(env);
+      case 'POST /uses':
+        return countUse(request, env);
       case 'POST /reports':
         return createReport(request, env);
       case 'GET /auth/google':
@@ -96,6 +102,12 @@ function route(request: Request, env: Env): Promise<Response> {
         return listReports(request, env);
       case 'GET /admin/link-status':
         return getLinkStatus(request, env);
+      case 'PUT /admin/message':
+        return putMessage(request, env);
+      case 'DELETE /admin/message':
+        return removeMessage(request, env);
+      case 'GET /admin/uses':
+        return readUses(request, env);
       case 'GET /admin/log':
         return readLog(request, env);
       case 'POST /admin/extract':

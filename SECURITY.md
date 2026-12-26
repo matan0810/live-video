@@ -19,7 +19,7 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   workflow gets the Cloudflare secrets in its saving steps only, not in the step that
   fetches streams, and the admin area validates what it reads before showing it.
 - **Addresses:** the link finder's daily limit stores a keyed hash of the admin's address, for a
-  day. Per-minute limits (signing in, reports, link searches, songs on now) use Cloudflare's rate
+  day. Per-minute limits (signing in, reports, link searches, songs on now, counting use) use Cloudflare's rate
   limiter, which keeps a keyed hash in memory and stores nothing. Raw addresses are never stored.
 - **Accounts (Cloudflare D1, `worker/migrations/`):** for whoever signs in, the keyed hash of
   Google's id with when the account was made and last used, and the keyed hash of each session's
@@ -29,8 +29,15 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   under way after 10 minutes, codes after 2, sessions after a year, accounts unused for 8 years, except an admin's (`ADMIN_USERS`).
 - **Failures (D1):** how many requests a day failed through the server's own fault. A number per
   day, for 30 days, with nothing of what was asked or by whom (`worker/src/failures.ts`).
+- **Use (D1, table `uses`):** for each day and each thing in `USES` (`shared/usage.ts`), how many
+  devices. The site sends the thing's name alone, with no session, and never a channel; the server
+  adds one to the day's sum and keeps nothing else. 400 days; read by admins only. Deleting an
+  account changes nothing in it. Not sent by an admin's browser, or by one that asks not to be
+  followed (`src/usage/`).
+- **The admin's message to everyone (D1, table `site_message`):** its words and when it ends; public,
+  and deleted when its time is over or an admin takes it down.
 - **The admin log (D1):** when, what and to what: a channel's name, or the first eight characters
-  of a handled report's random id. No account, name or address, by the owner's decision, so
+  of a handled report's random id; a message put up or taken down is noted without its words. No account, name or address, by the owner's decision, so
   deleting an account changes nothing in it. A year or 1,000 lines; read by admins only
   (`worker/src/adminLog.ts`).
 - **The key** of every keyed hash is the Worker secret `ACCOUNT_PEPPER`, made by the deploy once
@@ -45,7 +52,7 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
 
 Keys in each viewer's browser (`localStorage`), each parsed and checked when read back, never
 cast: `live-video:active-channel`, `:favorites`, `:custom-channels`, `:collapsed-sections`,
-`:language`, `:theme`, `:list-layout`, `:big-screen`, `:resume-age` (the setting), `:channel-list`, `:logo-tints`, `:resume`, `:multi-view`, and `:account` when signed in. While at Google, also `:sign-in`: the browser's one-time secret and where to return to.
+`:language`, `:theme`, `:list-layout`, `:big-screen`, `:resume-age` (the setting), `:channel-list`, `:logo-tints`, `:resume`, `:multi-view`, `:counted` (which things this device already told today, to tell each once), `:closed-message` (the end time of the message the viewer closed), and `:account` when signed in. While at Google, also `:sign-in`: the browser's one-time secret and where to return to.
 In `sessionStorage`, so gone with the tab: `:unsaved-channels`, an admin's edits to the channel list until they are saved.
 
 ## What the public issues say
@@ -63,7 +70,7 @@ words are handed numbers alone (`scripts/warnings.ts`).
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------- |
 | `matan0810.github.io`                                           | The site itself (GitHub Pages)                                                                 | every viewer                    |
 | `accounts.google.com`, `oauth2.googleapis.com`                  | Signing in: the page the viewer goes to, and the Worker's question who signed in               | viewers who sign in, the Worker |
-| The Worker (`live-video-api…workers.dev`)                       | The channel list, reports, the admin API                                                       | every viewer                    |
+| The Worker (`live-video-api…workers.dev`)                       | The channel list, the message to everyone, reports, counting use, the admin API                | every viewer                    |
 | Stream hosts (any https)                                        | The channels' video and the radio stations' audio; viewers can add channels of their own       | every viewer                    |
 | `mass.mako.co.il`                                               | A playback ticket for `mako:` links (N12)                                                      | those watching                  |
 | `www.omnycontent.com`, `traffic.omny.fm` and its delivery hosts | Stations' recorded programmes: the feeds when the list is opened, the audio when one is played | viewers who open them           |
@@ -90,8 +97,8 @@ change to the policy and a line here.
   else's code signs nobody in. Five starts and five tries per address per minute.
 - **Sessions** are random tokens, kept on the server as keyed hashes. Signing out ends one there,
   and deleting the account ends all of them.
-- **Answers** of the Worker may not be kept by the browser (`no-store`), except the two that are
-  the same for everyone: the channel list and the song on now.
+- **Answers** of the Worker may not be kept by the browser (`no-store`), except the three that are
+  the same for everyone: the channel list, the song on now and the message.
 - **Input:** channel lists and reports are validated on the Worker against the same rules
   as the site (`shared/`). Stream links must be https. Report text is length-limited and
   stripped of control and text-reordering characters, and is rendered as plain text.
@@ -118,25 +125,27 @@ change to the policy and a line here.
 
 ## Threats and what answers them
 
-| Threat                                                                    | Answer                                                                                                      | Checked by                                                                   |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Script injection (XSS)                                                    | Viewer and channel text rendered as React text; CSP allows only the site's scripts; Trusted Types on        | e2e: CSP present, no violations; unit (`trustedTypes.test.ts`)               |
-| A forged or stolen session                                                | Random tokens kept as keyed hashes; ended by signing out or deleting the account; a year at most            | unit (`googleSignIn.test.ts`; `index.test.ts`: every admin endpoint refuses) |
-| A viewer reaching the admin area                                          | The list of admins is checked on the Worker on every request, never taken from the site                     | unit (`index.test.ts`, `googleSignIn.test.ts`)                               |
-| A malicious channel list or report                                        | Validated against closed lists, lengths capped, links https only                                            | unit (`parseChannels.test.ts`, `reports.test.ts`, `index.test.ts`)           |
-| A forged or replayed Google sign-in, or a link with another person's code | State, nonce and PKCE; issuer, audience and expiry checked; a two-minute code tied to the browser's secret  | unit (`googleSignIn.test.ts`)                                                |
-| The database read by someone else                                         | Only keyed hashes and times; the key is not in it                                                           | unit (`googleSignIn.test.ts`: nothing kept in clear)                         |
-| A flood of reports                                                        | Three per address per minute, counted without writing to KV                                                 | unit (`index.test.ts`)                                                       |
-| A request with fields of its own, or one too large                        | Unknown fields and oversized bodies refused; the answer does not repeat what was sent                       | unit (`index.test.ts`, `limits.test.ts`)                                     |
-| Something private in a public issue                                       | The warnings are made of numbers alone; no address or id in the log                                         | unit (`warnings.test.ts`)                                                    |
-| The Worker used to fetch any address                                      | "On now" takes a station id from a closed list; the addresses are in the code or the admin's list           | unit (`index.test.ts`, `nowPlaying.test.ts`)                                 |
-| Hostile text in a feed or a stream                                        | Read as plain text, cleaned and shown as React text; recordings must be https                               | unit (`xmlText.test.ts`, `episodes.test.ts`)                                 |
-| The Worker used to fetch arbitrary pages                                  | Admin only, https only, time, size and daily browser limits                                                 | unit (`index.test.ts`: link finder)                                          |
-| Tampered data on the device or from the API                               | Parsed and checked; a bad value means the default                                                           | unit (`customChannels`, `resumePositions`, `linkStatus`, `savedList` tests)  |
-| A logo that runs script                                                   | Every logo file is a real image; an SVG has no scripts or outside references                                | unit (`scripts/logoFiles.test.ts`)                                           |
-| A compromised dependency                                                  | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts (`.npmrc`)                 | CI                                                                           |
-| A compromised workflow step                                               | Least permissions per workflow; checkouts keep no token; Cloudflare secrets only in the steps that use them | review                                                                       |
-| A forged release                                                          | Releases only from the deploy workflow; version, commit and date checked                                    | unit (`scripts/changelog.test.ts`)                                           |
+| Threat                                                                    | Answer                                                                                                                                         | Checked by                                                                   |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Script injection (XSS)                                                    | Viewer and channel text rendered as React text; CSP allows only the site's scripts; Trusted Types on                                           | e2e: CSP present, no violations; unit (`trustedTypes.test.ts`)               |
+| A forged or stolen session                                                | Random tokens kept as keyed hashes; ended by signing out or deleting the account; a year at most                                               | unit (`googleSignIn.test.ts`; `index.test.ts`: every admin endpoint refuses) |
+| A viewer reaching the admin area                                          | The list of admins is checked on the Worker on every request, never taken from the site                                                        | unit (`index.test.ts`, `googleSignIn.test.ts`)                               |
+| A malicious channel list or report                                        | Validated against closed lists, lengths capped, links https only                                                                               | unit (`parseChannels.test.ts`, `reports.test.ts`, `index.test.ts`)           |
+| A forged or replayed Google sign-in, or a link with another person's code | State, nonce and PKCE; issuer, audience and expiry checked; a two-minute code tied to the browser's secret                                     | unit (`googleSignIn.test.ts`)                                                |
+| The database read by someone else                                         | Only keyed hashes and times; the key is not in it                                                                                              | unit (`googleSignIn.test.ts`: nothing kept in clear)                         |
+| A flood of reports                                                        | Three per address per minute, counted without writing to KV                                                                                    | unit (`index.test.ts`)                                                       |
+| A flood of counted uses                                                   | Thirty per address per minute, and a daily limit for everyone past which nothing is written; the sums can be inflated, so they are an estimate | unit (`index.test.ts`)                                                       |
+| Learning from the counts who watched what                                 | Sums by day of a closed list, with no channel, account, address or device in the request's body or the table                                   | unit (`index.test.ts`); e2e (`live.mjs`)                                     |
+| A request with fields of its own, or one too large                        | Unknown fields and oversized bodies refused; the answer does not repeat what was sent                                                          | unit (`index.test.ts`, `limits.test.ts`)                                     |
+| Something private in a public issue                                       | The warnings are made of numbers alone; no address or id in the log                                                                            | unit (`warnings.test.ts`)                                                    |
+| The Worker used to fetch any address                                      | "On now" takes a station id from a closed list; the addresses are in the code or the admin's list                                              | unit (`index.test.ts`, `nowPlaying.test.ts`)                                 |
+| Hostile text in a feed or a stream                                        | Read as plain text, cleaned and shown as React text; recordings must be https                                                                  | unit (`xmlText.test.ts`, `episodes.test.ts`)                                 |
+| The Worker used to fetch arbitrary pages                                  | Admin only, https only, time, size and daily browser limits                                                                                    | unit (`index.test.ts`: link finder)                                          |
+| Tampered data on the device or from the API                               | Parsed and checked; a bad value means the default                                                                                              | unit (`customChannels`, `resumePositions`, `linkStatus`, `savedList` tests)  |
+| A logo that runs script                                                   | Every logo file is a real image; an SVG has no scripts or outside references                                                                   | unit (`scripts/logoFiles.test.ts`)                                           |
+| A compromised dependency                                                  | Few runtime dependencies; `npm audit` blocks high advisories; no install scripts (`.npmrc`)                                                    | CI                                                                           |
+| A compromised workflow step                                               | Least permissions per workflow; checkouts keep no token; Cloudflare secrets only in the steps that use them                                    | review                                                                       |
+| A forged release                                                          | Releases only from the deploy workflow; version, commit and date checked                                                                       | unit (`scripts/changelog.test.ts`)                                           |
 
 Downloads: the site offers none, so file-name and CSV-formula rules do not apply.
 

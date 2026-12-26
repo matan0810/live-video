@@ -1,4 +1,11 @@
-import { CODE_MS, DAY_MS, FAILURE_DAYS, IDLE_ACCOUNT_MS, SIGN_IN_MS } from '../../shared/limits';
+import {
+  CODE_MS,
+  DAY_MS,
+  FAILURE_DAYS,
+  IDLE_ACCOUNT_MS,
+  SIGN_IN_MS,
+  USE,
+} from '../../shared/limits';
 import { forgetOldLines } from './adminLog';
 import { adminCodes } from './admins';
 import type { Env } from './env';
@@ -18,6 +25,8 @@ export async function cleanUp(env: Env, now = Date.now()) {
     sql.prepare('DELETE FROM sign_ins WHERE created_at < ?1').bind(now - SIGN_IN_MS),
     sql.prepare('DELETE FROM sign_in_codes WHERE created_at < ?1').bind(now - CODE_MS),
     sql.prepare('DELETE FROM failures WHERE day < ?1').bind(dayOf(now - FAILURE_DAYS * DAY_MS)),
+    sql.prepare('DELETE FROM uses WHERE day < ?1').bind(dayOf(now - USE.keepDays * DAY_MS)),
+    sql.prepare('DELETE FROM site_message WHERE until < ?1').bind(now),
     forgetOldLines(sql, now),
     ...forgetUsers(
       sql,

@@ -14,6 +14,8 @@ export const BODY_BYTES = {
   signIn: KB,
   channels: 256 * KB,
   linkSearch: KB,
+  message: 2 * KB,
+  use: 256,
 } as const;
 
 /** Cloudflare's rate limiters allow one address this many requests in a minute. */
@@ -23,6 +25,7 @@ export const PER_MINUTE = {
   REPORT_LIMITER: 3,
   EXTRACT_LIMITER: 10,
   NOW_PLAYING_LIMITER: 30,
+  USE_LIMITER: 30,
 } as const;
 
 /** Link searches in a real browser: ten free minutes a day, at about 25 seconds a search. */
@@ -56,3 +59,9 @@ export const FAILURE_DAYS = 30;
 
 /** The admin log: how long and how many lines it keeps, shows, and gets from one save. */
 export const LOG = { days: 365, lines: 1000, shown: 100, linesPerSave: 30 } as const;
+
+/** Counting use: at most so many a day from everyone together, and how long a day's sums stay. */
+export const USE = { perDay: 5000, keepDays: 400, weekDays: 7, monthDays: 30 } as const;
+
+/** The admin's message to every viewer: one line, for one of these numbers of days. */
+export const MESSAGE = { chars: 120, days: [1, 3, 7, 30] } as const;

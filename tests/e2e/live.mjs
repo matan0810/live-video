@@ -65,6 +65,15 @@ function gate() {
   return { opened, open };
 }
 
+/** Waits for something on the test's own side. */
+async function waitUntil(isDone) {
+  const deadline = Date.now() + 10_000;
+  while (!isDone()) {
+    if (Date.now() > deadline) throw new Error('Waited too long');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+}
+
 async function main() {
   const outDir = await mkdtemp(join(tmpdir(), 'onair-live-'));
   process.env.VITE_API_URL = 'https://api.example';
@@ -86,6 +95,8 @@ async function main() {
       beforeSave: null,
       saves: [],
       bases: [],
+      uses: [],
+      message: null,
       ...settings,
     };
     const context = await browser.newContext({
@@ -122,6 +133,16 @@ async function main() {
             if (world.saveStatus) return answer({}, world.saveStatus);
             world.list = { channels: world.saves.at(-1), savedAt: new Date().toISOString() };
             return answer(world.list);
+          case '/message':
+            return answer({ message: world.message });
+          case '/admin/message': {
+            const sent = request.method() === 'PUT' ? request.postDataJSON() : null;
+            world.message = sent && { he: sent.he, en: sent.en, until: Date.now() + 86_400_000 };
+            return answer({ message: world.message });
+          }
+          case '/uses':
+            world.uses.push(request.postData());
+            return route.fulfill({ status: 204, headers: CORS });
           case '/admin/link-status':
             return answer({ status: null });
           default:
@@ -387,6 +408,57 @@ async function main() {
       await page.getByRole('button', { name: 'לחצו שוב' }).click();
       await page.getByText('ממקום אחר').first().waitFor();
       assert.equal(await page.getByRole('alert').count(), 0);
+      await close();
+    },
+    'use is counted once a day for a device, and says nothing more': async (name) => {
+      const { page, world, close } = await visit(name, { 'active-channel': 'one' });
+      const both = ['{"use":"tv"}', '{"use":"visit"}'];
+      await page.goto(url);
+      await isPlaying(page);
+      await waitUntil(() => world.uses.length === 2);
+      assert.deepEqual([...world.uses].sort(), both);
+      await page.reload();
+      await isPlaying(page);
+      await page.waitForLoadState('networkidle');
+      assert.equal(world.uses.length, 2, 'not again on the same day');
+      await close();
+    },
+    'an admin and a browser that asks not to be followed are not counted': async (name) => {
+      for (const stored of [{ account: ACCOUNT }, {}]) {
+        const { page, world, close } = await visit(name, { 'active-channel': 'one', ...stored });
+        if (!stored.account)
+          await page.addInitScript(() =>
+            Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }),
+          );
+        await page.goto(url);
+        await isPlaying(page);
+        await page.waitForLoadState('networkidle');
+        assert.deepEqual(world.uses, []);
+        await close();
+      }
+    },
+    'the message to everyone: put up, read, closed and taken down': async (name) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT });
+      const bar = page.getByRole('complementary', { name: 'הודעה מהאתר' });
+      await page.goto(`${url}#/admin`);
+      await page.getByLabel('בעברית', { exact: true }).fill('הלילה <b>תחזוקה</b>');
+      await page.getByRole('button', { name: 'הצגה באתר' }).click();
+      await page.getByText('מוצגת באתר עד').waitFor();
+      // Leaving the admin area loads the site afresh by itself (main.tsx).
+      await page.goto(url);
+      await bar.getByText('הלילה <b>תחזוקה</b>').waitFor();
+      await bar.getByRole('button', { name: 'סגירה' }).click();
+      await bar.waitFor({ state: 'detached' });
+      const answered = page.waitForResponse((response) => response.url().endsWith('/message'));
+      await page.reload();
+      await answered;
+      await page.waitForLoadState('networkidle');
+      assert.equal(await bar.count(), 0, 'stays closed on this device');
+      await page.goto(`${url}#/admin`);
+      await page.getByRole('button', { name: 'הסרת ההודעה' }).click();
+      await page.getByRole('button', { name: 'להסיר? לחצו שוב' }).click();
+      await page.getByRole('button', { name: 'הצגה באתר' }).waitFor();
+      assert.equal(world.message, null);
       await close();
     },
     'a screen that breaks says so, and can be loaded again or left': async (name) => {

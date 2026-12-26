@@ -51,8 +51,23 @@ const STATUS = {
 const ANSWERS = {
   '/channels': { channels: CHANNELS, savedAt: SAVED_AT },
   '/me': { code: ACCOUNT.code, isAdmin: true },
+  '/message': {
+    message: {
+      he: 'הלילה בין שתיים לשלוש ייתכנו הפסקות קצרות בשידורים בגלל עבודות תחזוקה. תודה על הסבלנות.',
+      en: 'Short breaks are possible tonight between two and three, for maintenance. Thank you.',
+      until: Date.now() + 86_400_000,
+    },
+  },
+  '/admin/uses': {
+    uses: ['visit', 'tv', 'radio', 'recording', 'multi-view', 'big-screen'].map((use, at) => ({
+      use,
+      week: 1234 - at,
+      month: 12345 - at,
+    })),
+  },
   '/admin/reports': { reports: [REPORT] },
   '/admin/link-status': { status: STATUS },
+  '/admin/message': { message: null },
   '/admin/log': {
     log: [
       { at: Date.parse(SAVED_AT), action: 'channel-changed', subject: CHANNELS[0].name },
@@ -80,7 +95,10 @@ const openAccountMenu = async (page) => {
 
 /** What opens each screen, from the one before it. */
 const SCREENS = {
-  'the start': (page) => page.locator('nav li').first().waitFor(),
+  'the start, with a message': async (page) => {
+    await page.locator('nav li').first().waitFor();
+    await page.locator('aside p[dir="auto"]').waitFor();
+  },
   'the radio tab': async (page) => {
     await page.getByRole('tab').nth(1).click();
     await page.locator('nav li').first().waitFor();
@@ -163,6 +181,15 @@ const ADMIN_SCREENS = {
   'the admin area, the log open': async (page) => {
     await page.getByText('מה נעשה באזור הניהול').click();
     await page.getByText('דיווח טופל (1a2b3c4d)').waitFor();
+  },
+  'the admin area, use open': async (page) => {
+    await page.getByText('כמה השתמשו לאחרונה').click();
+    await page.getByText('פתחו את האתר').waitFor();
+  },
+  'the admin area, writing a message': async (page) => {
+    await page.getByRole('button', { name: 'הסרת ההודעה' }).click();
+    await page.getByRole('button', { name: 'להסיר? לחצו שוב' }).click();
+    await page.getByRole('button', { name: 'הצגה באתר' }).waitFor();
   },
 };
 

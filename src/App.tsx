@@ -20,6 +20,8 @@ import { useMediaQuery } from './hooks/useMediaQuery';
 import { useUnavailableChannels } from './hooks/useUnavailableChannels';
 import { useI18n } from './i18n/context';
 import { MAX_CHANNELS_NARROW, MAX_CHANNELS_WIDE } from './multiview/multiView';
+import { SiteMessageBar } from './message/SiteMessageBar';
+import { useCounted } from './usage/useCounted';
 import styles from './App.module.css';
 
 interface AppProps {
@@ -35,6 +37,8 @@ export function App({ catalogChannels }: AppProps) {
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const settings = useSettings();
   const { isBigScreen } = settings;
+  useCounted('visit', true);
+  useCounted('big-screen', isBigScreen);
   const searchRef = useRef<HTMLInputElement>(null);
   const lists = useChannelLists(
     catalogChannels,
@@ -91,6 +95,7 @@ export function App({ catalogChannels }: AppProps) {
       data-watching={activeChannel !== null}
     >
       <AppHeader {...settings} />
+      <SiteMessageBar />
 
       <main className={styles.main} data-theater={isTheaterMode}>
         <section className={styles.stage} aria-label={t.player}>

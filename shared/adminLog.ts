@@ -8,6 +8,8 @@ export const ADMIN_ACTIONS = [
   'channels-moved',
   'channels-saved',
   'report-handled',
+  'message-shown',
+  'message-removed',
 ] as const;
 
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
@@ -16,7 +18,7 @@ export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 export interface AdminLogEntry {
   at: number;
   action: AdminAction;
-  /** The channel's name, how many channels, or the start of a report's random id. */
+  /** The channel's name, how many channels, the start of a report's random id, or nothing. */
   subject: string;
 }
 

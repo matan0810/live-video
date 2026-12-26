@@ -192,6 +192,8 @@ src/components/              channel list, dialogs, buttons, icons
 src/hooks/                   catalog, favourites, custom channels, active channel, shortcuts
 src/programs/                stations' recorded programmes (podcast feeds)
 src/multiview/               watching up to four channels at once
+src/message/                 the admin's message to every viewer
+src/usage/                   counting use, in sums alone
 src/account/                 signing in with Google, who is signed in
 src/admin/                   the admin area (a separate chunk, loaded only at #/admin)
 src/api/                     client for the Worker API

@@ -15,5 +15,9 @@ export function logText({ action, subject }: AdminLogEntry): string {
       return `הרשימה נשמרה עם ${subject} שינויים`;
     case 'report-handled':
       return `דיווח טופל (${subject})`;
+    case 'message-shown':
+      return 'הודעה למבקרים הוצגה';
+    case 'message-removed':
+      return 'ההודעה למבקרים הוסרה';
   }
 }

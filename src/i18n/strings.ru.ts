@@ -158,6 +158,7 @@ export const ru: Strings = {
   send: 'Отправить',
   sending: 'Отправка…',
   cancel: 'Отмена',
+  siteMessage: 'Сообщение сайта',
   close: 'Закрыть',
   multiView: 'Несколько каналов',
   multiViewExit: 'Вернуться к одному каналу',

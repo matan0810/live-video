@@ -8,9 +8,11 @@ import { BookmarkletPanel } from './BookmarkletPanel';
 import { IncomingLinks } from './IncomingLinks';
 import { LinkFinder } from './LinkFinder';
 import { LogPanel } from './LogPanel';
+import { MessagePanel } from './MessagePanel';
 import { ReportsPanel } from './ReportsPanel';
 import { SaveBar } from './SaveBar';
 import { StatusBoard } from './StatusBoard';
+import { UsesPanel } from './UsesPanel';
 import { useChannelDrafts } from './useChannelDrafts';
 import { useLinkStatus } from './useLinkStatus';
 import { StreamSearch } from './StreamSearch';
@@ -113,6 +115,8 @@ export function AdminDashboard({
           />
           <BookmarkletPanel />
           <StreamSearch />
+          <MessagePanel token={token} />
+          <UsesPanel token={token} />
           <LogPanel token={token} />
         </>
       )}

@@ -385,6 +385,17 @@ At `#/admin`, a separate chunk viewers never download.
   up to 15 times a day), then the iptv-org directory for the same website.
 - **Bookmark**: run on a channel's own site while it plays, it sends the stream links that
   page loaded to the admin area (`#/admin?add=…`), for sites that hide them from the cloud.
+- **Message to everyone**: one line, in Hebrew and optionally in English (shown in every language
+  but Hebrew), for one of a few numbers of days (`MESSAGE` in `shared/limits.ts`). It stands under
+  the header, above the player, until it ends, is taken down (asks twice) or the viewer closes it
+  on their device; a new message shows again. Never over the picture, and not in TV mode, where
+  nothing could close it. Plain text: no links. Visitors may get a change up to a minute late,
+  and an open page asks again when the viewer comes back to it.
+- **Use of the site**, opened by a press: on how many devices each thing in `USES`
+  (`shared/usage.ts`) happened, over a week and a month. A device tells each thing once a day, so
+  one that came on three days is three. What is counted is a closed list the owner decides, and
+  never says which channel. Not counted: admins, browsers that ask not to be followed (Do Not
+  Track, Global Privacy Control), and devices that cannot remember they were counted.
 - **Log**, at the bottom, opened by a press: what was done here and when, newest first, the last
   100 lines. A save gives a line for each channel it added, changed or removed and one for a new
   order; one that touches more than 30 is a single line with their number. Who did it is not

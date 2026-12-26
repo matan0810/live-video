@@ -1,6 +1,7 @@
 import { parseLogEntry, type AdminLogEntry } from '../../shared/adminLog';
 import { isRecord } from '../../shared/isRecord';
 import { parseReport, type Report } from '../../shared/reports';
+import { parseUseSums, type UseSums } from '../../shared/usage';
 import { isHttpsUrl } from '../../shared/channels/url';
 import { LINK_SOURCES, type FoundLink } from '../../shared/streamLinks';
 
@@ -35,6 +36,11 @@ export function parseReports(data: unknown): Report[] | null {
 export function parseLog(data: unknown): AdminLogEntry[] | null {
   if (!isRecord(data) || !Array.isArray(data.log)) return null;
   return data.log.flatMap((entry: unknown) => parseLogEntry(entry) ?? []);
+}
+
+export function parseUses(data: unknown): UseSums[] | null {
+  if (!isRecord(data) || !Array.isArray(data.uses)) return null;
+  return data.uses.flatMap((sums: unknown) => parseUseSums(sums) ?? []);
 }
 
 function parseFoundLink(data: unknown): FoundLink | null {
