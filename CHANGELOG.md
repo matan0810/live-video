@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.25.0] - 2026-12-27
+
 ### Added
 - For the owner: a message to every visitor, written in the admin area. One line at the top of the site, in Hebrew and optionally in English, for 1, 3, 7 or 30 days; each viewer can close it, and TV mode does not show it.
 - For the owner: how much the site is used, in the admin area: on how many devices it was opened, and used for TV, radio, recorded programmes, multi-view and TV mode, over a week and a month. Sums alone, never who or which channel; admins, and browsers that ask not to be followed, are not counted.
