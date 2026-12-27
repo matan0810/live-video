@@ -48,7 +48,10 @@ export function Dialog({
       className={styles.dialog}
       data-narrow={isNarrow}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={(event) => {
+        // Escape closed it. Told of any other closing, or late, it may already be open again.
+        if (isOpen && !event.currentTarget.open) onClose();
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

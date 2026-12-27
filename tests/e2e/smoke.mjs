@@ -315,6 +315,12 @@ async function main() {
   assert.equal(desktop.url(), before);
   await desktop.goForward();
   await about.waitFor();
+  // The browser tells of a closing a moment late: by then the window may be open again.
+  await about.evaluate(async (dialog) => {
+    dialog.dispatchEvent(new Event('close'));
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
+  });
+  assert.equal(new URL(desktop.url()).hash, '#/about', 'stays open');
   // Two quick presses go back once, and do not leave the site.
   await about.getByRole('button', { name: 'סגירה' }).evaluate((button) => {
     button.click();
