@@ -1,6 +1,7 @@
 import type Hls from 'hls.js';
 import { isHlsSource, resolveStreamUrl } from '../../shared/channels/sources';
 import { loadHls } from './loadHls';
+import { onPlay } from './onPlay';
 import type { PlayerStatus } from './playerStatus';
 import { networkRetryDelay, RestartBudget, StallWatch } from './recovery';
 import { applySound, rememberSound } from './soundChoice';
@@ -244,7 +245,7 @@ export function playSources(
 
   video.addEventListener('playing', handlePlaying);
   video.addEventListener('pause', handlePause);
-  video.addEventListener('play', handlePlay);
+  const stopPlayListener = onPlay(video, handlePlay);
   video.addEventListener('loadeddata', handleLoaded);
   video.addEventListener('volumechange', handleVolumeChange);
   video.addEventListener('error', handleNativeError);
@@ -256,7 +257,7 @@ export function playSources(
     clearInterval(watch);
     video.removeEventListener('playing', handlePlaying);
     video.removeEventListener('pause', handlePause);
-    video.removeEventListener('play', handlePlay);
+    stopPlayListener();
     video.removeEventListener('loadeddata', handleLoaded);
     video.removeEventListener('volumechange', handleVolumeChange);
     video.removeEventListener('error', handleNativeError);

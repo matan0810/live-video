@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { onPlay } from './onPlay';
 import { minutesLeft, type SleepMinutes } from './sleepTimer';
 
 const TICK_MS = 15_000;
@@ -54,9 +55,7 @@ export function useSleepTimer(
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !hasStopped) return;
-    const clear = () => setHasStopped(false);
-    video.addEventListener('play', clear);
-    return () => video.removeEventListener('play', clear);
+    return onPlay(video, () => setHasStopped(false));
   }, [videoRef, hasStopped]);
 
   return { minutesLeft: left, hasStopped, start };

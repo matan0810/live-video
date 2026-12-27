@@ -298,6 +298,12 @@ async function main() {
       await failed(page);
       const message = page.getByText('הנגן נעצר לפי טיימר השינה');
       await message.waitFor({ timeout: 20_000 });
+      // The browser may tell of a play that the timer has already undone: it means nothing.
+      await page.evaluate(async () => {
+        document.querySelector('video').dispatchEvent(new Event('play'));
+        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+      });
+      assert.equal(await message.count(), 1, 'the message stays');
       world.isStreamDown = false;
       await recovered(page);
       assert.equal(await isPaused(page), true, 'nobody pressed play');

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { onPlay } from '../player/onPlay';
 import type { Episode } from './episodes';
 
 export type EpisodePlayer = ReturnType<typeof useEpisodePlayer>;
@@ -20,12 +21,11 @@ export function useEpisodePlayer(
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !episode) return;
-    const yieldToLive = () => {
+    // Yields to the live broadcast.
+    return onPlay(video, () => {
       audioRef.current?.pause();
       setIsActive(false);
-    };
-    video.addEventListener('play', yieldToLive);
-    return () => video.removeEventListener('play', yieldToLive);
+    });
   }, [videoRef, episode]);
 
   const choose = useCallback(
