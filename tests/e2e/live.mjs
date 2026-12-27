@@ -156,10 +156,11 @@ async function main() {
         for (const [key, value] of Object.entries(entries))
           localStorage.setItem(`live-video:${key}`, JSON.stringify(value));
       }
-      // Once a test asks for it, long waits (retry back-off) pass a hundred times faster.
+      // Once a test asks for it, long waits (retry back-off) pass a hundred times faster. Not the
+      // 20 seconds a source has to start (START_TIMEOUT_MS): a slow machine needs them.
       const wait = window.setTimeout.bind(window);
       window.setTimeout = (run, ms, ...rest) =>
-        wait(run, window.isHurried && ms >= 1000 ? ms / 100 : ms, ...rest);
+        wait(run, window.isHurried && ms >= 1000 && ms !== 20_000 ? ms / 100 : ms, ...rest);
     }, stored);
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
@@ -290,17 +291,24 @@ async function main() {
       const { page, world, close } = await visit(name, { 'active-channel': 'one' });
       await page.goto(url);
       await isPlaying(page);
-      await hurry(page);
+      // The controls are hidden while nothing moves, as for a viewer.
+      await page.mouse.move(500, 300);
+      await page.mouse.move(520, 320);
       await page.getByRole('button', { name: 'אפשרויות נוספות' }).click();
       await page.getByRole('menuitem', { name: /טיימר שינה/ }).click();
-      await page.getByRole('menuitemradio', { name: /15/ }).click();
+      // Hurried only now, with the choice: the controls hide by a timer too.
+      await page.getByRole('menuitemradio', { name: /15/ }).evaluate((choice) => {
+        window.isHurried = true;
+        choice.click();
+      });
       world.isStreamDown = true;
-      await failed(page);
       const message = page.getByText('הנגן נעצר לפי טיימר השינה');
       await message.waitFor({ timeout: 20_000 });
       // The browser may tell of a play that the timer has already undone: it means nothing.
       await page.evaluate(async () => {
-        document.querySelector('video').dispatchEvent(new Event('play'));
+        const video = document.querySelector('video');
+        // The pause it was undone by is told right after it, always.
+        for (const told of ['play', 'pause']) video.dispatchEvent(new Event(told));
         await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
       });
       assert.equal(await message.count(), 1, 'the message stays');
@@ -415,6 +423,32 @@ async function main() {
       await page.getByText('ממקום אחר').first().waitFor();
       assert.equal(await page.getByRole('alert').count(), 0);
       await close();
+    },
+    'what plays goes on under the about window, in TV mode too': async (name) => {
+      for (const isBigScreen of [false, true]) {
+        const { page, close } = await visit(name, {
+          'active-channel': 'one',
+          'big-screen': isBigScreen,
+        });
+        await page.goto(url);
+        await isPlaying(page);
+        await page.evaluate(() => {
+          window.__stops = 0;
+          for (const event of ['pause', 'emptied'])
+            document.querySelector('video').addEventListener(event, () => (window.__stops += 1));
+        });
+        const about = page.getByRole('dialog');
+        await page.getByRole('button', { name: 'על האתר' }).click();
+        await about.waitFor();
+        await page.goBack();
+        await about.waitFor({ state: 'hidden' });
+        const at = await page.evaluate(() => document.querySelector('video').currentTime);
+        await page.waitForFunction((t) => document.querySelector('video').currentTime > t, at);
+        assert.equal(await page.evaluate(() => window.__stops), 0, 'never stopped or reloaded');
+        const { bigScreen } = await page.evaluate(() => document.documentElement.dataset);
+        assert.equal(bigScreen !== undefined, isBigScreen);
+        await close();
+      }
     },
     'use is counted once a day for a device, and says nothing more': async (name) => {
       const { page, world, close } = await visit(name, { 'active-channel': 'one' });
