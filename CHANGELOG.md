@@ -7,6 +7,12 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Added
+- The about window has an address, `#/about`, that opens it by a link. The Back button closes it, and what plays goes on.
+
+### Changed
+- The privacy page no longer carries a date.
+
 ## [2.25.0] - 2026-12-27
 
 ### Added

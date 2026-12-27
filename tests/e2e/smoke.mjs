@@ -302,7 +302,43 @@ async function main() {
   await about.getByRole('link', { name: 'פרטיות' }).waitFor();
   await about.getByRole('button', { name: 'סגירה' }).click();
   await about.waitFor({ state: 'hidden' });
-  step('desktop: the about window explains the site and lists the shortcuts');
+  // Its address: a mark on the page shows that nothing was loaded again.
+  const wasReloaded = () => desktop.evaluate(() => !window.__isSamePage);
+  await desktop.evaluate(() => (window.__isSamePage = true));
+  const before = desktop.url();
+  const entries = await desktop.evaluate(() => history.length);
+  await desktop.getByRole('button', { name: 'על האתר' }).click();
+  await about.waitFor();
+  assert.equal(new URL(desktop.url()).hash, '#/about');
+  await desktop.goBack();
+  await about.waitFor({ state: 'hidden' });
+  assert.equal(desktop.url(), before);
+  await desktop.goForward();
+  await about.waitFor();
+  // Two quick presses go back once, and do not leave the site.
+  await about.getByRole('button', { name: 'סגירה' }).evaluate((button) => {
+    button.click();
+    button.click();
+  });
+  await about.waitFor({ state: 'hidden' });
+  await desktop.waitForURL(before);
+  await desktop.goForward();
+  await about.getByRole('button', { name: 'סגירה' }).click();
+  await about.waitFor({ state: 'hidden' });
+  await desktop.waitForURL(before);
+  await desktop.getByRole('button', { name: 'על האתר' }).click();
+  await desktop.keyboard.press('Escape');
+  await desktop.waitForURL(before);
+  assert.equal(await desktop.evaluate(() => history.length), entries, 'no trail of windows');
+  assert.equal(await wasReloaded(), false);
+  // By a link, it closes to the site itself.
+  await desktop.goto(`${url}?ch=reshet13#/about`);
+  await about.waitFor();
+  await about.getByRole('button', { name: 'סגירה' }).click();
+  await about.waitFor({ state: 'hidden' });
+  assert.equal(desktop.url(), `${url}?ch=reshet13`);
+  await desktop.goto(before);
+  step('desktop: the about window explains the site, lists the shortcuts and has an address');
 
   // Several channels at once: picking from the list adds to the grid; one is heard.
   await desktop

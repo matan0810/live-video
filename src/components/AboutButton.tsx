@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { isAppleMobile } from '../device';
 import { isInstalled, useInstallOffer } from '../install';
+import { useAboutAddress } from '../hooks/useAboutAddress';
 import { useI18n } from '../i18n/context';
 import { Dialog } from './Dialog';
 import { IconButton } from './IconButton';
@@ -10,23 +10,23 @@ import styles from './AboutButton.module.css';
 
 /**
  * A small button in the header that opens a short welcome: what the site is, a few tips and
- * the keyboard shortcuts. Out of the way for anyone who already knows the site.
+ * the keyboard shortcuts, at an address of its own. Out of the way for anyone who already knows the site.
  */
 export function AboutButton() {
   const { t } = useI18n();
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, open, close } = useAboutAddress();
   const install = useInstallOffer();
   const showsInstall = !isInstalled() && (install !== null || isAppleMobile());
 
   return (
     <>
-      <IconButton label={t.about} variant="ghost" onClick={() => setIsOpen(true)}>
+      <IconButton label={t.about} variant="ghost" onClick={open}>
         <InfoIcon />
       </IconButton>
 
       <Dialog
         isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
+        onClose={close}
         title={
           <>
             <span className={styles.dot} aria-hidden="true" />

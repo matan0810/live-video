@@ -429,7 +429,9 @@ At `#/admin`, a separate chunk viewers never download.
 ## 8. Addresses
 
 `?ch=<id>` opens a channel (and is what Share sends), `#/admin` the admin area, and
-`#/admin?add=<links>` the admin area with links from the bookmark.
+`#/admin?add=<links>` the admin area with links from the bookmark. `#/about` opens the about
+window over the site: nothing is loaded again and what plays goes on, in TV mode too. Back closes
+it, and closing it by its X is going Back; opened by a link, closing it leaves the site itself.
 
 ## 9. Offline copy
 

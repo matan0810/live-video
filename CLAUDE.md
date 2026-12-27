@@ -312,7 +312,3 @@ not on this list is a gap: tell the owner.
   because it runs on another site's page.
 - One component per file, up to 150 lines: `src/components/icons.tsx` holds all the icons, which are
   drawings with no logic.
-
-**Not decided yet**
-
-- The about window has no address of its own (`#/about` in the template).
