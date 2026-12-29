@@ -193,6 +193,7 @@ src/hooks/                   catalog, favourites, custom channels, active channe
 src/programs/                stations' recorded programmes (podcast feeds)
 src/multiview/               watching up to four channels at once
 src/settings/                the settings window
+src/privacy/                 the privacy page's text in a window
 src/message/                 the admin's message to every viewer
 src/usage/                   counting use, in sums alone
 src/account/                 signing in with Google, who is signed in

@@ -221,6 +221,10 @@ const he = {
   accountDeletedStays: 'המועדפים, הערוצים שלי וההגדרות נשארו במכשיר הזה.',
   signInWithGoogle: 'כניסה עם Google',
   privacy: 'פרטיות',
+  privacyTitle: 'פרטיות ב-OnAir',
+  privacyLoading: 'טוען…',
+  privacyFailed: 'הטקסט לא נטען.',
+  privacyOpenPage: 'פתיחת העמוד',
   signInProblems: {
     unavailable: 'ההתחברות עוד לא הוגדרה בשרת.',
     cancelled: 'ההתחברות בוטלה.',
@@ -465,6 +469,10 @@ const en: Strings = {
   accountDeletedStays: 'Favourites, my channels and settings are still on this device.',
   signInWithGoogle: 'Sign in with Google',
   privacy: 'Privacy',
+  privacyTitle: 'Privacy at OnAir',
+  privacyLoading: 'Loading…',
+  privacyFailed: 'The text did not load.',
+  privacyOpenPage: 'Open the page',
   signInProblems: {
     unavailable: 'Signing in is not set up on the server yet.',
     cancelled: 'Signing in was cancelled.',

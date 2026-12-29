@@ -1,4 +1,4 @@
-import { PrivacyLink } from '../components/PrivacyLink';
+import { PrivacyLink } from '../privacy/PrivacyLink';
 import { useI18n } from '../i18n/context';
 import { useAccount } from './context';
 import { GoogleIcon } from './GoogleIcon';

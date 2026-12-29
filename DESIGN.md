@@ -354,8 +354,9 @@ their auto-hiding, gestures and translated labels.
 ## 6. Admin area
 
 At `#/admin`, a separate chunk viewers never download. It opens over the site, which stays under it
-out of sight: what plays goes on, with its picture in picture and the minutes it can be rewound
-by, and going back ("חזרה לאתר" or Back) finds it as it was, with the list and the message as they
+out of sight, with the minutes it can be rewound by. Only picture in picture plays on; sound with
+nothing to see or stop it by pauses, and plays on from there on the way back (one the viewer paused
+stays so). Going back ("חזרה לאתר" or Back) finds the site as it was, with the list and the message as they
 are now. The site's keys rest meanwhile.
 
 - **Signing in.** One "Sign in", in the header's menu (section 2), for everyone, with a Google account; there are
@@ -368,8 +369,10 @@ are now. The site's keys rest meanwhile.
   ([project-template#5](https://github.com/matan0810/project-template/issues/5)): from the last line of the settings, a window says
   what goes and what stays, Cancel has the focus, and the red button waits for a typed word.
 - **The privacy page** (`public/privacy.html`) is linked from the foot of the site (not in TV
-  mode), the settings, the about window, under every "Sign in with Google" button and the report
-  window. It always opens in a new tab: leaving the site would stop what plays.
+  mode), the settings, under every "Sign in with Google" button and the report window. A press
+  opens its text in a window over the site, so what plays goes on: read from the page itself, in
+  Hebrew on the Hebrew site and in English elsewhere, without the page's own links around it. The
+  page stays at its address, for a new tab and for Google.
 - **Admins** are accounts whose code is in the repository's variable `ADMIN_USERS`. Only they get
   "מסך אדמין" in the account's menu. It is a shortcut: the Worker checks
   on every request. Another account at `#/admin` sees its own code, to give the owner.
@@ -443,8 +446,8 @@ are now. The site's keys rest meanwhile.
 
 `?ch=<id>` opens a channel (and is what Share sends), `#/admin` the admin area, and
 `#/admin?add=<links>` the admin area with links from the bookmark. `#/about` opens the about
-window. Both open over the site: nothing is loaded again and what plays goes on, in TV mode too
-(`src/siteAddress.ts`). Back closes them, and closing them on the page is going Back; opened by a
+window. Both open over the site: nothing is loaded again and what plays goes on under the
+about window, in TV mode too (`src/siteAddress.ts`; section 6 for the admin area). Back closes them, and closing them on the page is going Back; opened by a
 link, closing them leaves the site itself.
 
 ## 9. Offline copy

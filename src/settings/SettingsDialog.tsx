@@ -1,7 +1,7 @@
 import { useAccount } from '../account/context';
 import { Dialog } from '../components/Dialog';
-import { CaretIcon, NewTabIcon } from '../components/icons';
-import { PrivacyLink } from '../components/PrivacyLink';
+import { CaretIcon } from '../components/icons';
+import { PrivacyLink } from '../privacy/PrivacyLink';
 import type { useSettings } from '../hooks/useSettings';
 import { useI18n } from '../i18n/context';
 import { LANGUAGE_LABELS, LANGUAGES } from '../i18n/strings';
@@ -75,7 +75,7 @@ export function SettingsDialog({ isOpen, onClose, settings }: SettingsDialogProp
           <CaretIcon className={`${styles.end} ${styles.onward}`} />
         </button>
         <PrivacyLink className={styles.row}>
-          <NewTabIcon className={styles.end} />
+          <CaretIcon className={`${styles.end} ${styles.onward}`} />
         </PrivacyLink>
       </SettingsGroup>
       {account && (

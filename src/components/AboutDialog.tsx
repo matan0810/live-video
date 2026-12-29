@@ -4,7 +4,6 @@ import { useIsAboutOpen } from '../hooks/useAddress';
 import { useI18n } from '../i18n/context';
 import { closeOver } from '../siteAddress';
 import { Dialog } from './Dialog';
-import { PrivacyLink } from './PrivacyLink';
 import styles from './AboutDialog.module.css';
 
 /**
@@ -58,10 +57,7 @@ export function AboutDialog() {
           ))}
         </dl>
       </section>
-      <div className={styles.footer}>
-        <span className={styles.version}>{t.aboutVersion(__APP_VERSION__)}</span>
-        <PrivacyLink />
-      </div>
+      <span className={styles.version}>{t.aboutVersion(__APP_VERSION__)}</span>
     </Dialog>
   );
 }

@@ -5,7 +5,7 @@ import { ApiError, submitReport } from '../api/client';
 import type { Channel } from '../channels';
 import { useI18n } from '../i18n/context';
 import type { Strings } from '../i18n/strings';
-import { PrivacyLink } from './PrivacyLink';
+import { PrivacyLink } from '../privacy/PrivacyLink';
 import styles from './ReportButton.module.css';
 
 /** What the viewer fills in. */

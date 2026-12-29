@@ -6,7 +6,7 @@ import { AppHeader } from './components/AppHeader';
 import { BigScreenBar } from './components/BigScreenBar';
 import { ChannelPanel } from './components/ChannelPanel';
 import { EmptyStage } from './components/EmptyStage';
-import { PrivacyLink } from './components/PrivacyLink';
+import { PrivacyLink } from './privacy/PrivacyLink';
 import { Stage } from './components/Stage';
 import { useActiveChannel } from './hooks/useActiveChannel';
 import { useChannelChoice } from './hooks/useChannelChoice';

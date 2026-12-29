@@ -207,6 +207,10 @@ export const ru: Strings = {
   accountDeletedStays: 'Избранное, мои каналы и настройки остались на этом устройстве.',
   signInWithGoogle: 'Войти через Google',
   privacy: 'Конфиденциальность',
+  privacyTitle: 'Конфиденциальность в OnAir',
+  privacyLoading: 'Загрузка…',
+  privacyFailed: 'Текст не загрузился.',
+  privacyOpenPage: 'Открыть страницу',
   signInProblems: {
     unavailable: 'Вход ещё не настроен на сервере.',
     cancelled: 'Вход отменён.',

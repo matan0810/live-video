@@ -310,7 +310,7 @@ async function main() {
   await about.waitFor();
   await about.getByRole('heading', { name: 'קיצורי מקלדת' }).waitFor();
   await about.getByText('תשעת הערוצים הראשונים').waitFor();
-  await about.getByRole('link', { name: 'פרטיות' }).waitFor();
+  assert.equal(await about.getByRole('link').count(), 0, 'privacy is in the settings alone');
   await about.getByRole('button', { name: 'סגירה' }).click();
   await about.waitFor({ state: 'hidden' });
   // Its address: a mark on the page shows that nothing was loaded again.
@@ -675,11 +675,49 @@ async function main() {
 
   // From the page itself, signed out and with no window open.
   await desktop.goto(url);
-  const policyTab = desktop.waitForEvent('popup');
-  await desktop.locator('footer').getByRole('link', { name: 'פרטיות' }).click();
+  const policyLink = desktop.locator('footer').getByRole('link', { name: 'פרטיות' });
+  const pageText = await desktop.evaluate(async () => {
+    const html = await (await fetch('privacy.html')).text();
+    return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  });
+  for (const [language, title, count] of [
+    ['he', 'פרטיות ב-OnAir', 14],
+    ['en', 'Privacy at OnAir', 14],
+  ]) {
+    await desktop.evaluate(
+      (to) => localStorage.setItem('live-video:language', JSON.stringify(to)),
+      language,
+    );
+    await desktop.reload();
+    await desktop.locator('footer a').click();
+    const policy = desktop.getByRole('dialog', { name: title });
+    await policy.locator('h3').first().waitFor();
+    // Word for word what the page says, whose own links around it are left out.
+    const blocks = await policy
+      .locator('h3, p')
+      .evaluateAll((all) =>
+        all.map((one) => one.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean),
+      );
+    assert.ok(blocks.length >= count, `${language}: all of it`);
+    const plain = (text) => text.replace(/\s/g, '');
+    for (const block of blocks) assert.ok(plain(pageText).includes(plain(block)), block);
+    assert.equal(await policy.locator('a[href^="#"], a[href^="./"]').count(), 0);
+    await policy.getByRole('button').click();
+    await policy.waitFor({ state: 'hidden' });
+  }
+  await desktop.evaluate(() => localStorage.setItem('live-video:language', '"he"'));
+  await desktop.reload();
+  // The page itself, by a new tab; and offered when its text does not load.
+  const policyTab = desktop.context().waitForEvent('page');
+  await policyLink.click({ modifiers: ['ControlOrMeta'] });
   await (await policyTab).getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
   await (await policyTab).close();
-  step('desktop: the privacy page, by the link at the foot of the site');
+  await desktop.route('**/privacy.html', (route) => route.abort());
+  await policyLink.click();
+  await desktop.getByRole('alert').getByRole('link', { name: 'פתיחת העמוד' }).waitFor();
+  await desktop.unroute('**/privacy.html');
+  await desktop.keyboard.press('Escape');
+  step('desktop: the privacy page over the site, word for word, and as a page of its own');
 
   // ---------- Offline ----------
   // A context of its own: request interception would bypass the service worker.

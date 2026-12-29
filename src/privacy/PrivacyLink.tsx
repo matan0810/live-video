@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/context';
-import styles from './PrivacyLink.module.css';
+import { isPlainClick } from '../isPlainClick';
+import styles from './Privacy.module.css';
+import { PrivacyDialog } from './PrivacyDialog';
+import { PRIVACY_PAGE } from './privacyPage';
 
 interface PrivacyLinkProps {
   /** In place of the quiet look. */
@@ -10,20 +13,30 @@ interface PrivacyLinkProps {
 }
 
 /**
- * The link to the privacy page (public/privacy.html). In a tab of its own: leaving the site
- * would stop what plays, and lose the minutes it can be rewound by.
+ * The way to the privacy page's text, in a window over what is open. It is a real link too: opened
+ * in a new tab, it is the page itself.
  */
 export function PrivacyLink({ className = styles.link, children }: PrivacyLinkProps) {
   const { t } = useI18n();
+  const [isOpen, setIsOpen] = useState(false);
   return (
-    <a
-      className={className}
-      href={`${import.meta.env.BASE_URL}privacy.html`}
-      target="_blank"
-      rel="noopener"
-    >
-      {t.privacy}
-      {children}
-    </a>
+    <>
+      <a
+        className={className}
+        href={PRIVACY_PAGE}
+        target="_blank"
+        rel="noopener"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          if (!isPlainClick(event)) return;
+          event.preventDefault();
+          setIsOpen(true);
+        }}
+      >
+        {t.privacy}
+        {children}
+      </a>
+      <PrivacyDialog isOpen={isOpen} onClose={() => setIsOpen(false)} />
+    </>
   );
 }

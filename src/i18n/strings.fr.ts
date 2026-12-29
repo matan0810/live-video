@@ -196,6 +196,10 @@ export const fr: Strings = {
   accountDeletedStays: 'Les favoris, mes chaînes et les réglages restent sur cet appareil.',
   signInWithGoogle: 'Se connecter avec Google',
   privacy: 'Confidentialité',
+  privacyTitle: 'Confidentialité sur OnAir',
+  privacyLoading: 'Chargement…',
+  privacyFailed: 'Le texte n’a pas pu être chargé.',
+  privacyOpenPage: 'Ouvrir la page',
   signInProblems: {
     unavailable: 'La connexion n’est pas encore configurée sur le serveur.',
     cancelled: 'La connexion a été annulée.',

@@ -134,7 +134,13 @@ const SCREENS = {
     await settingsRow(page).click();
     await dialog(page).waitFor();
   },
+  'the privacy text': async (page) => {
+    await dialog(page).locator('section a').click();
+    await dialog(page).last().locator('h3').nth(4).waitFor();
+  },
   'the about window': async (page) => {
+    await page.keyboard.press('Escape');
+    await dialog(page).nth(1).waitFor({ state: 'detached' });
     await dialog(page).locator('section button').last().click();
     await dialog(page).locator('kbd').first().waitFor();
   },

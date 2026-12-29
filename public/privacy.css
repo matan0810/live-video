@@ -1,0 +1,26 @@
+/* The privacy page's own look. In a file, not in the page: the site reads the page's text into a
+   window, where its policy allows no inline style. */
+:root {
+  color-scheme: light dark;
+}
+body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  font:
+    1rem/1.7 system-ui,
+    sans-serif;
+  /* The browser's own page colour, said out loud so its contrast can be measured. */
+  background: Canvas;
+}
+h1 {
+  font-size: 1.5rem;
+}
+h2 {
+  margin-top: 2em;
+  font-size: 1.125rem;
+}
+hr {
+  margin: 48px 0;
+  opacity: 0.3;
+}

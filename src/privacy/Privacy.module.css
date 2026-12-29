@@ -8,3 +8,22 @@
 .link:hover {
   color: var(--color-text);
 }
+
+.text {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.text h3 {
+  margin: 20px 0 6px;
+  font-size: 1rem;
+}
+
+.text p {
+  margin: 0 0 10px;
+}
+
+.text a,
+.inline {
+  color: inherit;
+}

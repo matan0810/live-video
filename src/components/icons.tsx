@@ -256,12 +256,3 @@ export function SignInIcon() {
     </Icon>
   );
 }
-
-/** Beside a link that opens in another tab. */
-export function NewTabIcon({ className }: { className?: string }) {
-  return (
-    <Icon className={className}>
-      <path d="M14 5h5v5M19 5l-8 8M10 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3" />
-    </Icon>
-  );
-}

@@ -7,6 +7,13 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Changed
+- "Privacy" opens in a window over the site instead of a new tab, with the same words. The page itself stays at its address.
+- "Privacy" is no longer in the about window, only in the settings and where it was before.
+
+### Fixed
+- In the admin area nothing of the site is heard any more, unless it plays in picture in picture. It plays on from the same place on the way back.
+
 ## [2.26.0] - 2026-12-29
 
 ### Added
