@@ -747,6 +747,8 @@ async function main() {
   assert.deepEqual(smallTargets, [], 'every button is a comfortable tap target');
   step('phone: fits the width, comfortable buttons');
 
+  // It waits for a tap; then, as streams are unreachable here, it fails.
+  await phone.getByRole('button', { name: 'הפעלת CNN International' }).tap();
   // A failed channel: the retry button is tappable (nothing over it) and answers at once,
   // even though the retry fails again in an instant.
   await phone.getByRole('alert').getByRole('button', { name: 'נסה שוב עכשיו' }).waitFor();

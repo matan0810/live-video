@@ -11,6 +11,7 @@ breaking changes are major.
 - The about window has an address, `#/about`, that opens it by a link. The Back button closes it, and what plays goes on.
 
 ### Changed
+- The site no longer plays by itself when it opens. The channel watched last waits with its logo and a play button, and nothing is loaded until it is pressed; so do radio, a shared link, and several channels at once, which one press plays together. Picking a channel plays it at once, as before.
 - The privacy page no longer carries a date.
 
 ## [2.25.0] - 2026-12-27

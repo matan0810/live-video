@@ -20,7 +20,7 @@ export function useUnavailableChannels(channels: readonly Channel[]) {
 
   /** Fed by every player: a channel that plays again is no longer marked. */
   const handleStatusChange = useCallback((channelId: string, status: PlayerStatus) => {
-    if (status === 'loading') return;
+    if (status === 'loading' || status === 'waiting') return;
     setFailedChannelIds((current) => {
       const isUnavailable = status === 'error';
       if (current.has(channelId) === isUnavailable) return current;

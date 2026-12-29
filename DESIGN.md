@@ -35,7 +35,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
   tiles' own tint), changing with the channel: around the player on a computer, on the row
   under the picture on a phone. It never touches the picture. A black and white logo has no
   glow, and neither does multi-view. A radio station's card takes the same colour.
-- **Start screen.** The site returns to the channel last watched by itself, so the empty
+- **Start screen.** The site returns to the channel last watched, waiting to be played, so the empty
   player is seen on a first visit. It says what the site is, in the about window's words (Google
   asks this of the home page of a site that signs in with it), and offers four channels to start from, one tap away: the
   favourites, then the leading channels in the interface's language, only ones with a link
@@ -170,6 +170,12 @@ their auto-hiding, gestures and translated labels.
 
 ### Playing a channel
 
+- **Only by a press** (the owner, 2026-12-29). Opening the site, a refresh and a shared link
+  included, plays nothing and loads nothing of a stream: the channel waits with its logo, its
+  name and a play button (`src/player/StartOverlay.tsx`). The button, Space, a click on the
+  picture or the system's media controls play it; in TV mode the button is ready for the remote's
+  OK. In multi-view one press plays them all. From the first press on, picking a channel or
+  stepping to the next plays at once. While it waits, the list does not say "playing now".
 - Links are tried in order; a link that fails before playing gives way to the next, and
   only when all have failed is the channel unavailable. A `mako:` link first asks mako for
   a playback ticket.

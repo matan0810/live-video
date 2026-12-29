@@ -1,6 +1,9 @@
+import { useRef } from 'react';
 import type { Channel } from '../channels';
+import { displayName } from '../channels/displayName';
 import { useI18n } from '../i18n/context';
 import type { PlayerStatus } from '../player/playerStatus';
+import { StartOverlay } from '../player/StartOverlay';
 import type { MultiView } from './multiView';
 import { MultiViewTile } from './MultiViewTile';
 import styles from './MultiViewGrid.module.css';
@@ -9,6 +12,11 @@ interface MultiViewGridProps {
   view: MultiView;
   channels: readonly Channel[];
   maxChannels: number;
+  /** The site just opened: one press plays them all. */
+  isWaiting: boolean;
+  onStart: () => void;
+  /** TV mode: the play button is ready for the remote. */
+  startsFocused: boolean;
   onFocus: (channelId: string) => void;
   onExpand: (channelId: string) => void;
   onRemove: (channelId: string) => void;
@@ -24,13 +32,23 @@ export function MultiViewGrid({
   view,
   channels,
   maxChannels,
+  isWaiting,
+  onStart,
+  startsFocused,
   onFocus,
   onExpand,
   onRemove,
   onExit,
   onStatusChange,
 }: MultiViewGridProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const gridRef = useRef<HTMLDivElement>(null);
+  const start = () => {
+    // Within the press itself: a phone allows sound only on an element played then.
+    for (const video of gridRef.current?.querySelectorAll('video') ?? [])
+      video.play().catch(() => undefined);
+    onStart();
+  };
   const shown = view.channelIds.flatMap(
     (id) => channels.find((channel) => channel.id === id) ?? [],
   );
@@ -40,12 +58,13 @@ export function MultiViewGrid({
 
   return (
     <div className={styles.multiView}>
-      <div className={styles.grid} data-places={places} data-surface="dark">
+      <div ref={gridRef} className={styles.grid} data-places={places} data-surface="dark">
         {shown.map((channel) => (
           <MultiViewTile
             key={channel.id}
             channel={channel}
             isFocused={channel.id === view.focusedId}
+            isWaiting={isWaiting}
             onFocus={() => onFocus(channel.id)}
             onExpand={() => onExpand(channel.id)}
             onRemove={() => onRemove(channel.id)}
@@ -57,6 +76,11 @@ export function MultiViewGrid({
             {t.multiViewEmpty}
           </div>
         ))}
+        {isWaiting && (
+          <StartOverlay label={t.playAll} onStart={start} startsFocused={startsFocused}>
+            <bdi>{shown.map((channel) => displayName(channel, language)).join(' · ')}</bdi>
+          </StartOverlay>
+        )}
       </div>
       <div className={styles.bar}>
         <p className={styles.hint}>{t.multiViewHint(maxChannels)}</p>

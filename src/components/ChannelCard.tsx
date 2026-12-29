@@ -18,6 +18,8 @@ interface ChannelCardProps {
   /** The language its section is named after, which its tag need not repeat. */
   sectionLanguage?: ChannelLanguage;
   isActive: boolean;
+  /** Nothing plays yet, so the active channel does not say it does. */
+  isWaiting: boolean;
   isUnavailable: boolean;
   isFavorite: boolean;
   onSelect: (channelId: string) => void;
@@ -31,6 +33,7 @@ export function ChannelCard({
   layout,
   sectionLanguage,
   isActive,
+  isWaiting,
   isUnavailable,
   isFavorite,
   onSelect,
@@ -68,7 +71,7 @@ export function ChannelCard({
           ) : limits.length > 0 ? (
             <ChannelLimits limits={limits} />
           ) : (
-            isActive && <span className={styles.state}>{t.playingNow}</span>
+            isActive && !isWaiting && <span className={styles.state}>{t.playingNow}</span>
           )}
         </span>
       </button>

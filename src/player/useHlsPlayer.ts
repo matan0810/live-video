@@ -20,8 +20,14 @@ export type { LiveWindow } from './liveWindow';
  *
  * `keepsSound`: the main player follows the viewer's sound choice and records it. Multi-view
  * tiles do not: they are muted and unmuted by which one is heard, not by the viewer's choice.
+ *
+ * `isWaiting`: nothing is loaded until it turns false. A channel with no link says so at once.
  */
-export function useHlsPlayer(sources: readonly string[], { keepsSound = false } = {}) {
+export function useHlsPlayer(
+  sources: readonly string[],
+  { keepsSound = false, isWaiting = false } = {},
+) {
+  const waits = isWaiting && sources.length > 0;
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   /** The source playing is a plain audio stream (radio), which keeps no past to rewind to. */
@@ -49,7 +55,7 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || waits) return;
 
     return playSources(video, sources, {
       keepsSound,
@@ -63,7 +69,7 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
         onPlainAudio: (isPlainAudio) => (isPlainAudioRef.current = isPlainAudio),
       },
     });
-  }, [sources, attempt, keepsSound]);
+  }, [sources, attempt, keepsSound, waits]);
 
   /** Loads the channel again; one that is paused stays so. */
   const reload = useCallback(() => {
@@ -105,7 +111,7 @@ export function useHlsPlayer(sources: readonly string[], { keepsSound = false } 
   return {
     videoRef,
     hlsRef,
-    status,
+    status: waits ? ('waiting' as const) : status,
     errorDetail,
     retry,
     reload,

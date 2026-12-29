@@ -4,6 +4,7 @@ import type { Channel, ChannelGroup } from '../channels';
 import { logoUrl } from '../channels/logoUrl';
 import { useLogoTint } from '../hooks/useLogoTint';
 import { ChannelBadge } from './ChannelBadge';
+import { ChannelStart } from './ChannelStart';
 import { ChannelGuide, type GuideChannels } from './ChannelGuide';
 import { PlayerCaption } from './PlayerCaption';
 import { PlayerControls } from './PlayerControls';
@@ -24,6 +25,9 @@ import styles from './Player.module.css';
 
 interface PlayerProps {
   channel: Channel & { group?: ChannelGroup };
+  /** The site just opened: nothing plays until the viewer presses play. */
+  isWaiting: boolean;
+  onStart: () => void;
   onStatusChange?: (channelId: string, status: PlayerStatus) => void;
   /** Extra buttons rendered at the end of the bar under the video. */
   actions?: ReactNode;
@@ -46,6 +50,8 @@ const hueStyle = (hue: number) => ({ '--channel-hue': hue }) as CSSProperties;
 
 export function Player({
   channel,
+  isWaiting,
+  onStart,
   onStatusChange,
   actions,
   guide,
@@ -56,7 +62,14 @@ export function Player({
   onToggleTheater,
   resumeMaxAgeMs,
 }: PlayerProps) {
-  const playback = usePlayback({ channel, onStatusChange, onStep, resumeMaxAgeMs });
+  const playback = usePlayback({
+    channel,
+    isWaiting,
+    onStart,
+    onStatusChange,
+    onStep,
+    resumeMaxAgeMs,
+  });
   const { videoRef, name, radio, status, dvr, station, menu } = playback;
   const hue = useLogoTint(channel.logo ? logoUrl(channel.logo) : null) ?? null;
 
@@ -97,7 +110,10 @@ export function Player({
         {/* Radio gets an element of its own: one routed through Web Audio for levelling
             (TV) must never play a stream from another site directly, or it would be silent. */}
         <Video key={radio ? 'radio' : 'tv'} ref={videoRef} className={styles.video} playsInline />
-        {radio && (
+        {status === 'waiting' && (
+          <ChannelStart {...{ channel, name, videoRef }} startsFocused={isListHidden} />
+        )}
+        {radio && status !== 'waiting' && (
           <RadioStage
             channel={channel}
             name={name}
@@ -119,21 +135,23 @@ export function Player({
 
         <PlayerNotices hasSleepStopped={menu.sleep.hasStopped} onUnmute={playback.unmute} />
 
-        <PlayerControls
-          dvr={dvr}
-          isFullscreen={fullscreen.isFullscreen}
-          onToggleFullscreen={fullscreen.toggle}
-          onTogglePictureInPicture={controls.togglePictureInPicture}
-          onStep={onStep}
-          neighbours={neighbours}
-          onToggleGuide={isImmersive ? channelGuide.toggle : null}
-          isTheaterMode={isTheaterMode}
-          onToggleTheater={onToggleTheater}
-          menu={menu.settings}
-          sleepMinutesLeft={menu.sleep.minutesLeft}
-          hasPicture={!radio}
-          isPlayable={status !== 'error'}
-        />
+        {status !== 'waiting' && (
+          <PlayerControls
+            dvr={dvr}
+            isFullscreen={fullscreen.isFullscreen}
+            onToggleFullscreen={fullscreen.toggle}
+            onTogglePictureInPicture={controls.togglePictureInPicture}
+            onStep={onStep}
+            neighbours={neighbours}
+            onToggleGuide={isImmersive ? channelGuide.toggle : null}
+            isTheaterMode={isTheaterMode}
+            onToggleTheater={onToggleTheater}
+            menu={menu.settings}
+            sleepMinutesLeft={menu.sleep.minutesLeft}
+            hasPicture={!radio}
+            isPlayable={status !== 'error'}
+          />
+        )}
 
         <PlayerGestures canSkip={dvr.canRewind} />
       </PlayerFrame>

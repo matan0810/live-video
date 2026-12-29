@@ -88,6 +88,8 @@ const he = {
   listFailedHint: 'בדקו את החיבור לאינטרנט ונסו שוב',
   emptyTitle: 'מה רואים עכשיו?',
   playingNow: 'מנגן עכשיו',
+  play: (name: string) => `הפעלת ${name}`,
+  playAll: 'הפעלת כל הערוצים',
   unavailable: 'לא זמין כרגע',
   limits: {
     'no-sound': 'ללא קול',
@@ -330,6 +332,8 @@ const en: Strings = {
   listFailedHint: 'Check your internet connection and try again',
   emptyTitle: 'What’s on?',
   playingNow: 'Playing now',
+  play: (name: string) => `Play ${name}`,
+  playAll: 'Play all the channels',
   unavailable: 'Unavailable right now',
   limits: {
     'no-sound': 'No sound',

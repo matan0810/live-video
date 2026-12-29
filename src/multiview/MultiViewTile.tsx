@@ -11,6 +11,8 @@ interface MultiViewTileProps {
   channel: Channel;
   /** The heard channel; every other tile plays without sound. */
   isFocused: boolean;
+  /** The site just opened: nothing plays until the viewer presses play. */
+  isWaiting: boolean;
   onFocus: () => void;
   onExpand: () => void;
   onRemove: () => void;
@@ -21,13 +23,16 @@ interface MultiViewTileProps {
 export function MultiViewTile({
   channel,
   isFocused,
+  isWaiting,
   onFocus,
   onExpand,
   onRemove,
   onStatusChange,
 }: MultiViewTileProps) {
   const { t, language } = useI18n();
-  const { videoRef, status, isAutoMuted, unmute } = useHlsPlayer(channel.sources);
+  const { videoRef, status, isAutoMuted, unmute } = useHlsPlayer(channel.sources, {
+    isWaiting,
+  });
   const name = displayName(channel, language);
 
   useEffect(() => {
@@ -51,7 +56,7 @@ export function MultiViewTile({
         onClick={onFocus}
         onDoubleClick={onExpand}
       />
-      {status !== 'playing' && (
+      {(status === 'loading' || status === 'error') && (
         <p className={styles.status} role={status === 'error' ? 'alert' : undefined}>
           {status === 'error'
             ? channel.sources.length === 0

@@ -63,6 +63,8 @@ export const fr: Strings = {
   listFailedHint: 'Vérifiez la connexion à Internet et réessayez',
   emptyTitle: 'On regarde quoi ?',
   playingNow: 'En lecture',
+  play: (name: string) => `Lire ${name}`,
+  playAll: 'Lire toutes les chaînes',
   unavailable: 'Indisponible pour le moment',
   limits: {
     'no-sound': 'Sans son',

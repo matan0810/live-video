@@ -44,9 +44,9 @@ export function Stage({
   onToggleFavorite,
   empty,
 }: StageProps) {
-  const { multiView, neighbours, selectByOffset } = choice;
+  const { multiView, neighbours, selectByOffset, isWaiting, start } = choice;
   const { view } = multiView;
-  useCounted('multi-view', view !== null);
+  useCounted('multi-view', view !== null && !isWaiting);
   const channel = channels.find(({ id }) => id === activeChannelId);
 
   if (view) {
@@ -55,6 +55,9 @@ export function Stage({
         view={view}
         channels={channels}
         maxChannels={maxTiles}
+        isWaiting={isWaiting}
+        onStart={start}
+        startsFocused={isListHidden}
         onFocus={multiView.focus}
         onExpand={(channelId) => {
           multiView.exit();
@@ -73,6 +76,8 @@ export function Stage({
   return (
     <Player
       channel={channel}
+      isWaiting={isWaiting}
+      onStart={start}
       onStatusChange={onStatusChange}
       isListHidden={isListHidden}
       neighbours={neighbours}
@@ -87,7 +92,10 @@ export function Stage({
           canMultiView={!isRadio(channel)}
           isFavorite={favoriteIds.includes(channel.id)}
           onToggleFavorite={onToggleFavorite}
-          onStartMultiView={() => multiView.start(channel.id)}
+          onStartMultiView={() => {
+            start();
+            multiView.start(channel.id);
+          }}
         />
       }
     />

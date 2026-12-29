@@ -15,10 +15,14 @@ import { useLoudnessLevelling } from './useLoudnessLevelling';
 import { usePlayerMenu } from './usePlayerMenu';
 import { useResumePosition } from './useResumePosition';
 import { useRetryFeedback } from './useRetryFeedback';
+import { useStartOnPlay } from './useStartOnPlay';
 import { useStation } from './useStation';
 
 interface PlaybackOptions {
   channel: Channel & { group?: ChannelGroup };
+  /** The site just opened: the channel is shown, and `onStart` is told once it is played. */
+  isWaiting: boolean;
+  onStart: () => void;
   onStatusChange?: (channelId: string, status: PlayerStatus) => void;
   onStep: (offset: 1 | -1) => void;
   resumeMaxAgeMs: number;
@@ -30,12 +34,15 @@ interface PlaybackOptions {
  */
 export function usePlayback({
   channel,
+  isWaiting,
+  onStart,
   onStatusChange,
   onStep,
   resumeMaxAgeMs,
 }: PlaybackOptions): Playback {
-  const stream = useHlsPlayer(channel.sources, { keepsSound: true });
+  const stream = useHlsPlayer(channel.sources, { keepsSound: true, isWaiting });
   const { videoRef, hlsRef, status, errorDetail, reload, pause } = stream;
+  useStartOnPlay(videoRef, isWaiting, onStart);
   const { isRetrying, retryWithFeedback } = useRetryFeedback(stream.retry);
   const dvr = useDvr(videoRef, hlsRef, stream.getLiveWindow);
   useResumePosition(channel.id, status, dvr, resumeMaxAgeMs);

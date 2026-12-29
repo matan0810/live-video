@@ -18,6 +18,8 @@ interface ChannelPanelProps {
   lists: ReturnType<typeof useChannelLists>;
   layout: ListLayout;
   activeChannelId: string | null;
+  /** The active channel is shown, and does not play yet. */
+  isWaiting: boolean;
   unavailableChannelIds: ReadonlySet<string>;
   favoriteIds: readonly string[];
   searchRef: RefObject<HTMLInputElement | null>;

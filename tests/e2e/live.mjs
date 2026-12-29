@@ -89,6 +89,7 @@ async function main() {
   const visit = async (name, stored = {}, settings = {}) => {
     const world = {
       isStreamDown: false,
+      streamRequests: 0,
       list: { channels: CHANNELS, savedAt: SAVED_AT },
       beforeList: null,
       beforeAccount: null,
@@ -111,6 +112,7 @@ async function main() {
         const target = new URL(request.url());
         if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
         if (target.host === 'stream.example') {
+          world.streamRequests += 1;
           if (world.isStreamDown) return route.fulfill({ status: 503, headers: CORS });
           return target.pathname.endsWith('.m3u8')
             ? route.fulfill({ body: playlist(), headers: CORS })
@@ -173,6 +175,12 @@ async function main() {
       const video = document.querySelector('video');
       return video && !video.paused && video.currentTime > 0 && video.readyState >= 3;
     });
+  /** Opens the site, which waits, and presses play. */
+  const openAndPlay = async (page) => {
+    await page.goto(url);
+    await page.getByRole('button', { name: /^הפעלת/ }).click();
+    await isPlaying(page);
+  };
   const isPaused = (page) => page.evaluate(() => document.querySelector('video').paused);
   const pause = (page) => page.evaluate(() => document.querySelector('video').pause());
   const hurry = (page) => page.evaluate(() => (window.isHurried = true));
@@ -185,10 +193,85 @@ async function main() {
     );
 
   const tests = {
+    'opening the site plays nothing until it is asked to': async (name) => {
+      const start = (page) => page.getByRole('button', { name: 'הפעלת ערוץ ראשון' });
+      const row = (page) => page.locator('aside').getByRole('button', { name: 'ערוץ ראשון' });
+      const ways = {
+        'the button': (page) => start(page).click(),
+        'a double click': (page) => start(page).dblclick(),
+        Space: (page) => page.keyboard.press('Space'),
+        'the picture': (page) => page.mouse.click(700, 150),
+        'the list': (page) => row(page).first().click(),
+      };
+      const { page, world, close } = await visit(name, { 'active-channel': 'one' });
+      for (const [way, press] of Object.entries(ways)) {
+        // Every time: the first visit, and each return to the site.
+        await page.goto(`${url}privacy.html`);
+        await page.waitForLoadState('networkidle');
+        world.streamRequests = 0;
+        await page.goto(url);
+        await start(page).waitFor();
+        await page.waitForLoadState('networkidle');
+        assert.equal(world.streamRequests, 0, `${way}: nothing is loaded before`);
+        assert.equal(await isPaused(page), true);
+        assert.equal(await page.getByText('מנגן עכשיו').count(), 0, 'and nothing says it plays');
+        await press(page);
+        await isPlaying(page);
+        await start(page).waitFor({ state: 'detached' });
+        await page.getByText('מנגן עכשיו').waitFor();
+        assert.equal(await page.evaluate(() => document.querySelector('video').muted), false);
+      }
+      // From then on a channel picked plays at once.
+      await page.locator('aside').getByRole('button', { name: 'ערוץ שני' }).first().click();
+      await isPlaying(page);
+      await close();
+    },
+    'radio, a shared link and TV mode wait too': async (name) => {
+      const visits = [
+        [{ 'active-channel': 'fm' }, '', (page) => page.keyboard.press('Space')],
+        [{}, '?ch=one', (page) => page.keyboard.press('Space')],
+        // The button is ready for the remote's OK.
+        [
+          { 'active-channel': 'one', 'big-screen': true },
+          '',
+          (page) => page.keyboard.press('Enter'),
+        ],
+      ];
+      for (const [stored, query, press] of visits) {
+        const { page, world, close } = await visit(name, stored);
+        await page.goto(`${url}${query}`);
+        await page.getByRole('button', { name: /^הפעלת/ }).waitFor();
+        await page.waitForLoadState('networkidle');
+        assert.equal(world.streamRequests, 0);
+        await press(page);
+        await isPlaying(page);
+        await close();
+      }
+    },
+    'several channels wait together, and one press plays them all': async (name) => {
+      const { page, world, close } = await visit(name, {
+        'active-channel': 'one',
+        'multi-view': { channelIds: ['one', 'two'], focusedId: 'two' },
+      });
+      await page.goto(url);
+      const start = page.getByRole('button', { name: 'הפעלת כל הערוצים' });
+      await start.waitFor();
+      await page.waitForLoadState('networkidle');
+      assert.equal(world.streamRequests, 0);
+      await start.click();
+      await page.waitForFunction(() => {
+        const videos = [...document.querySelectorAll('video')];
+        return videos.length === 2 && videos.every((one) => !one.paused && one.currentTime > 0);
+      });
+      const muted = await page.evaluate(() =>
+        [...document.querySelectorAll('video')].map((one) => one.muted),
+      );
+      assert.deepEqual(muted, [true, false], 'only the chosen one is heard');
+      await close();
+    },
     'a paused channel that fails and returns stays paused': async (name) => {
       const { page, world, close } = await visit(name, { 'active-channel': 'one' });
-      await page.goto(url);
-      await isPlaying(page);
+      await openAndPlay(page);
       await pause(page);
       world.isStreamDown = true;
       await hurry(page);
@@ -202,8 +285,7 @@ async function main() {
     },
     'a playing channel that fails and returns plays on': async (name) => {
       const { page, world, close } = await visit(name, { 'active-channel': 'one' });
-      await page.goto(url);
-      await isPlaying(page);
+      await openAndPlay(page);
       world.isStreamDown = true;
       await hurry(page);
       await failed(page);
@@ -236,8 +318,7 @@ async function main() {
         { 'active-channel': 'one', 'channel-list': { channels: CHANNELS, savedAt: SAVED_AT } },
         { beforeList, list },
       );
-      await page.goto(url);
-      await isPlaying(page);
+      await openAndPlay(page);
       await page.evaluate(() => {
         window.restarts = 0;
         document.querySelector('video').addEventListener('emptied', () => (window.restarts += 1));
@@ -250,8 +331,7 @@ async function main() {
     },
     'a skip is shown after a visit to the radio': async (name) => {
       const { page, close } = await visit(name, { 'active-channel': 'one' });
-      await page.goto(url);
-      await isPlaying(page);
+      await openAndPlay(page);
       await page.getByRole('tab', { name: 'רדיו' }).click();
       await page.locator('aside').getByRole('button', { name: 'תחנת רדיו' }).first().click();
       await isPlaying(page);
@@ -266,8 +346,7 @@ async function main() {
     },
     'keys go to the focused button and the open window': async (name) => {
       const { page, close } = await visit(name, { 'active-channel': 'one' });
-      await page.goto(url);
-      await isPlaying(page);
+      await openAndPlay(page);
       // A channel picked with the mouse: Space still pauses, as in any video site.
       await page.locator('aside').getByRole('button', { name: 'ערוץ ראשון' }).first().click();
       await page.keyboard.press('Space');
@@ -289,8 +368,7 @@ async function main() {
     },
     'the sleep timer holds while a channel is down, and its message goes with it': async (name) => {
       const { page, world, close } = await visit(name, { 'active-channel': 'one' });
-      await page.goto(url);
-      await isPlaying(page);
+      await openAndPlay(page);
       // The controls are hidden while nothing moves, as for a viewer.
       await page.mouse.move(500, 300);
       await page.mouse.move(520, 320);
@@ -430,8 +508,7 @@ async function main() {
           'active-channel': 'one',
           'big-screen': isBigScreen,
         });
-        await page.goto(url);
-        await isPlaying(page);
+        await openAndPlay(page);
         await page.evaluate(() => {
           window.__stops = 0;
           for (const event of ['pause', 'emptied'])
@@ -453,12 +530,10 @@ async function main() {
     'use is counted once a day for a device, and says nothing more': async (name) => {
       const { page, world, close } = await visit(name, { 'active-channel': 'one' });
       const both = ['{"use":"tv"}', '{"use":"visit"}'];
-      await page.goto(url);
-      await isPlaying(page);
+      await openAndPlay(page);
       await waitUntil(() => world.uses.length === 2);
       assert.deepEqual([...world.uses].sort(), both);
-      await page.reload();
-      await isPlaying(page);
+      await openAndPlay(page);
       await page.waitForLoadState('networkidle');
       assert.equal(world.uses.length, 2, 'not again on the same day');
       await close();
@@ -470,8 +545,7 @@ async function main() {
           await page.addInitScript(() =>
             Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }),
           );
-        await page.goto(url);
-        await isPlaying(page);
+        await openAndPlay(page);
         await page.waitForLoadState('networkidle');
         assert.deepEqual(world.uses, []);
         await close();

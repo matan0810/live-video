@@ -1,0 +1,66 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px;
+  background: radial-gradient(circle at 50% 45%, #1c2230, #07090d 75%);
+}
+
+.what {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-accent-fill);
+  color: #fff;
+  transition:
+    filter var(--transition),
+    transform var(--transition);
+}
+
+.play:hover {
+  filter: brightness(1.1);
+}
+
+.play:active {
+  transform: scale(0.96);
+}
+
+.play:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.play svg {
+  width: 32px;
+  height: 32px;
+}
+
+@media (max-width: 599px) {
+  .overlay {
+    gap: 14px;
+  }
+
+  .what {
+    font-size: 1.125rem;
+  }
+}

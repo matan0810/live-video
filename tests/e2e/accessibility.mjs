@@ -108,6 +108,13 @@ const SCREENS = {
     await page.reload();
     await page.locator('nav [data-layout="logos"]').first().waitFor();
   },
+  'the last channel, waiting to be played': async (page) => {
+    await page.evaluate(() => localStorage.setItem('live-video:active-channel', '"kan11"'));
+    await page.reload();
+    await page.locator('section button:has(svg)').first().waitFor();
+    await page.locator('section video').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('section [role="alert"]').count(), 0);
+  },
   'a channel that is unavailable': async (page) => {
     await page.evaluate(() => localStorage.setItem('live-video:list-layout', '"rows"'));
     await page.reload();

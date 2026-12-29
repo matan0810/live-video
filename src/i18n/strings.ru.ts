@@ -75,6 +75,8 @@ export const ru: Strings = {
   listFailedHint: 'Проверьте подключение к интернету и попробуйте ещё раз',
   emptyTitle: 'Что посмотрим?',
   playingNow: 'Сейчас играет',
+  play: (name: string) => `Включить: ${name}`,
+  playAll: 'Включить все каналы',
   unavailable: 'Сейчас недоступен',
   limits: {
     'no-sound': 'Без звука',

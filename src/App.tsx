@@ -131,6 +131,7 @@ export function App({ catalogChannels }: AppProps) {
             lists={lists}
             layout={settings.listLayout}
             activeChannelId={choice.currentChannelId}
+            isWaiting={choice.isWaiting}
             unavailableChannelIds={unavailableChannelIds}
             favoriteIds={favoriteIds}
             searchRef={searchRef}

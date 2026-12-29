@@ -24,6 +24,8 @@ interface ChannelListProps {
   /** While searching, every section is open and an empty result says so. */
   isSearching?: boolean;
   activeChannelId: string | null;
+  /** The active channel is shown, and does not play yet. */
+  isWaiting: boolean;
   unavailableChannelIds: ReadonlySet<string>;
   favoriteIds: readonly string[];
   /** Tells whether the user may delete the given channel. */
@@ -40,6 +42,7 @@ export function ChannelList({
   layout,
   isSearching = false,
   activeChannelId,
+  isWaiting,
   unavailableChannelIds,
   favoriteIds,
   isRemovable,
@@ -59,6 +62,7 @@ export function ChannelList({
             layout={layout}
             sectionLanguage={language}
             isActive={channel.id === activeChannelId}
+            isWaiting={isWaiting}
             isUnavailable={unavailableChannelIds.has(channel.id)}
             isFavorite={favoriteIds.includes(channel.id)}
             onSelect={onSelect}
@@ -89,9 +93,10 @@ export function ChannelList({
                 {isClosed && (
                   <span className={styles.count}>
                     {t.channelCount(section.channels.length)}
-                    {section.channels.some((channel) => channel.id === activeChannelId) && (
-                      <span className={styles.playing}> · {t.playingInside}</span>
-                    )}
+                    {!isWaiting &&
+                      section.channels.some((channel) => channel.id === activeChannelId) && (
+                        <span className={styles.playing}> · {t.playingInside}</span>
+                      )}
                   </span>
                 )}
               </button>
