@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.27.0] - 2026-12-29
+
 ### Changed
 - For the admin: "מסך אדמין" has a shield in the menu instead of the emoji, and the way back to the site is an arrow beside the title.
 - "Privacy" opens in a window over the site instead of a new tab, with the same words. The page itself stays at its address.
