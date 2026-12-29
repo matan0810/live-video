@@ -16,7 +16,7 @@ breaking changes are major.
 - The settings are redesigned: groups with a line for each setting. "Delete account" moved to their last line.
 - "About the site" is now "About" ("אודות").
 - The site no longer plays by itself when it opens. The channel watched last waits with its logo and a play button, and nothing is loaded until it is pressed; so do radio, a shared link, and several channels at once, which one press plays together. Picking a channel plays it at once, as before.
-- The privacy page no longer carries a date.
+- The privacy page no longer carries a date, and says that deleting the account is in the settings.
 
 ### Fixed
 - Opening the admin area no longer stops what plays: the sound, picture in picture and the minutes that can be rewound go on, and going back finds the site as it was.
