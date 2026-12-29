@@ -21,6 +21,9 @@ jobs:
     uses: ./.github/workflows/checks.yml
 
   build:
+    # Handed on, since running only the deploy again keeps the first attempt's files.
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
     needs: checks
     runs-on: ubuntu-latest
     steps:
@@ -43,8 +46,10 @@ jobs:
         env:
           API_URL: ${{ vars.API_URL || secrets.API_URL }}
         run: node scripts/publish-list.ts
+      # A name for each attempt: a run started again would find two files of one name, and stop.
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: dist
 
   deploy:
@@ -59,6 +64,8 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
 
   release:
     needs: deploy
