@@ -35,6 +35,31 @@
   font-weight: 700;
 }
 
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+/* The way back is toward the start of the line. */
+.back:dir(ltr) svg {
+  transform: scaleX(-1);
+}
+
+.back:hover {
+  background: var(--color-surface-hover);
+}
+
 .subheading {
   margin: 0;
   font-size: 1.125rem;

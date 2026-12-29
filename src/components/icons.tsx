@@ -249,6 +249,23 @@ export function SignOutIcon() {
   );
 }
 
+export function AdminIcon() {
+  return (
+    <Icon>
+      <path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 11.5l2 2 4-4" />
+    </Icon>
+  );
+}
+
+/** Points back in a right-to-left page; the caller turns it for the other direction. */
+export function BackIcon() {
+  return (
+    <Icon>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </Icon>
+  );
+}
+
 export function SignInIcon() {
   return (
     <Icon>

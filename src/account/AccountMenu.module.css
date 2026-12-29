@@ -123,10 +123,3 @@
 .row:disabled {
   color: var(--color-text-muted);
 }
-
-/* As wide as the other rows' icons, so the words line up. */
-.emoji {
-  width: 18px;
-  font-size: 1rem;
-  text-align: center;
-}

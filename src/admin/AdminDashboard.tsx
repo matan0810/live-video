@@ -1,5 +1,6 @@
 import { AccountMenu } from '../account/AccountMenu';
 import { deleteReport } from '../api/client';
+import { BackIcon } from '../components/icons';
 import { BackToSite } from './BackToSite';
 import { ChannelEditor } from './ChannelEditor';
 import { ConflictBar } from './ConflictBar';
@@ -57,11 +58,13 @@ export function AdminDashboard({
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.heading}>מסך אדמין</h1>
-        <div className={styles.actions}>
-          <BackToSite className={styles.secondary} />
-          <AccountMenu />
+        <div className={styles.title}>
+          <BackToSite className={styles.back}>
+            <BackIcon />
+          </BackToSite>
+          <h1 className={styles.heading}>מסך אדמין</h1>
         </div>
+        <AccountMenu />
       </header>
 
       {drafts === null ? (

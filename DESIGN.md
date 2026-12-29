@@ -57,7 +57,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
 
 - **One button in the header.** Beside the site's name there is only a round button: the first
   letter of whoever is signed in, or a figure. Its menu is short and quiet, every row alike: who
-  is signed in with the account's code (a press copies it), "מסך אדמין" (with 🛠️, for an admin
+  is signed in with the account's code (a press copies it), "מסך אדמין" (a shield, for an admin
   alone), the settings, and signing in or out. A new entry must be as needed as these.
 - **Settings.** A window of framed groups, a line for each setting, its name at the start and its
   control at the end: a switch for on or off, choices side by side for two or three, the device's
@@ -356,7 +356,7 @@ their auto-hiding, gestures and translated labels.
 At `#/admin`, a separate chunk viewers never download. It opens over the site, which stays under it
 out of sight, with the minutes it can be rewound by. Only picture in picture plays on; sound with
 nothing to see or stop it by pauses, and plays on from there on the way back (one the viewer paused
-stays so). Going back ("חזרה לאתר" or Back) finds the site as it was, with the list and the message as they
+stays so). Going back (the arrow beside the title, or Back) finds the site as it was, with the list and the message as they
 are now. The site's keys rest meanwhile.
 
 - **Signing in.** One "Sign in", in the header's menu (section 2), for everyone, with a Google account; there are

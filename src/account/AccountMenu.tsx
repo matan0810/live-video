@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { ADMIN_HASH } from '../adminHash';
 import { API_URL } from '../api/client';
-import { GearIcon, PersonIcon, SignInIcon, SignOutIcon } from '../components/icons';
+import { AdminIcon, GearIcon, PersonIcon, SignInIcon, SignOutIcon } from '../components/icons';
 import { useIsAdminOpen } from '../hooks/useAddress';
 import { useDismiss } from '../hooks/useDismiss';
 import { useI18n } from '../i18n/context';
@@ -61,9 +61,7 @@ export function AccountMenu({ onSettings }: { onSettings?: () => void }) {
               className={styles.row}
               onClick={closeAnd(() => openOver(ADMIN_HASH))}
             >
-              <span className={styles.emoji} aria-hidden="true">
-                🛠️
-              </span>
+              <AdminIcon />
               {t.adminArea}
             </button>
           )}
