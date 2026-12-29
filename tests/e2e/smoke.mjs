@@ -707,11 +707,26 @@ async function main() {
   }
   await desktop.evaluate(() => localStorage.setItem('live-video:language', '"he"'));
   await desktop.reload();
-  // The page itself, by a new tab; and offered when its text does not load.
-  const policyTab = desktop.context().waitForEvent('page');
+  // A press that asks for a new tab is left to the browser, and the address is the page itself.
+  // Whether the tab opens is the browser's own doing, which a busy machine does not always show.
+  await desktop.evaluate(() => {
+    window.__press = new Promise((resolve) =>
+      window.addEventListener('click', (event) => {
+        const link = event.target.closest('a');
+        resolve({ href: link?.href, isTaken: event.defaultPrevented });
+        event.preventDefault();
+      }),
+    );
+  });
   await policyLink.click({ modifiers: ['ControlOrMeta'] });
-  await (await policyTab).getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
-  await (await policyTab).close();
+  const press = await desktop.evaluate(() => window.__press);
+  assert.deepEqual(press, { href: `${url}privacy.html`, isTaken: false });
+  assert.equal(await desktop.locator('dialog[open]').count(), 0);
+  const policyPage = await desktop.context().newPage();
+  await policyPage.goto(press.href);
+  await policyPage.getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
+  await policyPage.close();
+  await desktop.reload();
   await desktop.route('**/privacy.html', (route) => route.abort());
   await policyLink.click();
   await desktop.getByRole('alert').getByRole('link', { name: 'פתיחת העמוד' }).waitFor();
