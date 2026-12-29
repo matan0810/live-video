@@ -534,7 +534,7 @@ async function main() {
         await close();
       }
     },
-    'what plays goes on under the admin area, which hands its changes over': async (name) => {
+    'the site waits, silent, under the admin area, which hands its changes over': async (name) => {
       const { page, close } = await visit(name, { 'active-channel': 'one', account: ACCOUNT });
       await openAndPlay(page);
       await countStops(page);
@@ -545,12 +545,20 @@ async function main() {
       await heading.waitFor();
       assert.equal(new URL(page.url()).hash, '#/admin');
       assert.equal(await page.locator('aside nav').isVisible(), false, 'the site is out of sight');
+      assert.equal(await isPaused(page), true, 'nothing is heard with nothing to see');
       const at = await page.evaluate(() => document.querySelector('video').currentTime);
-      await page.waitForFunction((t) => document.querySelector('video').currentTime > t, at);
       // The site's keys are not the admin area's.
       await page.keyboard.press('Space');
       await page.keyboard.press('Digit2');
-      assert.equal(await isPaused(page), false);
+      assert.equal(await isPaused(page), true);
+      // Nor does it start by itself, as when a lost stream comes back.
+      await page.evaluate(() =>
+        document
+          .querySelector('video')
+          .play()
+          .catch(() => undefined),
+      );
+      assert.equal(await isPaused(page), true);
       // Another channel's name is changed, and a message put up.
       await page.locator('ul li button[aria-expanded]').nth(1).click();
       await page.locator('ul li input').first().fill('שם חדש');
@@ -564,9 +572,11 @@ async function main() {
       await page.locator('aside').getByRole('button', { name: 'שם חדש' }).first().waitFor();
       await page.getByRole('complementary', { name: 'הודעה מהאתר' }).waitFor();
       assert.equal(new URL(page.url()).hash, '');
-      assert.equal(await page.evaluate(() => window.__stops), 0, 'never stopped or reloaded');
-      assert.equal(await isPaused(page), false);
-      // By the browser's own buttons too, with a window left open on the site.
+      await isPlaying(page);
+      const back = await page.evaluate(() => document.querySelector('video').currentTime);
+      assert.ok(back - at < 5 && back >= at, 'from where it stopped, never loaded again');
+      // One the viewer paused stays paused. By the browser's own buttons too, with a window left open on the site.
+      await pause(page);
       await page.getByRole('button', { name: 'החשבון' }).click();
       await page.getByRole('button', { name: 'הגדרות' }).click();
       await page.goForward();
@@ -580,17 +590,42 @@ async function main() {
       await page.goBack();
       await heading.waitFor({ state: 'detached' });
       assert.equal(await page.locator('dialog[open]').count(), 0);
-      assert.equal(await page.evaluate(() => window.__stops), 0);
+      assert.equal(await isPaused(page), true);
       assert.equal(await page.evaluate(() => window.history.length), history + 1);
       await close();
     },
-    'what plays goes on beside the privacy page': async (name) => {
+    'picture in picture goes on over the admin area, and is silent once closed': async (name) => {
+      const { page, close } = await visit(name, { 'active-channel': 'one', account: ACCOUNT });
+      await openAndPlay(page);
+      await countStops(page);
+      // The simulated stream has no picture to put in the small window, so the browser only says so.
+      await page.evaluate(() => {
+        window.__inPicture = document.querySelector('video');
+        Object.defineProperty(document, 'pictureInPictureElement', {
+          get: () => window.__inPicture,
+        });
+      });
+      await page.evaluate(() => (window.location.hash = '#/admin'));
+      await page.getByRole('heading', { name: 'מסך אדמין' }).waitFor();
+      const at = await page.evaluate(() => document.querySelector('video').currentTime);
+      await page.waitForFunction((t) => document.querySelector('video').currentTime > t, at);
+      assert.equal(await page.evaluate(() => window.__stops), 0);
+      await page.evaluate(() => {
+        const video = window.__inPicture;
+        window.__inPicture = null;
+        video.dispatchEvent(new Event('leavepictureinpicture', { bubbles: true }));
+      });
+      assert.equal(await isPaused(page), true);
+      await page.getByRole('link', { name: 'חזרה לאתר' }).click();
+      await isPlaying(page);
+      await close();
+    },
+    'what plays goes on under the privacy text': async (name) => {
       const { page, close } = await visit(name, { 'active-channel': 'one' });
       await openAndPlay(page);
       await countStops(page);
-      const opened = page.waitForEvent('popup');
       await page.locator('footer').getByRole('link', { name: 'פרטיות' }).click();
-      await (await opened).getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
+      await page.getByRole('dialog').getByText('בלי להתחבר', { exact: true }).waitFor();
       assert.equal(await page.evaluate(() => window.__stops), 0);
       assert.equal(await isPaused(page), false);
       await close();
