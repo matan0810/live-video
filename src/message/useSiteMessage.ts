@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { SiteMessage } from '../../shared/siteMessage';
 import { API_URL, fetchMessage } from '../api/client';
+import { useIsAdminOpen } from '../hooks/useAddress';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
 const storedNumber = (value: unknown) => (typeof value === 'number' ? value : null);
@@ -9,15 +10,16 @@ const LONGEST_TIMER_MS = 2 ** 31 - 1;
 
 /**
  * The admin's message, or null: none, over, or closed on this device. Asked for on opening
- * and on coming back to the page; without an answer the site goes on as it was.
+ * and on coming back to the page or from the admin area; without an answer the site goes on as it was.
  */
 export function useSiteMessage() {
   const [message, setMessage] = useState<SiteMessage | null>(null);
   // A message is known by its end, which no two share.
   const [closed, setClosed] = useLocalStorage('live-video:closed-message', 0, storedNumber);
+  const isAdminOpen = useIsAdminOpen();
 
   useEffect(() => {
-    if (!API_URL) return;
+    if (!API_URL || isAdminOpen) return;
     const ask = () => {
       if (document.visibilityState === 'visible') {
         fetchMessage()
@@ -28,7 +30,7 @@ export function useSiteMessage() {
     ask();
     document.addEventListener('visibilitychange', ask);
     return () => document.removeEventListener('visibilitychange', ask);
-  }, []);
+  }, [isAdminOpen]);
 
   useEffect(() => {
     if (!message) return;

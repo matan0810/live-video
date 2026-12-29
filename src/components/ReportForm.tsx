@@ -113,7 +113,7 @@ export function ReportForm({ channel, draft, onChange, onSent, onCancel }: Repor
           {t.cancel}
         </button>
       </div>
-      <PrivacyLink opensNewTab />
+      <PrivacyLink />
     </form>
   );
 }

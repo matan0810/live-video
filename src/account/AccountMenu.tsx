@@ -1,87 +1,98 @@
 import { useCallback, useRef, useState } from 'react';
-import { IDLE_YEARS } from '../../shared/limits';
 import { ADMIN_HASH } from '../adminHash';
-import { AdminIcon, PersonIcon, PrivacyIcon, SignOutIcon, TrashIcon } from '../components/icons';
+import { API_URL } from '../api/client';
+import { GearIcon, PersonIcon, SignInIcon, SignOutIcon } from '../components/icons';
+import { useIsAdminOpen } from '../hooks/useAddress';
 import { useDismiss } from '../hooks/useDismiss';
 import { useI18n } from '../i18n/context';
-import type { SignedIn } from './account';
-import { AccountCode } from './AccountCode';
+import { openOver } from '../siteAddress';
 import styles from './AccountMenu.module.css';
+import { AccountWho } from './AccountWho';
 import { useAccount } from './context';
+import { SignInDialog } from './SignInDialog';
 
 /**
- * The first letter of whoever is signed in, opening a small menu under it: who they are, the
- * admin area for an admin, privacy, signing out and, last and apart, deleting the account.
+ * The one button at the end of the header: the first letter of whoever is signed in, or a
+ * figure. Its menu is short: who they are, the admin area for an admin, the settings (which the
+ * admin area itself has none of), and signing in or out.
  */
-export function AccountMenu({ account }: { account: SignedIn }) {
+export function AccountMenu({ onSettings }: { onSettings?: () => void }) {
   const { t } = useI18n();
-  const { signOut, askToDelete } = useAccount();
+  const { account, isFinishing, signOut } = useAccount();
   const [isOpen, setIsOpen] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const avatarRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const isInAdminArea = useIsAdminOpen();
   useDismiss(
     isOpen,
     rootRef,
     useCallback(() => setIsOpen(false), []),
   );
+  const closeAnd = (action: () => void) => () => {
+    setIsOpen(false);
+    // Where the focus returns to when a window that opened from here closes.
+    buttonRef.current?.focus();
+    action();
+  };
   // Google may give no name.
-  const initial = [...account.name][0]?.toUpperCase() ?? <PersonIcon />;
-  const isInAdminArea = window.location.hash.startsWith(ADMIN_HASH);
+  const initial = (account && [...account.name][0]?.toUpperCase()) ?? <PersonIcon />;
+  const label = account ? t.account : t.menu;
 
   return (
     <div ref={rootRef} className={styles.root}>
       <button
-        ref={avatarRef}
+        ref={buttonRef}
         type="button"
         className={styles.avatar}
-        aria-label={t.account}
+        aria-label={label}
         aria-expanded={isOpen}
-        title={account.name}
+        title={account?.name}
         onClick={() => setIsOpen((current) => !current)}
       >
         {initial}
       </button>
       {isOpen && (
-        <div className={styles.menu} role="group" aria-label={t.account}>
-          <div className={styles.who}>
-            <span className={styles.initial} aria-hidden="true">
-              {initial}
-            </span>
-            <div className={styles.details}>
-              <bdi className={styles.name}>{account.name}</bdi>
-              <AccountCode code={account.code} />
-            </div>
-          </div>
-          {account.isAdmin && !isInAdminArea && (
-            <a className={styles.row} href={ADMIN_HASH}>
-              <AdminIcon />
+        <div className={styles.menu} role="group" aria-label={label}>
+          {account && <AccountWho account={account} initial={initial} />}
+          {account?.isAdmin && !isInAdminArea && (
+            <button
+              type="button"
+              className={styles.row}
+              onClick={closeAnd(() => openOver(ADMIN_HASH))}
+            >
+              <span className={styles.emoji} aria-hidden="true">
+                🛠️
+              </span>
               {t.adminArea}
-            </a>
+            </button>
           )}
-          <a className={styles.row} href={`${import.meta.env.BASE_URL}privacy.html`}>
-            <PrivacyIcon />
-            {t.privacy}
-          </a>
-          <button type="button" className={styles.row} onClick={signOut}>
-            <SignOutIcon />
-            {t.signOut}
-          </button>
-          <button
-            type="button"
-            className={`${styles.row} ${styles.danger}`}
-            onClick={() => {
-              setIsOpen(false);
-              // Where the focus returns to when the window closes.
-              avatarRef.current?.focus();
-              askToDelete();
-            }}
-          >
-            <TrashIcon />
-            {t.deleteAccount}
-          </button>
-          <p className={styles.note}>{t.accountIdle(IDLE_YEARS)}</p>
+          {!account && API_URL && (
+            <button
+              type="button"
+              className={styles.row}
+              disabled={isFinishing}
+              onClick={closeAnd(() => setIsSigningIn(true))}
+            >
+              <SignInIcon />
+              {t.signIn}
+            </button>
+          )}
+          {onSettings && (
+            <button type="button" className={styles.row} onClick={closeAnd(onSettings)}>
+              <GearIcon />
+              {t.settings}
+            </button>
+          )}
+          {account && (
+            <button type="button" className={styles.row} onClick={closeAnd(signOut)}>
+              <SignOutIcon />
+              {t.signOut}
+            </button>
+          )}
         </div>
       )}
+      {!account && <SignInDialog isOpen={isSigningIn} onClose={() => setIsSigningIn(false)} />}
     </div>
   );
 }

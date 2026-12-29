@@ -12,6 +12,17 @@ import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { preview } from 'vite';
 
+/** The settings, from the one button of the header: a guest's menu, or the account's. */
+async function openSettings(page, menuName = /^(תפריט|החשבון שלי)$/, settingsName = 'הגדרות') {
+  await page.locator('header').getByRole('button', { name: menuName }).click();
+  await page.locator('header').getByRole('button', { name: settingsName }).click();
+}
+
+async function openAbout(page) {
+  await openSettings(page);
+  await page.getByRole('button', { name: 'אודות' }).click();
+}
+
 async function main() {
   const server = await preview({ preview: { port: 0 }, logLevel: 'silent' });
   const url = server.resolvedUrls.local[0];
@@ -73,7 +84,7 @@ async function main() {
   ]);
   assert.equal(await desktop.locator('#section-parliaments').isHidden(), true, 'starts folded');
   const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url)));
-  await desktop.getByRole('button', { name: 'על האתר' }).click();
+  await openAbout(desktop);
   await desktop.getByText(`גרסה ${version}`, { exact: true }).waitFor();
   await desktop.keyboard.press('Escape');
   const policy = await desktop
@@ -294,7 +305,7 @@ async function main() {
   await desktop.getByRole('searchbox', { name: 'חיפוש ערוץ' }).press('Escape');
   step('desktop: channel search');
 
-  await desktop.getByRole('button', { name: 'על האתר' }).click();
+  await openAbout(desktop);
   const about = desktop.getByRole('dialog', { name: 'ברוכים הבאים ל-OnAir' });
   await about.waitFor();
   await about.getByRole('heading', { name: 'קיצורי מקלדת' }).waitFor();
@@ -307,7 +318,7 @@ async function main() {
   await desktop.evaluate(() => (window.__isSamePage = true));
   const before = desktop.url();
   const entries = await desktop.evaluate(() => history.length);
-  await desktop.getByRole('button', { name: 'על האתר' }).click();
+  await openAbout(desktop);
   await about.waitFor();
   assert.equal(new URL(desktop.url()).hash, '#/about');
   await desktop.goBack();
@@ -332,7 +343,7 @@ async function main() {
   await about.getByRole('button', { name: 'סגירה' }).click();
   await about.waitFor({ state: 'hidden' });
   await desktop.waitForURL(before);
-  await desktop.getByRole('button', { name: 'על האתר' }).click();
+  await openAbout(desktop);
   await desktop.keyboard.press('Escape');
   await desktop.waitForURL(before);
   assert.equal(await desktop.evaluate(() => history.length), entries, 'no trail of windows');
@@ -505,7 +516,7 @@ async function main() {
   step('desktop: choices survive a reload; a custom channel can be deleted');
 
   await desktop.goto(`${url}#/admin`);
-  await desktop.getByRole('heading', { name: 'הניהול לא פעיל' }).waitFor();
+  await desktop.getByRole('heading', { name: 'מסך האדמין לא פעיל' }).waitFor();
   step('desktop: the admin area is inert without an API');
 
   const sent = {
@@ -514,19 +525,19 @@ async function main() {
     page: 'https://tv.example/',
   };
   await desktop.goto(`${url}#/admin?add=${encodeURIComponent(JSON.stringify(sent))}`);
-  await desktop.getByRole('heading', { name: 'הניהול לא פעיל' }).waitFor();
+  await desktop.getByRole('heading', { name: 'מסך האדמין לא פעיל' }).waitFor();
   step('desktop: an address from the bookmark opens the admin area');
 
   await desktop.goto(url);
   const settings = desktop.getByRole('dialog', { name: 'הגדרות' });
-  await desktop.getByRole('button', { name: 'הגדרות' }).click();
+  await openSettings(desktop);
   await settings.getByRole('combobox', { name: 'שפה' }).selectOption('English');
   assert.equal(await desktop.evaluate(() => document.documentElement.dir), 'ltr');
   assert.equal(await desktop.evaluate(() => document.documentElement.lang), 'en');
   await desktop.getByText('Israel', { exact: true }).waitFor();
   await desktop.getByRole('button', { name: 'Kan 11', exact: true }).waitFor();
   await desktop.reload();
-  await desktop.getByRole('button', { name: 'Settings' }).click();
+  await openSettings(desktop, 'Menu', 'Settings');
   await desktop
     .getByRole('dialog', { name: 'Settings' })
     .getByRole('combobox', { name: 'Language' })
@@ -542,7 +553,7 @@ async function main() {
   await desktop.reload();
   await desktop.locator('#section-israel li').first().waitFor();
   assert.ok((await tileWidth()) > 80, 'a wall of logos, after a reload too');
-  await desktop.getByRole('button', { name: 'הגדרות' }).click();
+  await openSettings(desktop);
   await settings.getByRole('radio', { name: 'שורות' }).click();
   step('desktop: the list as rows or as a wall of logos');
 
@@ -565,7 +576,7 @@ async function main() {
     .first()
     .evaluate((frame) => getComputedStyle(frame).color);
   assert.equal(frameText, 'rgb(242, 244, 247)', 'the player keeps its dark colours');
-  await desktop.getByRole('button', { name: 'הגדרות' }).click();
+  await openSettings(desktop);
   await settings.getByRole('radio', { name: 'אוטומטי' }).click();
   assert.equal(await desktop.evaluate(() => document.documentElement.dataset.theme), undefined);
   assert.equal(await background(), darkBackground, 'auto follows the (dark) device again');
@@ -574,16 +585,17 @@ async function main() {
 
   // How long a place in a live stream is kept: two hours until changed, then remembered.
   const resumeKey = () => desktop.evaluate(() => localStorage.getItem('live-video:resume-age'));
+  const resume = settings.getByRole('combobox', { name: 'זכירת המקום בשידור' });
   assert.equal(await resumeKey(), null, 'nothing stored until the setting is changed');
-  await desktop.getByRole('button', { name: 'הגדרות' }).click();
-  await settings.getByRole('radio', { name: 'שעתיים', checked: true }).waitFor();
-  await settings.getByRole('radio', { name: 'שעה', exact: true }).click();
+  await openSettings(desktop);
+  assert.equal(await resume.inputValue(), '2h');
+  await resume.selectOption('שעה');
   assert.equal(await resumeKey(), '"1h"');
   await settings.getByRole('button', { name: 'סגירה' }).click();
   await desktop.reload();
-  await desktop.getByRole('button', { name: 'הגדרות' }).click();
-  await settings.getByRole('radio', { name: 'שעה', exact: true, checked: true }).waitFor();
-  await settings.getByRole('radio', { name: 'שעתיים' }).click();
+  await openSettings(desktop);
+  assert.equal(await resume.inputValue(), '1h');
+  await resume.selectOption('שעתיים');
   await settings.getByRole('button', { name: 'סגירה' }).click();
   step(
     'desktop: the live-stream memory is a setting: two hours by default, changeable, remembered',
@@ -603,18 +615,15 @@ async function main() {
   await desktop.getByRole('heading', { name: 'גלגלצ' }).waitFor();
   await desktop.getByRole('tab', { name: 'טלוויזיה' }).click();
   await bigBar.getByRole('button', { name: 'רשת 13' }).waitFor();
-  await desktop.getByRole('button', { name: 'הגדרות' }).click();
-  await settings
-    .getByRole('radiogroup', { name: 'מצב טלוויזיה' })
-    .getByRole('radio', { name: 'כבוי' })
-    .click();
+  await openSettings(desktop);
+  await settings.getByRole('switch', { name: 'מצב טלוויזיה', checked: true }).click();
   await settings.getByRole('button', { name: 'סגירה' }).click();
   await bigBar.waitFor({ state: 'detached' });
   await desktop.locator('aside').waitFor();
   step('desktop: TV mode by key and setting, remembered, with its own TV / radio tabs');
 
   // The account's menu; the way to the admin area is in it only for a signed-in admin.
-  const adminLink = desktop.locator('header').getByRole('link', { name: 'ניהול' });
+  const adminRow = desktop.locator('header').getByRole('button', { name: 'מסך אדמין' });
   const avatar = desktop.getByRole('button', { name: 'החשבון שלי' });
   const menu = desktop.getByRole('group', { name: 'החשבון שלי' });
   const signInAs = async (account) => {
@@ -630,20 +639,24 @@ async function main() {
   await signInAs({ isAdmin: false });
   await avatar.click();
   await menu.getByText('0123-4567-89ab').waitFor();
-  assert.equal(await adminLink.count(), 0, 'no way to the admin area for a viewer');
+  assert.equal(await adminRow.count(), 0, 'no way to the admin area for a viewer');
   await desktop.keyboard.press('Escape');
   await menu.waitFor({ state: 'detached' });
   await signInAs({ isAdmin: true });
   await avatar.click();
-  await adminLink.waitFor();
+  await adminRow.waitFor();
 
   // Deleting: Cancel has the focus, and the red button waits for the word.
-  await menu.getByRole('button', { name: 'מחיקת החשבון' }).click();
+  assert.equal(await menu.getByRole('button').count(), 4, 'code, admin area, settings, sign out');
+  await menu.getByRole('button', { name: 'הגדרות' }).click();
+  await settings.getByRole('button', { name: 'מחיקת החשבון' }).click();
   const deleting = desktop.getByRole('dialog', { name: 'מחיקת החשבון' });
   const deleteButton = deleting.getByRole('button', { name: 'מחיקת החשבון' });
   const cancel = deleting.getByRole('button', { name: 'ביטול' });
   await cancel.waitFor();
   assert.ok(await cancel.evaluate((button) => button === document.activeElement));
+  await settings.waitFor({ state: 'hidden' });
+  await deleting.getByText('8 שנים').waitFor();
   assert.ok(await deleteButton.isDisabled(), 'nothing typed');
   await deleting.getByRole('textbox').fill('מחיק');
   assert.ok(await deleteButton.isDisabled(), 'not the whole word');
@@ -656,12 +669,16 @@ async function main() {
   await menu.getByRole('button', { name: 'התנתקות' }).click();
   await avatar.waitFor({ state: 'detached' });
   assert.equal(await desktop.evaluate(() => localStorage.getItem('live-video:account')), 'null');
+  await openSettings(desktop);
+  assert.equal(await settings.getByRole('button', { name: 'מחיקת החשבון' }).count(), 0);
   step("desktop: the account's menu, deleting waits for a typed word, and signing out");
 
   // From the page itself, signed out and with no window open.
   await desktop.goto(url);
+  const policyTab = desktop.waitForEvent('popup');
   await desktop.locator('footer').getByRole('link', { name: 'פרטיות' }).click();
-  await desktop.getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
+  await (await policyTab).getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
+  await (await policyTab).close();
   step('desktop: the privacy page, by the link at the foot of the site');
 
   // ---------- Offline ----------
@@ -794,18 +811,18 @@ async function main() {
   step('phone: Russian and French open in their language');
 
   // A narrow phone: in every language each choice stays inside its frame, on one line.
-  for (const [locale, settingsName] of [
-    ['he-IL', 'הגדרות'],
-    ['en-US', 'Settings'],
-    ['ru-RU', 'Настройки'],
-    ['fr-FR', 'Réglages'],
+  for (const [locale, menuName, settingsName] of [
+    ['he-IL', 'תפריט', 'הגדרות'],
+    ['en-US', 'Menu', 'Settings'],
+    ['ru-RU', 'Меню', 'Настройки'],
+    ['fr-FR', 'Menu', 'Réglages'],
   ]) {
     const narrow = await open(
       { ...devices['iPhone 13'], viewport: { width: 360, height: 740 }, locale },
       `narrow ${locale}`,
     );
     await narrow.goto(url);
-    await narrow.getByRole('button', { name: settingsName }).tap();
+    await openSettings(narrow, menuName, settingsName);
     await narrow.getByRole('radio').first().waitFor();
     const misfits = await narrow.evaluate(() =>
       [...document.querySelectorAll('dialog[open] [role=radio]')]

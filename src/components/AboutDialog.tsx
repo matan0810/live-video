@@ -1,0 +1,67 @@
+import { isAppleMobile } from '../device';
+import { isInstalled, useInstallOffer } from '../install';
+import { useIsAboutOpen } from '../hooks/useAddress';
+import { useI18n } from '../i18n/context';
+import { closeOver } from '../siteAddress';
+import { Dialog } from './Dialog';
+import { PrivacyLink } from './PrivacyLink';
+import styles from './AboutDialog.module.css';
+
+/**
+ * A short welcome: what the site is, a few tips and the keyboard shortcuts. Opened from the
+ * settings, or by its own address.
+ */
+export function AboutDialog() {
+  const { t } = useI18n();
+  const install = useInstallOffer();
+  const showsInstall = !isInstalled() && (install !== null || isAppleMobile());
+
+  return (
+    <Dialog
+      isOpen={useIsAboutOpen()}
+      onClose={closeOver}
+      title={
+        <>
+          <span className={styles.dot} aria-hidden="true" />
+          {t.aboutTitle}
+        </>
+      }
+    >
+      <p className={styles.intro}>{t.aboutIntro}</p>
+      <ul className={styles.tips}>
+        {t.aboutTips.map((tip) => (
+          <li key={tip}>{tip}</li>
+        ))}
+      </ul>
+      {showsInstall && (
+        <div className={styles.install}>
+          <span>{install ? t.installHint : t.installHintApple}</span>
+          {install && (
+            <button type="button" className={styles.installButton} onClick={install}>
+              {t.installButton}
+            </button>
+          )}
+        </div>
+      )}
+      <section className={styles.shortcuts} aria-labelledby="shortcuts-title">
+        <h3 id="shortcuts-title" className={styles.subtitle}>
+          {t.shortcutsTitle}
+        </h3>
+        <dl className={styles.keys}>
+          {t.shortcuts.map(([keys, action]) => (
+            <div key={keys} className={styles.key}>
+              <dt>
+                <kbd dir="ltr">{keys}</kbd>
+              </dt>
+              <dd>{action}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <div className={styles.footer}>
+        <span className={styles.version}>{t.aboutVersion(__APP_VERSION__)}</span>
+        <PrivacyLink />
+      </div>
+    </Dialog>
+  );
+}

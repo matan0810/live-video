@@ -175,6 +175,13 @@ async function main() {
       const video = document.querySelector('video');
       return video && !video.paused && video.currentTime > 0 && video.readyState >= 3;
     });
+  /** From here on, counts in `window.__stops` whether the player stops or starts over. */
+  const countStops = (page) =>
+    page.evaluate(() => {
+      window.__stops = 0;
+      for (const event of ['pause', 'emptied'])
+        document.querySelector('video').addEventListener(event, () => (window.__stops += 1));
+    });
   /** Opens the site, which waits, and presses play. */
   const openAndPlay = async (page) => {
     await page.goto(url);
@@ -354,14 +361,16 @@ async function main() {
       await page.keyboard.press('Space');
       await isPlaying(page);
       // A button reached with the keyboard: Space presses it.
-      const about = page.getByRole('button', { name: 'על האתר' });
+      const menu = page.getByRole('button', { name: 'תפריט' });
       for (let tabs = 0; tabs < 12; tabs += 1) {
         await page.keyboard.press('Tab');
-        if (await about.evaluate((button) => button === document.activeElement)) break;
+        if (await menu.evaluate((button) => button === document.activeElement)) break;
       }
       await page.keyboard.press('Space');
-      await page.locator('dialog[open]').waitFor();
+      await page.getByRole('group', { name: 'תפריט' }).waitFor();
       assert.equal(await isPaused(page), false, 'and leaves the player alone');
+      await page.getByRole('button', { name: 'הגדרות' }).click();
+      await page.locator('dialog[open]').waitFor();
       await page.keyboard.press('Digit2');
       assert.equal(new URL(page.url()).searchParams.get('ch') ?? 'one', 'one');
       await close();
@@ -422,13 +431,13 @@ async function main() {
       await page.goto(url);
       await page.getByRole('button', { name: 'החשבון' }).click();
       await page.getByRole('button', { name: 'התנתקות' }).click();
-      const signIn = page.getByRole('button', { name: 'התחברות' });
-      await signIn.waitFor();
+      const guest = page.getByRole('button', { name: 'תפריט' });
+      await guest.waitFor();
       const answered = page.waitForResponse((response) => response.url().endsWith('/me'));
       beforeAccount.open();
       await (await answered).finished();
       await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
-      assert.equal(await signIn.isVisible(), true);
+      assert.equal(await guest.isVisible(), true);
       assert.equal(await page.evaluate(() => localStorage.getItem('live-video:account')), 'null');
       await close();
     },
@@ -509,13 +518,11 @@ async function main() {
           'big-screen': isBigScreen,
         });
         await openAndPlay(page);
-        await page.evaluate(() => {
-          window.__stops = 0;
-          for (const event of ['pause', 'emptied'])
-            document.querySelector('video').addEventListener(event, () => (window.__stops += 1));
-        });
-        const about = page.getByRole('dialog');
-        await page.getByRole('button', { name: 'על האתר' }).click();
+        await countStops(page);
+        const about = page.getByRole('dialog', { name: 'ברוכים הבאים' });
+        await page.getByRole('button', { name: 'תפריט' }).click();
+        await page.getByRole('button', { name: 'הגדרות' }).click();
+        await page.getByRole('button', { name: 'אודות' }).click();
         await about.waitFor();
         await page.goBack();
         await about.waitFor({ state: 'hidden' });
@@ -526,6 +533,85 @@ async function main() {
         assert.equal(bigScreen !== undefined, isBigScreen);
         await close();
       }
+    },
+    'what plays goes on under the admin area, which hands its changes over': async (name) => {
+      const { page, close } = await visit(name, { 'active-channel': 'one', account: ACCOUNT });
+      await openAndPlay(page);
+      await countStops(page);
+      const history = await page.evaluate(() => window.history.length);
+      await page.getByRole('button', { name: 'החשבון' }).click();
+      await page.getByRole('button', { name: 'מסך אדמין' }).click();
+      const heading = page.getByRole('heading', { name: 'מסך אדמין' });
+      await heading.waitFor();
+      assert.equal(new URL(page.url()).hash, '#/admin');
+      assert.equal(await page.locator('aside nav').isVisible(), false, 'the site is out of sight');
+      const at = await page.evaluate(() => document.querySelector('video').currentTime);
+      await page.waitForFunction((t) => document.querySelector('video').currentTime > t, at);
+      // The site's keys are not the admin area's.
+      await page.keyboard.press('Space');
+      await page.keyboard.press('Digit2');
+      assert.equal(await isPaused(page), false);
+      // Another channel's name is changed, and a message put up.
+      await page.locator('ul li button[aria-expanded]').nth(1).click();
+      await page.locator('ul li input').first().fill('שם חדש');
+      await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+      await page.getByText('נשמר', { exact: true }).waitFor();
+      await page.getByLabel('בעברית', { exact: true }).fill('הלילה תחזוקה');
+      await page.getByRole('button', { name: 'הצגה באתר' }).click();
+      await page.getByText('מוצגת באתר עד').waitFor();
+      await page.getByRole('link', { name: 'חזרה לאתר' }).click();
+      await heading.waitFor({ state: 'detached' });
+      await page.locator('aside').getByRole('button', { name: 'שם חדש' }).first().waitFor();
+      await page.getByRole('complementary', { name: 'הודעה מהאתר' }).waitFor();
+      assert.equal(new URL(page.url()).hash, '');
+      assert.equal(await page.evaluate(() => window.__stops), 0, 'never stopped or reloaded');
+      assert.equal(await isPaused(page), false);
+      // By the browser's own buttons too, with a window left open on the site.
+      await page.getByRole('button', { name: 'החשבון' }).click();
+      await page.getByRole('button', { name: 'הגדרות' }).click();
+      await page.goForward();
+      await heading.waitFor();
+      await page.getByRole('button', { name: 'החשבון' }).click();
+      assert.equal(
+        await page.getByRole('button', { name: 'הגדרות' }).count(),
+        0,
+        'none of its own',
+      );
+      await page.goBack();
+      await heading.waitFor({ state: 'detached' });
+      assert.equal(await page.locator('dialog[open]').count(), 0);
+      assert.equal(await page.evaluate(() => window.__stops), 0);
+      assert.equal(await page.evaluate(() => window.history.length), history + 1);
+      await close();
+    },
+    'what plays goes on beside the privacy page': async (name) => {
+      const { page, close } = await visit(name, { 'active-channel': 'one' });
+      await openAndPlay(page);
+      await countStops(page);
+      const opened = page.waitForEvent('popup');
+      await page.locator('footer').getByRole('link', { name: 'פרטיות' }).click();
+      await (await opened).getByRole('heading', { name: 'פרטיות ב-OnAir' }).waitFor();
+      assert.equal(await page.evaluate(() => window.__stops), 0);
+      assert.equal(await isPaused(page), false);
+      await close();
+    },
+    'admin: a save answered after going back to the site leaves nothing unsaved': async (name) => {
+      const beforeSave = gate();
+      const { page, close } = await visit(name, { account: ACCOUNT }, { beforeSave });
+      const unsaved = () =>
+        page.evaluate(() => sessionStorage.getItem('live-video:unsaved-channels'));
+      await page.goto(`${url}#/admin`);
+      await page.locator('ul li button[aria-expanded]').first().click();
+      await page.locator('ul li input').first().fill('שם אחד');
+      await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+      await page.getByRole('link', { name: 'חזרה לאתר' }).click();
+      await page.getByRole('heading', { name: 'מסך אדמין' }).waitFor({ state: 'detached' });
+      assert.notEqual(await unsaved(), null, 'kept until the server has it');
+      beforeSave.open();
+      await page.waitForFunction(
+        () => sessionStorage.getItem('live-video:unsaved-channels') === null,
+      );
+      await close();
     },
     'use is counted once a day for a device, and says nothing more': async (name) => {
       const { page, world, close } = await visit(name, { 'active-channel': 'one' });
@@ -558,7 +644,6 @@ async function main() {
       await page.getByLabel('בעברית', { exact: true }).fill('הלילה <b>תחזוקה</b>');
       await page.getByRole('button', { name: 'הצגה באתר' }).click();
       await page.getByText('מוצגת באתר עד').waitFor();
-      // Leaving the admin area loads the site afresh by itself (main.tsx).
       await page.goto(url);
       await bar.getByText('הלילה <b>תחזוקה</b>').waitFor();
       await bar.getByRole('button', { name: 'סגירה' }).click();
@@ -598,7 +683,7 @@ async function main() {
       assert.deepEqual([...new Set(sent)], ['/me'], 'no error report');
       isBlocked = false;
       await page.getByRole('button', { name: 'טעינה מחדש' }).click();
-      await page.getByRole('heading', { name: 'ניהול' }).waitFor();
+      await page.getByRole('heading', { name: 'מסך אדמין' }).waitFor();
       isBlocked = true;
       await page.reload();
       await page.getByRole('button', { name: 'לדף הראשי' }).click();

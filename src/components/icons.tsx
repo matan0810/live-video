@@ -119,15 +119,6 @@ export function PersonIcon() {
   );
 }
 
-export function InfoIcon() {
-  return (
-    <Icon>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5M12 8h.01" />
-    </Icon>
-  );
-}
-
 export function GridIcon() {
   return (
     <Icon>
@@ -250,24 +241,6 @@ export function CopyIcon() {
   );
 }
 
-export function AdminIcon() {
-  return (
-    <Icon>
-      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
-      <circle cx="15" cy="7" r="2" />
-      <circle cx="9" cy="17" r="2" />
-    </Icon>
-  );
-}
-
-export function PrivacyIcon() {
-  return (
-    <Icon>
-      <path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" />
-    </Icon>
-  );
-}
-
 export function SignOutIcon() {
   return (
     <Icon>
@@ -276,10 +249,19 @@ export function SignOutIcon() {
   );
 }
 
-export function TrashIcon() {
+export function SignInIcon() {
   return (
     <Icon>
-      <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />
+      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l4 4-4 4M13 12H4" />
+    </Icon>
+  );
+}
+
+/** Beside a link that opens in another tab. */
+export function NewTabIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M14 5h5v5M19 5l-8 8M10 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3" />
     </Icon>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type RefObject } from 'react';
+import { IDLE_YEARS } from '../../shared/limits';
 import { ApiError } from '../api/client';
 import { useI18n } from '../i18n/context';
 import styles from './DeleteAccount.module.css';
@@ -38,6 +39,7 @@ export function DeleteAccountForm({ cancelRef, onCancel, onDelete }: DeleteAccou
         <li>{t.deleteAccountGoes}</li>
         <li>{t.deleteAccountStays}</li>
       </ul>
+      <p className={styles.note}>{t.accountIdle(IDLE_YEARS)}</p>
       <label className={styles.field}>
         {t.deleteTypeWord(t.deleteWord)}
         <input

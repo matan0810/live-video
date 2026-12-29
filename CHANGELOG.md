@@ -9,10 +9,18 @@ breaking changes are major.
 
 ### Added
 - The about window has an address, `#/about`, that opens it by a link. The Back button closes it, and what plays goes on.
+- "Privacy" and "About" are in the settings.
 
 ### Changed
+- One button at the top of the site, with a short menu: signing in or out, the settings and, for the admin, "🛠️ מסך אדמין". The gear and the "i" are gone.
+- The settings are redesigned: groups with a line for each setting. "Delete account" moved to their last line.
+- "About the site" is now "About" ("אודות").
 - The site no longer plays by itself when it opens. The channel watched last waits with its logo and a play button, and nothing is loaded until it is pressed; so do radio, a shared link, and several channels at once, which one press plays together. Picking a channel plays it at once, as before.
 - The privacy page no longer carries a date.
+
+### Fixed
+- Opening the admin area no longer stops what plays: the sound, picture in picture and the minutes that can be rewound go on, and going back finds the site as it was.
+- The privacy page opens in a new tab, so what plays goes on too.
 
 ## [2.25.0] - 2026-12-27
 

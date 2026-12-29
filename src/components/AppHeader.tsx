@@ -1,36 +1,26 @@
-import { AccountButton } from '../account/AccountButton';
-import { useAccount } from '../account/context';
-import { API_URL } from '../api/client';
+import { useState } from 'react';
+import { AccountMenu } from '../account/AccountMenu';
 import { useI18n } from '../i18n/context';
-import type { ListLayout } from '../listLayout';
-import type { ResumeChoice } from '../player/resumeSetting';
-import type { Theme } from '../theme';
-import { AboutButton } from './AboutButton';
-import { SettingsButton } from './SettingsButton';
+import { SettingsDialog, type SettingsValues } from '../settings/SettingsDialog';
+import { AboutDialog } from './AboutDialog';
 import styles from './AppHeader.module.css';
 
-interface AppHeaderProps {
-  theme: Theme;
-  onTheme: (theme: Theme) => void;
-  listLayout: ListLayout;
-  onListLayout: (layout: ListLayout) => void;
-  isBigScreen: boolean;
-  onBigScreen: (isBigScreen: boolean) => void;
-  resume: ResumeChoice;
-  onResume: (resume: ResumeChoice) => void;
-}
-
-/** The site's name, the about window, the settings, and signing in or the account's menu. */
-export function AppHeader(settings: AppHeaderProps) {
+/** The site's name and one button, whose menu leads to everything that is not watching. */
+export function AppHeader({ settings }: { settings: SettingsValues }) {
   const { t } = useI18n();
-  const { account } = useAccount();
+  const [isInSettings, setIsInSettings] = useState(false);
   return (
     <header className={styles.header}>
       <span className={styles.brandDot} aria-hidden="true" />
       <h1 className={styles.brand}>{t.brand}</h1>
-      <AboutButton />
-      <SettingsButton {...settings} />
-      {(API_URL || account) && <AccountButton />}
+      <AccountMenu onSettings={() => setIsInSettings(true)} />
+      <SettingsDialog
+        isOpen={isInSettings}
+        onClose={() => setIsInSettings(false)}
+        settings={settings}
+      />
+      {/* After the settings, which close as it opens: the focus is the last one's. */}
+      <AboutDialog />
     </header>
   );
 }

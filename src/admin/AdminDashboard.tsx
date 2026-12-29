@@ -1,5 +1,6 @@
-import { AccountButton } from '../account/AccountButton';
+import { AccountMenu } from '../account/AccountMenu';
 import { deleteReport } from '../api/client';
+import { BackToSite } from './BackToSite';
 import { ChannelEditor } from './ChannelEditor';
 import { ConflictBar } from './ConflictBar';
 import { createEmptyDraft, withPrimarySource } from './drafts';
@@ -56,12 +57,10 @@ export function AdminDashboard({
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.heading}>ניהול</h1>
+        <h1 className={styles.heading}>מסך אדמין</h1>
         <div className={styles.actions}>
-          <a className={styles.secondary} href={import.meta.env.BASE_URL}>
-            חזרה לאתר
-          </a>
-          <AccountButton />
+          <BackToSite className={styles.secondary} />
+          <AccountMenu />
         </div>
       </header>
 

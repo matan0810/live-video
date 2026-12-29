@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { keyName } from '../keyName';
+import { isAdminOpen } from '../siteAddress';
 
 /**
  * Maps keys by name (keyName.ts, e.g. "KeyF" or a remote's "ChannelUp") to actions. Codes are used
@@ -42,8 +43,8 @@ export function useKeyboardShortcuts(shortcuts: KeyboardShortcuts) {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (isHandledByTarget(event.target)) return;
-      // A window over the page has the keys to itself.
-      if (document.querySelector('dialog[open]')) return;
+      // A window over the page, or the admin area, has the keys to itself.
+      if (isAdminOpen() || document.querySelector('dialog[open]')) return;
       const name = keyName(event);
       if (isPressingControl(name, event.target, isKeyboardFocus.current)) return;
       const action = shortcuts[name];

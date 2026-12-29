@@ -192,6 +192,7 @@ src/components/              channel list, dialogs, buttons, icons
 src/hooks/                   catalog, favourites, custom channels, active channel, shortcuts
 src/programs/                stations' recorded programmes (podcast feeds)
 src/multiview/               watching up to four channels at once
+src/settings/                the settings window
 src/message/                 the admin's message to every viewer
 src/usage/                   counting use, in sums alone
 src/account/                 signing in with Google, who is signed in

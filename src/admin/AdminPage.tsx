@@ -4,6 +4,7 @@ import { GoogleSignIn } from '../account/GoogleSignIn';
 import { ADMIN_HASH } from '../adminHash';
 import { API_URL } from '../api/client';
 import { AdminDashboard } from './AdminDashboard';
+import { BackToSite } from './BackToSite';
 import { readBookmarkletPayload } from './bookmarklet';
 import { readUnsavedDrafts } from './unsavedDrafts';
 import styles from './Admin.module.css';
@@ -16,7 +17,7 @@ export default function AdminPage() {
   const [incoming, setIncoming] = useState(() => readBookmarkletPayload(window.location.hash));
   const isSignedIn = account !== null;
   useEffect(() => {
-    if (isSignedIn) window.history.replaceState(null, '', ADMIN_HASH);
+    if (isSignedIn) window.history.replaceState(window.history.state, '', ADMIN_HASH);
   }, [isSignedIn]);
 
   if (account?.isAdmin) {
@@ -32,7 +33,7 @@ export default function AdminPage() {
   if (!API_URL) {
     return (
       <main className={styles.login}>
-        <h1 className={styles.heading}>הניהול לא פעיל</h1>
+        <h1 className={styles.heading}>מסך האדמין לא פעיל</h1>
         <p className={styles.muted}>האתר נבנה בלי כתובת API.</p>
       </main>
     );
@@ -46,7 +47,7 @@ export default function AdminPage() {
   }
   return (
     <main className={styles.login}>
-      <h1 className={styles.heading}>ניהול</h1>
+      <h1 className={styles.heading}>מסך אדמין</h1>
       {account && (
         <p className={styles.error} role="alert">
           החשבון הזה לא מוגדר כמנהל. הקוד שלו: <bdi className={styles.nowrap}>{account.code}</bdi>
@@ -56,9 +57,7 @@ export default function AdminPage() {
         <p className={styles.muted}>השינויים שלא נשמרו מחכים כאן, ויחזרו אחרי הכניסה.</p>
       )}
       <GoogleSignIn />
-      <a className={styles.muted} href={import.meta.env.BASE_URL}>
-        חזרה לאתר
-      </a>
+      <BackToSite className={styles.muted} />
     </main>
   );
 }

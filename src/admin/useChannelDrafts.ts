@@ -68,6 +68,13 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
   };
 
   const isSaving = useRef(false);
+  const isMounted = useRef(true);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
   const save = async (base: string | null | undefined) => {
     // One at a time: two on their way together could arrive in the wrong order.
     if (!drafts || isSaving.current) return;
@@ -84,6 +91,8 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
     try {
       const { savedAt } = await saveChannels(token, channels, base);
       setSaved({ drafts, base: savedAt });
+      // Back at the site before the answer came: nothing here is left to forget the edits.
+      if (!isMounted.current) keepUnsavedDrafts(null);
       // An edit made meanwhile is not in what was saved: it still waits.
       setSaveState((current) => (current === 'saving' ? 'saved' : current));
     } catch (caught) {

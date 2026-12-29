@@ -88,10 +88,13 @@ const closeDialog = async (page) => {
   await page.keyboard.press('Escape');
   await dialog(page).waitFor({ state: 'detached' });
 };
-const openAccountMenu = async (page) => {
+const openMenu = async (page) => {
   await page.locator('header button[aria-expanded]').click();
   await page.locator('header [role="group"]').waitFor();
 };
+
+/** In the menu of whoever is signed in: before the last row, which signs out. */
+const settingsRow = (page) => page.locator('header [role="group"] button').nth(-2);
 
 /** What opens each screen, from the one before it. */
 const SCREENS = {
@@ -127,13 +130,13 @@ const SCREENS = {
   },
   'the settings': async (page) => {
     await closeDialog(page);
-    await page.locator('header button').nth(1).click();
+    await openMenu(page);
+    await settingsRow(page).click();
     await dialog(page).waitFor();
   },
   'the about window': async (page) => {
-    await closeDialog(page);
-    await page.locator('header button').first().click();
-    await dialog(page).waitFor();
+    await dialog(page).locator('section button').last().click();
+    await dialog(page).locator('kbd').first().waitFor();
   },
   'several channels at once': async (page) => {
     await closeDialog(page);
@@ -149,10 +152,11 @@ const SCREENS = {
   'the account menu': async (page) => {
     await page.keyboard.press('b');
     await page.locator('html:not([data-big-screen])').waitFor();
-    await openAccountMenu(page);
+    await openMenu(page);
   },
   'deleting the account': async (page) => {
-    await page.locator('header [role="group"] button').last().click();
+    await settingsRow(page).click();
+    await dialog(page).locator('button').last().click();
     await dialog(page).locator('input').waitFor();
   },
 };
@@ -165,6 +169,11 @@ const SIGNED_OUT_SCREENS = {
     await page.goBack();
     await page.locator('nav li').first().waitFor();
   },
+  'the menu, signed out': openMenu,
+  'signing in': async (page) => {
+    await page.locator('header [role="group"] button').first().click();
+    await dialog(page).waitFor();
+  },
   'a screen that broke': async (page) => {
     await page.route(/assets\/AdminPage[^/]*\.js/, (route) => route.abort());
     await page.goto(`${page.url().split('#')[0]}#/admin`);
@@ -173,7 +182,7 @@ const SIGNED_OUT_SCREENS = {
   },
   'the admin area, signed out': async (page) => {
     await page.reload();
-    await page.locator('main h1').getByText('ניהול').waitFor();
+    await page.locator('main h1').getByText('מסך אדמין').waitFor();
   },
 };
 const ADMIN_SCREENS = {

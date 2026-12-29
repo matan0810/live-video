@@ -94,7 +94,7 @@ export function App({ catalogChannels }: AppProps) {
       data-big-screen={isBigScreen}
       data-watching={activeChannel !== null}
     >
-      <AppHeader {...settings} />
+      <AppHeader settings={settings} />
       <SiteMessageBar />
 
       <main className={styles.main} data-theater={isTheaterMode}>

@@ -5,10 +5,10 @@ import { createRoot } from 'react-dom/client';
 import { AccountProvider } from './account/AccountProvider';
 import { finishSignIn } from './account/signIn';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { ABOUT_HASH } from './hooks/useAboutAddress';
 import { LanguageProvider } from './i18n/LanguageProvider';
 import { clearOldStorage } from './oldStorage';
 import { Root } from './Root';
+import { needsLoading } from './siteAddress';
 import './styles/global.css';
 import { applyTheme, storedTheme } from './theme';
 import { installTrustedTypesPolicy } from './trustedTypes';
@@ -24,11 +24,10 @@ if (!root) throw new Error('Missing #root element');
 // Before anything reads the address: it may hold what came back from Google.
 const finished = finishSignIn();
 
-// The address is read once: moving between the site and the admin area reloads the page. The
-// about window opens and closes over the site, whose address goes on being the site's.
-const isSiteAddress = (href: string) => ['', ABOUT_HASH].includes(new URL(href).hash);
+// The about window and the admin area open over the site, which goes on; any other address is
+// one that only a page load reads.
 window.addEventListener('hashchange', ({ oldURL, newURL }) => {
-  if (!isSiteAddress(oldURL) || !isSiteAddress(newURL)) window.location.reload();
+  if (needsLoading(new URL(oldURL).hash, new URL(newURL).hash)) window.location.reload();
 });
 
 // A saved copy of the site (public/sw.js): opens at once and on a weak connection. Only in

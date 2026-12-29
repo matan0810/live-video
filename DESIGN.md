@@ -55,10 +55,16 @@ Quiet and made for watching: the video is the brightest thing on the page.
   their labels stay in the site's language.
 - **Restraint.** A control earns its place only if it cannot be a default (CLAUDE.md).
 
-- **Settings.** A gear in the header opens a small window with the site's few settings:
-  language (a drop-down list, so any number fits; each language by its own name), look (auto, which
-  follows the device / light / dark), the channel list (rows / logos), TV mode
-  (off / on) and how long a place in a broadcast is kept. Each is a row of choices with the chosen one marked, kept on the device.
+- **One button in the header.** Beside the site's name there is only a round button: the first
+  letter of whoever is signed in, or a figure. Its menu is short and quiet, every row alike: who
+  is signed in with the account's code (a press copies it), "מסך אדמין" (with 🛠️, for an admin
+  alone), the settings, and signing in or out. A new entry must be as needed as these.
+- **Settings.** A window of framed groups, a line for each setting, its name at the start and its
+  control at the end: a switch for on or off, choices side by side for two or three, the device's
+  own drop-down list for more. **Display:** language (each by its own name), look (auto, which
+  follows the device / light / dark), the channel list (rows / logos), TV mode. **Watching:** how
+  long a place in a broadcast is kept. **OnAir:** about and privacy. Last, small and grey, and only
+  for whoever is signed in: "Delete account". Settings are kept on the device.
 - **TV mode** (the "big screen" layout in the code). For a TV seen from across the room (the setting, or B): the channel list
   is hidden, the player is centred and sized so the TV / Radio tabs and a large channel
   bar (the open tab's channels, 72px logos, names on up to two lines) fit under it on the
@@ -76,7 +82,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
   רדיו / בשידור חי, במקום אחד" with the red dot. No channel logos: the card must not look
   endorsed by the broadcasters. The tags come from `vite.config.ts` (one address, one
   description); the icon is unchanged.
-- **About.** A small, borderless "i" in the header opens a short
+- **About.** "אודות" in the settings opens a short
   welcome: what the site is, a few tips, the keyboard shortcuts (not on touch screens) and the
   version.
   It never opens by itself. Where the browser offers installing the site as an app (Chrome),
@@ -347,24 +353,25 @@ their auto-hiding, gestures and translated labels.
 
 ## 6. Admin area
 
-At `#/admin`, a separate chunk viewers never download.
+At `#/admin`, a separate chunk viewers never download. It opens over the site, which stays under it
+out of sight: what plays goes on, with its picture in picture and the minutes it can be rewound
+by, and going back ("חזרה לאתר" or Back) finds it as it was, with the list and the message as they
+are now. The site's keys rest meanwhile.
 
-- **Signing in.** One "Sign in" in the header, for everyone, with a Google account; there are
+- **Signing in.** One "Sign in", in the header's menu (section 2), for everyone, with a Google account; there are
   no passwords. The method is the one of all the owner's sites (`SERVER.md` in
   [project-template](https://github.com/matan0810/project-template), "Sign-in"). The one
   difference: where to return to is kept in the browser, since the bookmark's links are too long
-  for an address. Signed in, the header shows the first letter of the name, here and in the admin
-  area; it opens a small menu with the account's code (a press copies it), the way to the admin
-  area for an admin, privacy, "Sign out" and, last, "Delete account". Signing in gives a viewer
+  for an address. The admin area has the same button and menu, without the settings. Signing in gives a viewer
   nothing more yet (issue #14), and the whole site works without it.
 - **Deleting the account** follows the owner's one procedure for all their sites
-  ([project-template#5](https://github.com/matan0810/project-template/issues/5)): a window says
+  ([project-template#5](https://github.com/matan0810/project-template/issues/5)): from the last line of the settings, a window says
   what goes and what stays, Cancel has the focus, and the red button waits for a typed word.
 - **The privacy page** (`public/privacy.html`) is linked from the foot of the site (not in TV
-  mode), the about window, under every "Sign in with Google" button, the account's menu and the
-  report window, where it opens in a new tab so that nothing written is lost.
+  mode), the settings, the about window, under every "Sign in with Google" button and the report
+  window. It always opens in a new tab: leaving the site would stop what plays.
 - **Admins** are accounts whose code is in the repository's variable `ADMIN_USERS`. Only they get
-  "Admin" in the account's menu. It is a shortcut: the Worker checks
+  "מסך אדמין" in the account's menu. It is a shortcut: the Worker checks
   on every request. Another account at `#/admin` sees its own code, to give the owner.
 - **Editor**: a list with a line per channel (tile, name, group and how it is doing: a
   dot from the check just run here, else the daily check if it saw these very links), with
@@ -436,8 +443,9 @@ At `#/admin`, a separate chunk viewers never download.
 
 `?ch=<id>` opens a channel (and is what Share sends), `#/admin` the admin area, and
 `#/admin?add=<links>` the admin area with links from the bookmark. `#/about` opens the about
-window over the site: nothing is loaded again and what plays goes on, in TV mode too. Back closes
-it, and closing it by its X is going Back; opened by a link, closing it leaves the site itself.
+window. Both open over the site: nothing is loaded again and what plays goes on, in TV mode too
+(`src/siteAddress.ts`). Back closes them, and closing them on the page is going Back; opened by a
+link, closing them leaves the site itself.
 
 ## 9. Offline copy
 
@@ -456,7 +464,7 @@ A Cloudflare Worker (`worker/`) holds the channel list, reports and the admin AP
   (`Retry-After`), and a field the server does not know is refused. If the limiter is slow or down, requests go
   through rather than hang.
 - Each report is its own entry and expires after 90 days.
-- An account nobody used for 8 years is deleted, except an admin's; the account menu says so.
+- An account nobody used for 8 years is deleted, except an admin's; the window that deletes an account says so.
 - `GET /health` answers that the Worker, its database and the channel list are there. A weekly
   workflow asks it and the site, and opens an issue when either is down.
 - A daily workflow warns the owner by an issue: a day past 50% or 80% of what Cloudflare gives

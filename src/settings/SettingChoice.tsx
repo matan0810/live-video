@@ -1,30 +1,26 @@
 import { useId } from 'react';
-import styles from './SettingChoice.module.css';
+import { SettingName } from './SettingName';
+import styles from './Settings.module.css';
 
 interface SettingChoiceProps<T extends string> {
   label: string;
-  hint?: string;
   value: T;
   options: readonly { id: T; label: string }[];
   onChange: (value: T) => void;
 }
 
-/** One setting: its name, and its choices side by side, the chosen one marked. */
+/** A setting of two or three choices, side by side, the chosen one marked. */
 export function SettingChoice<T extends string>({
   label,
-  hint,
   value,
   options,
   onChange,
 }: SettingChoiceProps<T>) {
-  const labelId = useId();
+  const id = useId();
   return (
-    <div className={styles.setting}>
-      <span id={labelId} className={styles.label}>
-        {label}
-      </span>
-      {hint && <span className={styles.hint}>{hint}</span>}
-      <div className={styles.choices} role="radiogroup" aria-labelledby={labelId}>
+    <div className={styles.row}>
+      <SettingName id={id} label={label} />
+      <div className={styles.choices} role="radiogroup" aria-labelledby={id}>
         {options.map((option) => (
           <button
             key={option.id}
