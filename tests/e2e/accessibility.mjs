@@ -65,6 +65,15 @@ const ANSWERS = {
       month: 12345 - at,
     })),
   },
+  '/admin/system': {
+    system: {
+      version: '2.27.0',
+      deployedAt: Date.parse(SAVED_AT),
+      databaseBytes: 90_112,
+      failures: 3,
+      lastFailure: '2026-12-26',
+    },
+  },
   '/admin/reports': { reports: [REPORT] },
   '/admin/link-status': { status: STATUS },
   '/admin/message': { message: null },
@@ -195,6 +204,7 @@ const ADMIN_SCREENS = {
   'the admin area': async (page) => {
     await page.goto(`${page.url().split('#')[0]}#/admin`);
     await page.locator('ul li button[aria-expanded]').first().waitFor();
+    await page.getByText('3 ב-30 הימים האחרונים').waitFor();
   },
   'the admin area, a channel open': async (page) => {
     await page.locator('ul li button[aria-expanded]').first().click();

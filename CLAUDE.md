@@ -302,6 +302,7 @@ not on this list is a gap: tell the owner.
 | The privacy page never opens over the site           | It does, in a window; the link keeps the page's address  | 2026-12-29 |
 | Privacy is in the about window                       | Not there: only at the foot and under the sign-in button | 2026-12-29 |
 | One privacy page for all the owner's sites           | A page of its own, `public/privacy.html`                 | 2026-12-23 |
+| The admin can stop sign-in from the admin's page     | None: signing in gives a viewer nothing yet              | 2026-12-30 |
 | `brand.json` and a script that draws the brand files | None: the files were drawn once and are here             | 2026-12-26 |
 
 **Rules with nothing here to apply to**

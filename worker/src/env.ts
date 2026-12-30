@@ -15,6 +15,9 @@ export interface Env {
   ACCOUNT_PEPPER?: string;
   /** The admins' account codes, separated by commas. Not a secret: a code opens nothing. */
   ADMIN_USERS?: string;
+  /** The version in package.json and the time (ms) of the deploy, which sets both. */
+  VERSION?: string;
+  DEPLOYED_AT?: string;
   /** The site's address, where signing in with Google returns to. */
   SITE_URL: string;
   /** Comma-separated origins allowed to call the API from a browser. */

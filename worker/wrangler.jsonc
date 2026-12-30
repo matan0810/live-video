@@ -53,5 +53,5 @@
     "SITE_URL": "https://matan0810.github.io/live-video/",
   },
   // The Deploy Worker workflow sets the rest: the secrets GOOGLE_CLIENT_ID,
-  // GOOGLE_CLIENT_SECRET and ACCOUNT_PEPPER, and the variable ADMIN_USERS.
+  // GOOGLE_CLIENT_SECRET and ACCOUNT_PEPPER, and the variables ADMIN_USERS, VERSION and DEPLOYED_AT.
 }

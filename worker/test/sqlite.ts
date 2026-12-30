@@ -31,8 +31,13 @@ class Prepared implements Statement {
     return this.db.prepare(this.query).run(...this.params());
   }
 
-  async all(): Promise<{ results: unknown[] }> {
-    return { results: this.db.prepare(this.query).all(...this.params()) };
+  async all(): Promise<{ results: unknown[]; meta: unknown }> {
+    const size = this.db
+      .prepare(
+        'SELECT page_count * page_size AS size_after FROM pragma_page_count, pragma_page_size',
+      )
+      .get();
+    return { results: this.db.prepare(this.query).all(...this.params()), meta: size };
   }
 }
 

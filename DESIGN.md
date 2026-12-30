@@ -54,6 +54,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
   languages, as in nearly every video player, so the skip buttons agree with the timeline;
   their labels stay in the site's language.
 - **Restraint.** A control earns its place only if it cannot be a default (CLAUDE.md).
+- **No page of how to use, and no first-visit guide** (the owner, 2026-12-30): the screens explain
+  themselves, and the about window holds the few tips and the keyboard shortcuts.
 
 - **One button in the header.** Beside the site's name there is only a round button: the first
   letter of whoever is signed in, or a figure. Its menu is short and quiet, every row alike: who
@@ -412,6 +414,10 @@ are now. The site's keys rest meanwhile.
   one that came on three days is three. What is counted is a closed list the owner decides, and
   never says which channel. Not counted: admins, browsers that ask not to be followed (Do Not
   Track, Global Privacy Control), and devices that cannot remember they were counted.
+- **State of the system**, always open: the versions of the site and of the server with when each
+  was published (the server goes out only when it changes, so its version may be the older one),
+  how much of the free database is used, and how many requests failed through the server's own
+  fault. Whatever is not known says so.
 - **Log**, at the bottom, opened by a press: what was done here and when, newest first, the last
   100 lines. A save gives a line for each channel it added, changed or removed and one for a new
   order; one that touches more than 30 is a single line with their number. Who did it is not

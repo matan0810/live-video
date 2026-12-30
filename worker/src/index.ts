@@ -24,6 +24,7 @@ import {
 } from './reports';
 import { endSession, startSession } from './session';
 import { putMessage, readMessage, removeMessage } from './siteMessage';
+import { readSystem } from './system';
 import { countUse, readUses } from './uses';
 
 async function createReport(request: Request, env: Env) {
@@ -110,6 +111,8 @@ function route(request: Request, env: Env): Promise<Response> {
         return removeMessage(request, env);
       case 'GET /admin/uses':
         return readUses(request, env);
+      case 'GET /admin/system':
+        return readSystem(request, env);
       case 'GET /admin/log':
         return readLog(request, env);
       case 'POST /admin/extract':

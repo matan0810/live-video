@@ -7,6 +7,12 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Added
+- For the admin: "מצב המערכת" shows the versions of the site and of the server, how full the database is, and whether the server failed lately.
+
+### Security
+- Reports from everyone together are limited to 200 a day, so a flood of them cannot block saving the channel list. Past it, the report window says to try again tomorrow.
+
 ## [2.27.0] - 2026-12-29
 
 ### Changed

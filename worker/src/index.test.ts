@@ -248,6 +248,7 @@ describe('admin endpoints', () => {
     ['GET', '/admin/link-status'],
     ['GET', '/admin/log'],
     ['GET', '/admin/uses'],
+    ['GET', '/admin/system'],
     ['PUT', '/admin/message'],
     ['DELETE', '/admin/message'],
     ['POST', '/admin/extract'],
@@ -259,6 +260,33 @@ describe('admin endpoints', () => {
     const viewer = await signedIn(env, 'viewer');
     await signIn();
     expect((await call(method, path, { body: [], token: viewer.token })).status).toBe(403);
+  });
+});
+
+describe('the state of the system', () => {
+  it('is the version, the size of the database and the failures, in numbers', async () => {
+    const token = await signIn();
+    const read = async () => (await call('GET', '/admin/system', { token })).json();
+    expect(await read()).toEqual({
+      system: {
+        version: null,
+        deployedAt: null,
+        databaseBytes: expect.any(Number),
+        failures: 0,
+        lastFailure: null,
+      },
+    });
+    env.VERSION = '2.28.0';
+    env.DEPLOYED_AT = '1798000000000';
+    await env.DB.prepare("INSERT INTO failures VALUES ('2026-12-24', 2), ('2026-12-26', 1)").run();
+    expect(await read()).toMatchObject({
+      system: {
+        version: '2.28.0',
+        deployedAt: 1_798_000_000_000,
+        failures: 3,
+        lastFailure: '2026-12-26',
+      },
+    });
   });
 });
 

@@ -11,6 +11,8 @@ interface ImportMeta {
 
 /** The version in package.json, injected at build time. */
 declare const __APP_VERSION__: string;
+/** When the site was built, in ms: it is published within minutes. */
+declare const __BUILT_AT__: number;
 
 /** The part of Trusted Types the site uses (not yet in TypeScript's DOM types). */
 interface TrustedTypePolicyFactory {

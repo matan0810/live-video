@@ -6,6 +6,7 @@ import { isRecord } from '../../shared/isRecord';
 import { parseNowPlaying } from '../../shared/nowPlaying';
 import type { ReportInput } from '../../shared/reports';
 import { parseSiteMessage, type MessageInput } from '../../shared/siteMessage';
+import { parseSystemStatus } from '../../shared/system';
 import type { Use } from '../../shared/usage';
 import { parseSavedList, type SavedList } from '../../shared/channels/savedList';
 import { parseExtractedLinks, parseLog, parseReports, parseUses } from './responses';
@@ -176,6 +177,12 @@ export async function fetchAdminLog(token: string) {
 /** On how many devices the site was used, in sums. */
 export async function fetchUses(token: string) {
   return expect(await request('/admin/uses', { token }), parseUses);
+}
+
+/** How the server is doing. */
+export async function fetchSystem(token: string) {
+  const data = await request('/admin/system', { token });
+  return isRecord(data) ? parseSystemStatus(data.system) : null;
 }
 
 /** Asks the Worker to find stream links on a web page (and the players it embeds). */

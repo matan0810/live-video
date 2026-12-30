@@ -125,7 +125,9 @@ jobs:
           fi
           admins=()
           if [ -n "$ADMIN_USERS" ]; then admins=(--var "ADMIN_USERS:$ADMIN_USERS"); fi
-          npx wrangler deploy --config worker/wrangler.jsonc "${admins[@]}" | tee deploy.log
+          npx wrangler deploy --config worker/wrangler.jsonc "${admins[@]}" \
+            --var "VERSION:$(node -p 'require("./package.json").version')" \
+            --var "DEPLOYED_AT:$(date +%s)000" | tee deploy.log
 
       - name: Report the Worker's address
         if: steps.ready.outputs.ok == 'true'

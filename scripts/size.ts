@@ -4,10 +4,10 @@ import { gzipSync } from 'node:zlib';
 /**
  * The size budget of the built site (`npm run size`, after a build; CI runs it): what a first
  * visit downloads and what the player and the admin area add, gzipped, in KB of 1,000 bytes.
- * Each limit is what was measured on 2026-12-26 and about a tenth more. Going over makes the
+ * Each limit is what was measured on 2026-12-26 (admin: 2026-12-30) and about a tenth more. Going over makes the
  * site slower for everyone, so raising one is a decision, said in the commit.
  */
-const LIMITS = { firstJs: 170, firstCss: 15, player: 197, admin: 15, allJs: 451 };
+const LIMITS = { firstJs: 170, firstCss: 15, player: 197, admin: 17, allJs: 451 };
 
 const dist = new URL('../dist/', import.meta.url);
 const page = readFileSync(new URL('index.html', dist), 'utf8');

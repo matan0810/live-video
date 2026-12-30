@@ -14,6 +14,7 @@ import { MessagePanel } from './MessagePanel';
 import { ReportsPanel } from './ReportsPanel';
 import { SaveBar } from './SaveBar';
 import { StatusBoard } from './StatusBoard';
+import { SystemPanel } from './SystemPanel';
 import { UsesPanel } from './UsesPanel';
 import { useChannelDrafts } from './useChannelDrafts';
 import { useLinkStatus } from './useLinkStatus';
@@ -119,6 +120,7 @@ export function AdminDashboard({
           <StreamSearch />
           <MessagePanel token={token} />
           <UsesPanel token={token} />
+          <SystemPanel token={token} />
           <LogPanel token={token} />
         </>
       )}

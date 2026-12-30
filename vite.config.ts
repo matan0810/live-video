@@ -104,6 +104,7 @@ export default defineConfig({
   plugins: [react(), securityMeta(), shareMeta(), sampleList()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __BUILT_AT__: String(Date.now()),
   },
   base: BASE,
   test: {

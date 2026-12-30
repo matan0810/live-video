@@ -1,3 +1,4 @@
+import { FREE_DATABASE_BYTES } from '../shared/limits.ts';
 import type { Issue } from './issues.ts';
 
 /**
@@ -20,8 +21,6 @@ export const FREE = {
   rowsRead: 5_000_000,
   rowsWritten: 100_000,
 } as const;
-/** The database may hold this many bytes; a full one takes nothing new. */
-export const FREE_DATABASE_BYTES = 500_000_000;
 
 export type DayUse = Record<keyof typeof FREE, number>;
 

@@ -10,7 +10,7 @@ export interface Statement {
   bind(...values: Value[]): Statement;
   first(): Promise<unknown>;
   run(): Promise<unknown>;
-  all(): Promise<{ results: unknown[] }>;
+  all(): Promise<{ results: unknown[]; meta?: unknown }>;
 }
 
 export interface Sql {
