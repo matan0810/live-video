@@ -64,6 +64,11 @@
   font-size: 1.25rem;
 }
 
+/* The logo hides the background, so it dims itself when pressed. */
+.pick:active > .tile {
+  filter: brightness(0.8);
+}
+
 .pick > .tile img {
   inset: 14%;
   width: 72%;

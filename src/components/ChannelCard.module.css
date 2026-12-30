@@ -100,6 +100,11 @@
   font-size: 1.125rem;
 }
 
+/* The logo hides the background, so it dims itself when pressed. */
+.card[data-layout='logos'] .select:active .tile {
+  filter: brightness(0.8);
+}
+
 .card[data-layout='logos'] .tile img {
   inset: 14%;
   width: 72%;

@@ -145,6 +145,10 @@
   color: #fff;
 }
 
+.tool:active {
+  box-shadow: var(--press);
+}
+
 .tool:hover {
   background: rgb(0 0 0 / 85%);
 }

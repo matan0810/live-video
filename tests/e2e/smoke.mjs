@@ -894,6 +894,28 @@ async function main() {
   }
   step('phone: the settings fit a narrow phone in every language');
 
+  // What is pressed answers at once: its own background changes, and only while it is pressed.
+  const pressed = await open({ ...devices['iPhone 13'], locale: 'he-IL' }, 'pressing');
+  await pressed.goto(url);
+  const shade = (target) => target.evaluate((element) => getComputedStyle(element).boxShadow);
+  for (const target of [
+    pressed.locator('nav li button').first(),
+    pressed.getByRole('tab').last(),
+    pressed.getByRole('button', { name: 'תפריט' }),
+    pressed.locator('footer a').first(),
+  ]) {
+    await target.scrollIntoViewIfNeeded();
+    const atRest = await shade(target);
+    await target.hover();
+    await pressed.mouse.down();
+    assert.match(await shade(target), /inset/);
+    await pressed.mouse.move(1, 1);
+    await pressed.mouse.up();
+    assert.equal(await shade(target), atRest);
+  }
+  await pressed.context().close();
+  step('phone: what is pressed answers');
+
   await browser.close();
   await new Promise((resolve) => server.httpServer.close(resolve));
   assert.deepEqual(problems, [], 'no page errors');

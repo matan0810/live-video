@@ -54,6 +54,9 @@ Quiet and made for watching: the video is the brightest thing on the page.
   languages, as in nearly every video player, so the skip buttons agree with the timeline;
   their labels stay in the site's language.
 - **Restraint.** A control earns its place only if it cannot be a default (CLAUDE.md).
+- **What is pressed answers**, at once and in one way across the site: its background lightens a
+  little (darkens in the light look), by finger and by mouse alike; a logo that is a button by itself
+  dims. No movement. The player's large buttons shrink a little instead, over the picture.
 - **No page of how to use, and no first-visit guide** (the owner, 2026-12-30): the screens explain
   themselves, and the about window holds the few tips and the keyboard shortcuts.
 

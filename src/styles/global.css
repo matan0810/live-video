@@ -21,6 +21,8 @@
   --shadow-stage: 0 20px 50px rgb(0 0 0 / 45%);
   /* The channel-coloured light around the player. */
   --glow-strength: 38%;
+  /* Laid over whatever is being pressed, in either look. */
+  --press: inset 0 0 0 100vmax color-mix(in srgb, var(--color-text) 14%, transparent);
 
   color-scheme: dark;
 }
@@ -104,6 +106,24 @@ body {
 button {
   font: inherit;
   cursor: pointer;
+}
+
+/* What is pressed answers at once, by finger and by mouse alike: its background lightens (in the
+   light look, darkens). The player's controls, over the picture, have an answer of their own. */
+button:not(:disabled, [data-surface='dark'] *),
+a:not([data-surface='dark'] *),
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+summary {
+  border-radius: 6px;
+}
+
+button:active:not(:disabled, [data-surface='dark'] *),
+a:active:not([data-surface='dark'] *),
+summary:active {
+  box-shadow: var(--press);
 }
 
 button:disabled {
