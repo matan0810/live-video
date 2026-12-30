@@ -142,6 +142,7 @@ export const fr: Strings = {
   reportDetails: 'Précisions (facultatif)',
   reportFailed: 'L’envoi a échoué. Réessayez dans un instant.',
   reportTooMany: 'Plusieurs signalements ont été envoyés de suite. Réessayez dans une minute.',
+  reportDayFull: 'Les signalements ne sont plus possibles aujourd’hui. Réessayez demain.',
   reportNoConnection:
     'Le serveur de signalement est injoignable. Le réseau ou un bloqueur de publicité le bloque peut-être.',
   reportFailedCode: (code) => `L’envoi a échoué (HTTP ${code}). Réessayez dans un instant.`,

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { REPORT_LIMITS } from '../../shared/limits';
+import { LIMITER_SECONDS, REPORT_LIMITS } from '../../shared/limits';
 import { REPORT_REASONS, type ReportReason } from '../../shared/reports';
 import { ApiError, submitReport } from '../api/client';
 import type { Channel } from '../channels';
@@ -18,7 +18,8 @@ export interface ReportDraft {
 /** Says why a report did not go through, so a blocked network is told apart from a refusal. */
 function describeFailure(error: unknown, t: Strings) {
   if (!(error instanceof ApiError)) return t.reportFailed;
-  if (error.status === 429) return t.reportTooMany;
+  if (error.status === 429)
+    return error.retryAfter > LIMITER_SECONDS ? t.reportDayFull : t.reportTooMany;
   if (error.status === 0) return t.reportNoConnection;
   return t.reportFailedCode(error.status);
 }

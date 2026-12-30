@@ -24,6 +24,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** How long a refusal for asking too often lasts, in seconds; 0 when it does not say. */
+    readonly retryAfter = 0,
   ) {
     super(message);
   }
@@ -60,7 +62,8 @@ async function request(path: string, { method = 'GET', body, token, cache }: Req
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const message = isRecord(data) && typeof data.error === 'string' ? data.error : '';
-    throw new ApiError(response.status, message || `HTTP ${response.status}`);
+    const retryAfter = Number(response.headers.get('Retry-After')) || 0;
+    throw new ApiError(response.status, message || `HTTP ${response.status}`, retryAfter);
   }
   return data;
 }

@@ -1,6 +1,9 @@
-import { DAY_MS, REPORT_DAYS, REPORTS_LISTED } from '../../shared/limits';
+import { DAY_MS, REPORT_DAYS, REPORTS_LISTED, REPORTS_PER_DAY } from '../../shared/limits';
 import { parseReportInput, type Report, type ReportInput } from '../../shared/reports';
 import type { Env } from './env';
+import { dayOf } from './failures';
+import { tooMany } from './http';
+import { first } from './sql';
 
 /** Old reports remove themselves. */
 const REPORT_TTL_SECONDS = (REPORT_DAYS * DAY_MS) / 1000;
@@ -33,6 +36,21 @@ async function store(env: Env, report: Report) {
   await env.KV.put(`${PREFIX}${report.id}`, JSON.stringify(report), {
     expirationTtl: REPORT_TTL_SECONDS,
   });
+}
+
+/**
+ * Counts one more report today, or refuses it until the day ends: many addresses together must
+ * not use up KV's daily writes, which the admin's saves need. One statement, so two reports at
+ * the same moment cannot both be the last.
+ */
+export async function takeReportOfToday(env: Env, now = Date.now()) {
+  const taken = await first(
+    env.DB.prepare(
+      `INSERT INTO reports_sent (day, count) VALUES (?1, 1)
+         ON CONFLICT (day) DO UPDATE SET count = count + 1 WHERE count < ?2 RETURNING count`,
+    ).bind(dayOf(now), REPORTS_PER_DAY),
+  );
+  if (!taken) throw tooMany(Math.ceil((DAY_MS - (now % DAY_MS)) / 1000));
 }
 
 /**

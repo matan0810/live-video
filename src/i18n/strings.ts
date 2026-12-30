@@ -165,6 +165,7 @@ const he = {
   reportDetails: 'פרטים נוספים (לא חובה)',
   reportFailed: 'השליחה נכשלה. נסו שוב בעוד רגע.',
   reportTooMany: 'נשלחו כמה דיווחים ברצף. נסו שוב בעוד דקה.',
+  reportDayFull: 'אי אפשר לשלוח עוד דיווחים היום. נסו שוב מחר.',
   reportNoConnection: 'אין חיבור לשרת הדיווחים. ייתכן שהרשת או חוסם פרסומות חוסמים אותו.',
   reportFailedCode: (code: number) => `השליחה נכשלה (HTTP ${code}). נסו שוב בעוד רגע.`,
   reportSent: 'תודה, הדיווח נשלח',
@@ -415,6 +416,7 @@ const en: Strings = {
   reportDetails: 'More details (optional)',
   reportFailed: 'Sending failed. Please try again in a moment.',
   reportTooMany: 'Several reports were sent in a row. Please try again in a minute.',
+  reportDayFull: 'No more reports can be sent today. Please try again tomorrow.',
   reportNoConnection:
     'Cannot reach the report server. The network or an ad blocker may be blocking it.',
   reportFailedCode: (code) => `Sending failed (HTTP ${code}). Please try again in a moment.`,

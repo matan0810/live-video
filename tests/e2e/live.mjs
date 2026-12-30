@@ -145,6 +145,16 @@ async function main() {
           case '/uses':
             world.uses.push(request.postData());
             return route.fulfill({ status: 204, headers: CORS });
+          case '/reports':
+            return route.fulfill({
+              status: 429,
+              json: {},
+              headers: {
+                ...CORS,
+                'Access-Control-Expose-Headers': 'Retry-After',
+                'Retry-After': String(world.retryAfter),
+              },
+            });
           case '/admin/link-status':
             return answer({ status: null });
           default:
@@ -439,6 +449,24 @@ async function main() {
       await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
       assert.equal(await guest.isVisible(), true);
       assert.equal(await page.evaluate(() => localStorage.getItem('live-video:account')), 'null');
+      await close();
+    },
+    'a refused report says whether to wait a minute or a day': async (name) => {
+      const { page, world, close } = await visit(name, { 'active-channel': 'one' });
+      await page.goto(url);
+      await page
+        .getByRole('button', { name: /^דיווח/ })
+        .first()
+        .click();
+      const form = page.locator('dialog[open]');
+      for (const [seconds, words] of [
+        [60, 'נסו שוב בעוד דקה'],
+        [3600, 'נסו שוב מחר'],
+      ]) {
+        world.retryAfter = seconds;
+        await form.getByRole('button', { name: 'שליחה' }).click();
+        await form.getByRole('alert').getByText(words).waitFor();
+      }
       await close();
     },
     'admin: an edit made while saving is still to be saved': async (name) => {

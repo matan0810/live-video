@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DAY_MS, FAILURE_DAYS, MESSAGE, USE } from '../../shared/limits';
+import { DAY_MS, FAILURE_DAYS, MESSAGE, REPORTS_PER_DAY, USE } from '../../shared/limits';
 import { signedIn } from '../test/account';
 import { testDatabase } from '../test/sqlite';
 import { cleanUp } from './cleanup';
@@ -401,6 +401,26 @@ describe('reports', () => {
     for (let count = 0; count < 3; count += 1) await call('POST', '/reports', { body: report });
     expect((await call('POST', '/reports', { body: report })).status).toBe(429);
     expect([...kv.store.keys()].filter((key) => key.startsWith('rate:'))).toEqual([]);
+  });
+
+  it('refuses more than a day may hold, whoever sends, and writes nothing for it', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    await env.DB.prepare('INSERT INTO reports_sent VALUES (?1, ?2)')
+      .bind(today, REPORTS_PER_DAY - 1)
+      .run();
+    expect((await call('POST', '/reports', { body: report })).status).toBe(201);
+    const kept = [...kv.store.keys()];
+    const refused = await call('POST', '/reports', { body: report });
+    expect(refused.status).toBe(429);
+    const wait = Number(refused.headers.get('Retry-After'));
+    expect(wait).toBeGreaterThan(0);
+    expect(wait).toBeLessThanOrEqual(DAY_MS / 1000);
+    expect([...kv.store.keys()]).toEqual(kept);
+    expect(await first(env.DB.prepare('SELECT count FROM reports_sent'))).toMatchObject({
+      count: REPORTS_PER_DAY,
+    });
+    await cleanUp(env, Date.now() + DAY_MS);
+    expect(await first(env.DB.prepare('SELECT count FROM reports_sent'))).toBeNull();
   });
 
   it('keeps reports sent at the same moment, newest first', async () => {

@@ -44,6 +44,8 @@ export const REPORT_LIMITS = {
 /** The admin is shown this many reports, the newest. */
 export const REPORTS_LISTED = 200;
 export const REPORT_DAYS = 90;
+/** Reports from everyone together, in a day by the server's clock: each is a write to KV, of 1,000 free a day. */
+export const REPORTS_PER_DAY = 200;
 
 /** How long a person may take at Google, and then the browser to trade the code it got. */
 export const SIGN_IN_MS = 10 * MINUTE_MS;

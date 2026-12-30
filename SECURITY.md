@@ -29,6 +29,8 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   under way after 10 minutes, codes after 2, sessions after a year, accounts unused for 8 years, except an admin's (`ADMIN_USERS`).
 - **Failures (D1):** how many requests a day failed through the server's own fault. A number per
   day, for 30 days, with nothing of what was asked or by whom (`worker/src/failures.ts`).
+- **Reports sent today (D1, table `reports_sent`):** one number for everyone together, for the daily
+  limit, deleted once the day is over. Nothing of what was sent or by whom.
 - **Use (D1, table `uses`):** for each day and each thing in `USES` (`shared/usage.ts`), how many
   devices. The site sends the thing's name alone, with no session, and never a channel; the server
   adds one to the day's sum and keeps nothing else. 400 days; read by admins only. Deleting an
@@ -106,8 +108,10 @@ change to the policy and a line here.
   is in `shared/limits.ts`; a refusal for asking too often says when to try again (`Retry-After`).
 - **On now:** thirty requests per address per minute, and only for a closed list of stations,
   so the Worker cannot be made to fetch an address of a caller's choosing.
-- **Reports:** three per address per minute. The limit writes nothing to KV, so a flood of
-  requests cannot use up KV's daily write allowance, which the admin's saves need.
+- **Reports:** three per address per minute, and a daily limit for everyone together
+  (`REPORTS_PER_DAY`), so that not even many addresses can use up KV's daily write allowance, which
+  the admin's saves need. Neither limit writes to KV. A flood can fill the day, and then nobody's
+  report gets through until the next one.
 - **Link finder:** only a signed-in admin can make the Worker fetch a web page. It accepts
   https addresses only, gives up after 10 seconds, reads at most 2 MB per page, follows at
   most three embedded players, and allows ten searches a minute. When a page holds no link,
@@ -133,7 +137,7 @@ change to the policy and a line here.
 | A malicious channel list or report                                        | Validated against closed lists, lengths capped, links https only                                                                               | unit (`parseChannels.test.ts`, `reports.test.ts`, `index.test.ts`)           |
 | A forged or replayed Google sign-in, or a link with another person's code | State, nonce and PKCE; issuer, audience and expiry checked; a two-minute code tied to the browser's secret                                     | unit (`googleSignIn.test.ts`)                                                |
 | The database read by someone else                                         | Only keyed hashes and times; the key is not in it                                                                                              | unit (`googleSignIn.test.ts`: nothing kept in clear)                         |
-| A flood of reports                                                        | Three per address per minute, counted without writing to KV                                                                                    | unit (`index.test.ts`)                                                       |
+| A flood of reports                                                        | Three per address per minute and a daily limit for everyone, both counted without writing to KV                                                | unit (`index.test.ts`)                                                       |
 | A flood of counted uses                                                   | Thirty per address per minute, and a daily limit for everyone past which nothing is written; the sums can be inflated, so they are an estimate | unit (`index.test.ts`)                                                       |
 | Learning from the counts who watched what                                 | Sums by day of a closed list, with no channel, account, address or device in the request's body or the table                                   | unit (`index.test.ts`); e2e (`live.mjs`)                                     |
 | A request with fields of its own, or one too large                        | Unknown fields and oversized bodies refused; the answer does not repeat what was sent                                                          | unit (`index.test.ts`, `limits.test.ts`)                                     |

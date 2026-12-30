@@ -20,6 +20,7 @@ import {
   listReports as readReports,
   removeReport,
   shortReportId,
+  takeReportOfToday,
 } from './reports';
 import { endSession, startSession } from './session';
 import { putMessage, readMessage, removeMessage } from './siteMessage';
@@ -30,6 +31,7 @@ async function createReport(request: Request, env: Env) {
   const sent = onlyFields(await readJson(request, BODY_BYTES.report), REPORT_FIELDS);
   const input = parseReportInput(sent);
   if (!input) throw new HttpError(400, 'Invalid report');
+  await takeReportOfToday(env);
   await addReport(env, input);
   return json({ ok: true }, 201);
 }
