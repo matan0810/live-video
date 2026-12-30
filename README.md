@@ -54,6 +54,7 @@ npm run dev
 | `npm run bump -- minor` | Prepare a release: version and CHANGELOG (see CLAUDE.md)        |
 | `npm run worker:dev`    | Run the Worker locally on http://localhost:8787                 |
 | `npm run worker:sample` | Put the sample channel list in the local Worker's storage       |
+| `npm run worker:build`  | Bundle the Worker as a deploy would, without sending it         |
 | `npm run worker:deploy` | Deploy the Worker to Cloudflare                                 |
 
 ## Channels
@@ -221,7 +222,7 @@ Every push to `master` runs all checks and publishes the site to GitHub Pages
 (`.github/workflows/deploy.yml`). When the version in `package.json` is new, the same run
 tags the commit and publishes a GitHub release with its CHANGELOG notes; see
 [the releases](https://github.com/matan0810/live-video/releases). The version is shown in
-the site's header. In the repository settings, under Pages, the source must
+the about window. In the repository settings, under Pages, the source must
 be **GitHub Actions**. The Worker is deployed by its own workflow
 (`.github/workflows/deploy-worker.yml`), described above.
 

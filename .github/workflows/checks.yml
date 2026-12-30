@@ -29,6 +29,10 @@ jobs:
       - name: Known vulnerabilities in build and test tools (report only)
         run: npm audit --audit-level=high || echo "::warning::Advisories in dev dependencies; see the log above."
       - run: npm run check
+      # The Worker bundles for Cloudflare; nothing is sent there.
+      - run: npm run worker:build
+        env:
+          WRANGLER_SEND_METRICS: 'false'
 
   browser:
     name: Browser tests (desktop and phone)

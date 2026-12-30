@@ -15,6 +15,8 @@ export default tseslint.config(
     languageOptions: {
       globals: globals.browser,
     },
+    // The site asks in a window of its own, never in the browser's.
+    rules: { 'no-alert': 'error' },
   },
   {
     files: ['scripts/**', 'tests/**', '*.config.*'],
