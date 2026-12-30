@@ -7,6 +7,7 @@
 .peek {
   position: absolute;
   inset-block-end: calc(100% + 26px);
+  /* Physical on purpose: the middle is the same in both directions, as is the shift below. */
   left: 50%;
   display: flex;
   flex-direction: column;

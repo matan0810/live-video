@@ -11,6 +11,7 @@
   animation: fade 700ms ease forwards;
 }
 
+/* Physical on purpose: the timeline runs left to right in every language, so back is left. */
 .indicator[data-direction='back'] {
   left: 0;
   border-radius: 0 50% 50% 0 / 0 50% 50% 0;

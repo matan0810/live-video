@@ -182,7 +182,7 @@ request, and again on `master` before a deploy (`ci.yml` and `deploy.yml` both c
 
 | Job                                    | What it proves                                                                                                             |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`                                                                      |
+| Types, lint, format, audit, unit tests | `npm audit --omit=dev` (high and up), `npm run check`, `npm run worker:build`: the Worker bundles for Cloudflare           |
 | Browser tests                          | `npm run size`: the download stays within its budget; `npm run e2e`, `npm run e2e:live` and `npm run e2e:a11y` in Chromium |
 
 A new check belongs in `checks.yml`, so `dev` and `master` can never drift apart.
@@ -207,7 +207,7 @@ tests, docs or issues (the owner's rule). A session cannot save to the Worker: g
 the channel's details to enter in the admin area.
 
 The version lives in `package.json` and `package-lock.json` (kept in step by
-`npm run bump` and checked by a test) and is shown in the site's header. Past releases,
+`npm run bump` and checked by a test) and is shown in the about window. Past releases,
 from before tags were used, are listed with their commits in `scripts/release-history.json`.
 
 ## 8. Releasing (only on the owner's order)
@@ -243,7 +243,7 @@ git push origin dev:master            # must fast-forward; if it is refused, sto
 
 - [ ] The Deploy run on `master` passed every job, including `release`.
 - [ ] https://github.com/matan0810/live-video/releases shows `vX.Y.Z` as the latest release.
-- [ ] The live site serves the new version: its script contains `X.Y.Z` (the header shows it).
+- [ ] The live site serves the new version: its script contains `X.Y.Z` (the about window shows it).
 - [ ] Tell the owner: the version, the release link, what is in it, and what to check by hand.
 
 ### Changes with nothing for viewers
@@ -296,12 +296,13 @@ not on this list is a gap: tell the owner.
 
 **The owner's decisions**
 
-| The template                                         | OnAir                                                     | Decided    |
-| ---------------------------------------------------- | --------------------------------------------------------- | ---------- |
-| Error reports from visitors' devices                 | None, for privacy (section 5)                             | 2026-12-26 |
-| The admin log says who                               | It says when, what and to what, never who (`SECURITY.md`) | 2026-12-26 |
-| One privacy page for all the owner's sites           | A page of its own, `public/privacy.html`                  | 2026-12-23 |
-| `brand.json` and a script that draws the brand files | None: the files were drawn once and are here              | 2026-12-26 |
+| The template                                         | OnAir                                                    | Decided    |
+| ---------------------------------------------------- | -------------------------------------------------------- | ---------- |
+| Error reports from visitors' devices                 | None, for privacy (section 5)                            | 2026-12-26 |
+| The privacy page never opens over the site           | It does, in a window; the link keeps the page's address  | 2026-12-29 |
+| Privacy is in the about window                       | Not there: only at the foot and under the sign-in button | 2026-12-29 |
+| One privacy page for all the owner's sites           | A page of its own, `public/privacy.html`                 | 2026-12-23 |
+| `brand.json` and a script that draws the brand files | None: the files were drawn once and are here             | 2026-12-26 |
 
 **Rules with nothing here to apply to**
 
