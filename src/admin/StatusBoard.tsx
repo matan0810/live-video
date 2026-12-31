@@ -1,18 +1,24 @@
 import { useState } from 'react';
 import type { ChannelVerdict, LinkStatus } from '../../shared/linkStatus';
-import type { DraftChannel } from './drafts';
+import { draftSources, type DraftChannel } from './drafts';
+import { checkProgress, withBrowserChecks } from './manualCheck';
 import { StatusChannel } from './StatusChannel';
 import { StatusCounts } from './StatusCounts';
 import { StatusDot } from './StatusDot';
 import { StatusLegend } from './StatusLegend';
 import { groupByVerdict, isStale, OPEN_AT_FIRST, VERDICT_TEXT, VERDICT_TONE } from './statusBoard';
 import styles from './StatusBoard.module.css';
+import type { StreamCheckState } from './useStreamChecks';
+import admin from './Admin.module.css';
 
 interface StatusBoardProps {
   /** undefined while loading; 'unavailable' when the Worker could not answer. */
   status: LinkStatus | null | undefined | 'unavailable';
   /** The channels as the admin has them, for their logos. */
   drafts: readonly DraftChannel[];
+  /** Checks run from this browser, which the board shows on top of the daily one. */
+  checks: ReadonlyMap<string, StreamCheckState>;
+  onCheck: (urls: readonly string[]) => void;
 }
 
 const relativeTime = new Intl.RelativeTimeFormat('he', { numeric: 'auto' });
@@ -28,7 +34,7 @@ function ago(checkedAt: string, now: number) {
  * What the daily link check found: how many channels stand where, as plain words, and
  * under them the channels that need a look, each with its logo and one line.
  */
-export function StatusBoard({ status, drafts }: StatusBoardProps) {
+export function StatusBoard({ status, drafts, checks, onCheck }: StatusBoardProps) {
   const [openVerdicts, setOpenVerdicts] = useState<ReadonlySet<ChannelVerdict>>(
     () => new Set(OPEN_AT_FIRST),
   );
@@ -43,29 +49,38 @@ export function StatusBoard({ status, drafts }: StatusBoardProps) {
 
   if (status === undefined) return null;
 
+  const progress = checkProgress(drafts, checks);
+  const isCheckedHere = progress.done > 0;
+
   const body = (() => {
-    if (status === 'unavailable') {
+    if (status === 'unavailable' && !isCheckedHere) {
       return <p className={styles.muted}>לא ניתן לטעון את תוצאות הבדיקה כרגע.</p>;
     }
-    if (status === null) {
+    if (status === null && !isCheckedHere) {
       return (
         <p className={styles.muted}>
           עוד אין תוצאות. הבדיקה היומית תתחיל לשלוח אותן לכאן אחרי שהגרסה הבאה תעלה.
         </p>
       );
     }
-    const groups = groupByVerdict(status.channels);
+    const daily = status === 'unavailable' ? null : status;
+    const groups = groupByVerdict(
+      isCheckedHere ? withBrowserChecks(drafts, daily, checks) : (daily?.channels ?? []),
+    );
     return (
       <>
-        <p className={styles.muted}>
-          נבדק {ago(status.checkedAt, now)}, מ{status.from}.
-          {isStale(status.checkedAt, now) && (
-            <strong className={styles.stale}>
-              {' '}
-              הבדיקה היומית לא רצה מאז: כדאי להציץ ב-Actions.
-            </strong>
-          )}
-        </p>
+        {isCheckedHere && <p className={styles.muted}>כולל בדיקה מהדפדפן שלך, שאינה בודקת קול.</p>}
+        {!isCheckedHere && daily && (
+          <p className={styles.muted}>
+            נבדק {ago(daily.checkedAt, now)}, מ{daily.from}.
+            {isStale(daily.checkedAt, now) && (
+              <strong className={styles.stale}>
+                {' '}
+                הבדיקה היומית לא רצה מאז: כדאי להציץ ב-Actions.
+              </strong>
+            )}
+          </p>
+        )}
         <StatusCounts groups={groups} open={openVerdicts} onToggle={toggle} />
         {groups
           .filter(({ verdict }) => openVerdicts.has(verdict))
@@ -94,9 +109,21 @@ export function StatusBoard({ status, drafts }: StatusBoardProps) {
 
   return (
     <section className={styles.board} aria-labelledby="status-title">
-      <h2 id="status-title" className={styles.title}>
-        מצב הערוצים
-      </h2>
+      <div className={admin.sectionHeader}>
+        <h2 id="status-title" className={styles.title}>
+          מצב הערוצים
+        </h2>
+        <button
+          type="button"
+          className={admin.secondary}
+          disabled={progress.running > 0}
+          onClick={() => onCheck(drafts.flatMap(draftSources))}
+        >
+          {progress.running > 0
+            ? `בודק… ${progress.done} מתוך ${progress.total}`
+            : 'בדיקת כל הערוצים'}
+        </button>
+      </div>
       {body}
     </section>
   );

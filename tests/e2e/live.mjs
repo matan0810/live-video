@@ -491,6 +491,17 @@ async function main() {
       );
       await close();
     },
+    'admin: checking all channels from this browser fills the board': async (name) => {
+      const { page, close } = await visit(name, { account: ACCOUNT });
+      await page.goto(`${url}#/admin`);
+      const board = page.getByRole('region', { name: 'מצב הערוצים' });
+      await board.getByText('עוד אין תוצאות').waitFor();
+      await board.getByRole('button', { name: 'בדיקת כל הערוצים' }).click();
+      await board.getByText('כולל בדיקה מהדפדפן שלך').waitFor();
+      await board.getByRole('button', { name: 'בדיקת כל הערוצים' }).waitFor();
+      await board.getByRole('button', { name: /תקינים/ }).waitFor();
+      await close();
+    },
     'admin: a save that works clears the error before it': async (name) => {
       const { page, world, close } = await visit(name, { account: ACCOUNT }, { saveStatus: 500 });
       await page.goto(`${url}#/admin`);

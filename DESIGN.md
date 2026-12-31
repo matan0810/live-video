@@ -434,6 +434,9 @@ are now. The site's keys rest meanwhile.
   line on what is wrong, opening to its links; the fine channels, and those that cannot be
   checked from abroad, stay a count. A run older than 36 hours is flagged, since the check
   should run daily.
+  "Check all channels" there checks every link from this browser, eight at a time, so what
+  refuses abroad is checked from Israel. Its findings go on top of the daily ones, in the board
+  and in the list, until the page is left; they are not saved and cannot tell sound or picture.
 - **Status colours**, the same in the status board and the channel list, with a legend:
   green works, amber works with something to know (a backup broken, no sound, a poor picture,
   HEVC only), red does not work or has no link, grey not checked. A channel's own tags
@@ -450,7 +453,8 @@ are now. The site's keys rest meanwhile.
   the site, which open an issue; HEVC only is a limitation, listed without an issue. A radio station's plain audio stream
   counts as working when it answers with an audio type (its headers alone are read). Kan's
   hosts refuse anyone abroad and are listed as not checkable. Channels with no link are
-  listed apart. Each run is also saved to the Worker for the admin's status board, the only
+  listed apart. Reshet 13's host answers 403 abroad and is listed as not checkable for that answer
+  alone. Each run is also saved to the Worker for the admin's status board, the only
   place that shows the links: the issue is public, so it names channels without their links.
 
 ## 8. Addresses

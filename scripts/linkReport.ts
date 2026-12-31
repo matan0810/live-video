@@ -69,3 +69,25 @@ export function formatReport(channels: readonly ChannelResult[], from: string) {
     .filter(Boolean)
     .join('\n');
 }
+
+/** Hosts that refuse anyone outside Israel, where the check runs: a failure there says nothing. */
+const ISRAEL_ONLY_HOSTS = new Set([
+  'kancdn.medonecdn.net',
+  // Radio Tel Aviv 102 and Hamesh 99.5: their CDN refuses addresses outside Israel.
+  '102.livecdn.biz',
+  '995.livecdn.biz',
+]);
+
+/** Hosts that answer 403 abroad: that answer alone says nothing, any other failure does. */
+const FORBIDDEN_ABROAD_HOSTS = new Set([
+  // Reshet 13: works in Israel (the owner, 2026-12-31), 403 to the check.
+  'd198ztbnlup2iq.cloudfront.net',
+]);
+
+/** What a link that failed the check is: down, or only refused because the check runs abroad. */
+export function failedState(url: string, detail: string): 'down' | 'abroad' {
+  const host = URL.canParse(url) ? new URL(url).hostname : '';
+  const isRefused =
+    ISRAEL_ONLY_HOSTS.has(host) || (FORBIDDEN_ABROAD_HOSTS.has(host) && detail === 'HTTP 403');
+  return isRefused ? 'abroad' : 'down';
+}

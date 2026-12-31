@@ -18,6 +18,7 @@ import { SystemPanel } from './SystemPanel';
 import { UsesPanel } from './UsesPanel';
 import { useChannelDrafts } from './useChannelDrafts';
 import { useLinkStatus } from './useLinkStatus';
+import { useStreamChecks } from './useStreamChecks';
 import { StreamSearch } from './StreamSearch';
 import styles from './Admin.module.css';
 
@@ -51,6 +52,8 @@ export function AdminDashboard({
     handleFailure,
   } = useChannelDrafts(token, onSignOut);
   const linkStatus = useLinkStatus(token);
+  // Shared: the board and the list show the same checks.
+  const { results: checks, check } = useStreamChecks();
 
   const handleDismiss = (reportId: string) => {
     deleteReport(token, reportId).then(setReports).catch(handleFailure);
@@ -82,7 +85,7 @@ export function AdminDashboard({
               }}
             />
           )}
-          <StatusBoard status={linkStatus} drafts={drafts} />
+          <StatusBoard status={linkStatus} drafts={drafts} checks={checks} onCheck={check} />
           <ReportsPanel
             reports={reports}
             hasChannel={(channelId) => drafts.some((draft) => draft.id === channelId)}
@@ -91,7 +94,13 @@ export function AdminDashboard({
             }
             onDismiss={handleDismiss}
           />
-          <ChannelEditor drafts={drafts} linkStatus={linkStatus} onChange={handleChange}>
+          <ChannelEditor
+            drafts={drafts}
+            linkStatus={linkStatus}
+            checks={checks}
+            onCheck={check}
+            onChange={handleChange}
+          >
             {hasConflict ? (
               <ConflictBar
                 error={error}

@@ -13,7 +13,13 @@ import { writeFile } from 'node:fs/promises';
 import { isHlsSource, resolveStreamUrl } from '../shared/channels/sources.ts';
 import type { LinkStatus } from '../shared/linkStatus.ts';
 import { findStreamProblems, isAudioContentType } from '../shared/streamProblems.ts';
-import { formatReport, LIMITATIONS, needsAttention, type SourceResult } from './linkReport.ts';
+import {
+  failedState,
+  formatReport,
+  LIMITATIONS,
+  needsAttention,
+  type SourceResult,
+} from './linkReport.ts';
 import { fetchSavedList } from './savedList.ts';
 import { acknowledgeLimits } from '../shared/linkStatus.ts';
 
@@ -22,13 +28,6 @@ const LIST_NAME = 'רשימת הערוצים';
 const TIMEOUT_MS = 15_000;
 const HLS_SIGNATURE = '#EXTM3U';
 const SITE_ORIGIN = 'https://matan0810.github.io';
-/** Hosts that refuse anyone outside Israel, where the check runs; a failure there says nothing. */
-const ISRAEL_ONLY_HOSTS = new Set([
-  'kancdn.medonecdn.net',
-  // Radio Tel Aviv 102 and Hamesh 99.5: their CDN refuses addresses outside Israel.
-  '102.livecdn.biz',
-  '995.livecdn.biz',
-]);
 // Some CDNs refuse requests that do not look like they come from a browser.
 const USER_AGENT =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
@@ -44,7 +43,7 @@ function failureReason(error: unknown) {
 async function checkSource(url: string): Promise<SourceResult> {
   const down = (detail: string): SourceResult => ({
     url,
-    state: URL.canParse(url) && ISRAEL_ONLY_HOSTS.has(new URL(url).hostname) ? 'abroad' : 'down',
+    state: failedState(url, detail),
     detail,
     problems: [],
   });

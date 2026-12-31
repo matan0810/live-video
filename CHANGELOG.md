@@ -7,6 +7,12 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Changed
+- For the admin: "בדיקת כל הערוצים" moved to "מצב הערוצים", and what it finds now updates the board as well as the list.
+
+### Fixed
+- The daily check no longer reports Reshet 13 as broken when it is only refused outside Israel.
+
 ## [2.27.1] - 2026-12-31
 
 ### Added

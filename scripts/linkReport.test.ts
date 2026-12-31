@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { channelVerdict, formatReport, needsAttention, type SourceResult } from './linkReport.ts';
+import {
+  channelVerdict,
+  failedState,
+  formatReport,
+  needsAttention,
+  type SourceResult,
+} from './linkReport.ts';
 
 const source = (state: SourceResult['state'], extra: Partial<SourceResult> = {}): SourceResult => ({
   url: `https://a.example/${state}.m3u8`,
@@ -54,5 +60,23 @@ describe('formatReport', () => {
     expect(report).toContain('### לא ניתן לבדוק מחוץ לישראל');
     expect(report).not.toContain('Fine');
     expect(report).toContain('### בלי קישור (מוצגים לצופים כלא זמינים)');
+  });
+});
+
+describe('failedState', () => {
+  const on = (host: string) => `https://${host}/any`;
+
+  it('says nothing about a host that answers 403 abroad', () => {
+    expect(failedState(on('d198ztbnlup2iq.cloudfront.net'), 'HTTP 403')).toBe('abroad');
+  });
+
+  it('still reports that host when it fails in another way', () => {
+    expect(failedState(on('d198ztbnlup2iq.cloudfront.net'), 'HTTP 404')).toBe('down');
+    expect(failedState(on('d198ztbnlup2iq.cloudfront.net'), 'TimeoutError')).toBe('down');
+  });
+
+  it('takes any failure of an Israel-only host as unknown, and any other as down', () => {
+    expect(failedState(on('kancdn.medonecdn.net'), 'TimeoutError')).toBe('abroad');
+    expect(failedState(on('example.com'), 'HTTP 403')).toBe('down');
   });
 });
