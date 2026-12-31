@@ -5,6 +5,7 @@ import {
   type SourceResult,
 } from '../../shared/linkStatus';
 import { draftSources, type DraftChannel } from './drafts';
+import type { StreamProblem } from '../../shared/streamProblems';
 import type { StreamCheckState } from './useStreamChecks';
 
 /**
@@ -19,9 +20,12 @@ export interface Health {
   text: string;
 }
 
+/** The latest daily check: undefined while loading, 'unavailable' when it did not load. */
+export type DailyCheck = LinkStatus | null | undefined | 'unavailable';
+
 /** One link as best known: from a check just run here, else the daily check. */
 type LinkState =
-  | { kind: 'ok' }
+  | { kind: 'ok'; detail?: string }
   | { kind: 'limited'; limits: string }
   /** `isHereOnly`: it answered the daily check, so this may be this browser or place alone. */
   | { kind: 'down'; text: string; isHereOnly: boolean }
@@ -34,18 +38,22 @@ function describeLimits(source: SourceResult) {
   return source.problems.map((problem) => PROBLEM_TEXT[problem]).join(', ');
 }
 
+/** What a check from the browser cannot see, and so cannot clear. */
+const UNSEEN_HERE: readonly StreamProblem[] = ['no-audio', 'low-quality', 'hevc-only'];
+
 function linkState(live: StreamCheckState | undefined, daily: SourceResult | undefined): LinkState {
   if (live === 'checking') return { kind: 'checking' };
   const dailyLimited = daily?.state === 'limited';
-  if (live) {
-    if (live.isWorking) return { kind: 'ok' };
+  const isUnseen = daily?.problems.some((problem) => UNSEEN_HERE.includes(problem));
+  if (live && !(live.isWorking && isUnseen)) {
+    if (live.isWorking) return { kind: 'ok', detail: live.detail };
     // A stream with limits (HEVC) may simply not play in the browser that ran the check.
     if (daily && dailyLimited) return { kind: 'limited', limits: describeLimits(daily) };
     // It answered the daily check but not this browser: not the same as dead.
     if (daily?.state === 'ok') {
       return { kind: 'down', text: 'נכשל בבדיקה כאן, תקין בבדיקה היומית', isHereOnly: true };
     }
-    return { kind: 'down', text: 'לא עובד', isHereOnly: false };
+    return { kind: 'down', text: `לא עובד (${live.detail})`, isHereOnly: false };
   }
   if (!daily) return { kind: 'unknown' };
   if (daily.state === 'ok') return { kind: 'ok' };
@@ -53,70 +61,74 @@ function linkState(live: StreamCheckState | undefined, daily: SourceResult | und
   if (daily.state === 'abroad') return { kind: 'unknown' };
   return {
     kind: 'down',
-    text: daily.state === 'problems' ? 'אי אפשר לצפות' : 'לא עובד',
+    text:
+      daily.state === 'problems'
+        ? `אי אפשר לצפות: ${describeLimits(daily)}`
+        : `לא עובד (${daily.detail})`,
     isHereOnly: false,
   };
 }
 
 const isUsable = (state: LinkState) => state.kind === 'ok' || state.kind === 'limited';
 
-/** One link, with how it is doing in words, and whether it is worth removing. */
+/** One link, with how it is doing in words. */
 export interface LinkHealth extends Health {
   url: string;
-  /** Not working: a check says so (not merely "unknown", "limited" or "only here"). */
-  isBroken: boolean;
 }
 
-function describeLink(state: LinkState): Health & { isBroken: boolean } {
+function describeLink(state: LinkState): Health {
   switch (state.kind) {
     case 'ok':
-      return { tone: 'good', text: 'תקין', isBroken: false };
+      return { tone: 'good', text: state.detail ?? 'תקין' };
     case 'limited':
-      return { tone: 'warn', text: `עובד עם הגבלות: ${state.limits}`, isBroken: false };
+      return { tone: 'warn', text: `עובד עם הגבלות: ${state.limits}` };
     case 'down':
       return {
         tone: state.isHereOnly ? 'warn' : 'bad',
         text: state.text,
-        isBroken: !state.isHereOnly,
       };
     case 'checking':
-      return { tone: 'unknown', text: 'בודק…', isBroken: false };
+      return { tone: 'unknown', text: 'בודק…' };
     case 'unknown':
-      return { ...UNKNOWN, isBroken: false };
+      return UNKNOWN;
   }
 }
 
 function statesOf(
   draft: DraftChannel,
-  daily: LinkStatus | null | undefined | 'unavailable',
+  daily: DailyCheck,
   checks: ReadonlyMap<string, StreamCheckState>,
 ): { url: string; state: LinkState }[] {
-  const urls = draftSources(draft);
-  const result =
-    daily && daily !== 'unavailable' ? daily.channels.find((c) => c.id === draft.id) : undefined;
-  const checkedUrls = new Set(result?.sources.map((source) => source.url));
-  // After an edit the daily check saw other links than these: it says nothing about them.
-  const isDailyCurrent =
-    result !== undefined &&
-    urls.length === checkedUrls.size &&
-    urls.every((url) => checkedUrls.has(url));
-  return urls.map((url) => ({
-    url,
-    state: linkState(
-      checks.get(url),
-      isDailyCurrent
-        ? result.sources
-            .map((source) => acknowledgeLimits(source, draft.limits))
-            .find((source) => source.url === url)
-        : undefined,
-    ),
-  }));
+  // By link: after an edit the daily check still knows the links that stayed, and no other.
+  const found =
+    daily && daily !== 'unavailable'
+      ? daily.channels.find((channel) => channel.id === draft.id)?.sources
+      : undefined;
+  return draftSources(draft).map((url) => {
+    const source = found?.find((known) => known.url === url);
+    return {
+      url,
+      state: linkState(checks.get(url), source && acknowledgeLimits(source, draft.limits)),
+    };
+  });
+}
+
+/** Whether no sound is all that keeps the channel from being watched, which a tag can say. */
+export function isOnlySilent(draft: DraftChannel, daily: DailyCheck) {
+  if (!daily || daily === 'unavailable' || draft.limits.includes('no-sound')) return false;
+  const [first] = draftSources(draft);
+  const source = daily.channels
+    .find((channel) => channel.id === draft.id)
+    ?.sources.find((known) => known.url === first);
+  return (
+    source?.state === 'problems' && acknowledgeLimits(source, ['no-sound']).state === 'limited'
+  );
 }
 
 /** Each link of the channel, in order, with what is known of it. */
 export function linkStates(
   draft: DraftChannel,
-  daily: LinkStatus | null | undefined | 'unavailable',
+  daily: DailyCheck,
   checks: ReadonlyMap<string, StreamCheckState>,
 ): LinkHealth[] {
   return statesOf(draft, daily, checks).map(({ url, state }) => ({ url, ...describeLink(state) }));
@@ -124,12 +136,11 @@ export function linkStates(
 
 /**
  * The channel's state as best known: what a check just run from this browser found, else
- * the daily check, if it saw these very links (after an edit it saw something else), with
- * the channel's own tags taken into account.
+ * the daily check, with the channel's own tags taken into account.
  */
 export function healthOf(
   draft: DraftChannel,
-  daily: LinkStatus | null | undefined | 'unavailable',
+  daily: DailyCheck,
   checks: ReadonlyMap<string, StreamCheckState>,
 ): Health {
   if (draftSources(draft).length === 0) return { tone: 'bad', text: 'בלי קישור' };

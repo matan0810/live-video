@@ -22,7 +22,7 @@ export function AboutDialog({ onCloseSettings }: { onCloseSettings?: () => void 
         closeOver();
         onCloseSettings?.();
       }}
-      onBack={onCloseSettings && closeOver}
+      onBack={onCloseSettings && (() => closeOver())}
       title={
         <>
           <span className={styles.dot} aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CHANNEL_LANGUAGES } from '../../shared/channels/types';
 import { LANGUAGE_NAMES } from './languageNames';
 import { LimitsField } from './LimitsField';
@@ -10,20 +11,14 @@ import layout from './ChannelEditor.module.css';
 interface ChannelMoreDetailsProps {
   draft: DraftChannel;
   onChange: (changes: Partial<DraftChannel>) => void;
-  /** Moving a channel is by its place in the whole list, so only while all of it is shown. */
-  canReorder: boolean;
-  onMove: (offset: -1 | 1) => void;
 }
 
-/** What is rarely touched, folded away so the editor shows only name, group and links. */
-export function ChannelMoreDetails({
-  draft,
-  onChange,
-  canReorder,
-  onMove,
-}: ChannelMoreDetailsProps) {
+/** What is rarely touched, folded away so the editor shows only links, name and group. */
+export function ChannelMoreDetails({ draft, onChange }: ChannelMoreDetailsProps) {
+  // Some of it a new channel cannot be saved without.
+  const [isNew] = useState(draft.id === '');
   return (
-    <details className={layout.more}>
+    <details className={layout.more} open={isNew}>
       <summary>עוד פרטים</summary>
       <div className={layout.moreBody}>
         <label className={styles.field}>
@@ -91,27 +86,6 @@ export function ChannelMoreDetails({
           }}
         />
         <LimitsField limits={draft.limits} onChange={(limits) => onChange({ limits })} />
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.secondary}
-            disabled={!canReorder}
-            onClick={() => onMove(-1)}
-          >
-            הזזה למעלה
-          </button>
-          <button
-            type="button"
-            className={styles.secondary}
-            disabled={!canReorder}
-            onClick={() => onMove(1)}
-          >
-            הזזה למטה
-          </button>
-        </div>
-        {!canReorder && (
-          <p className={styles.muted}>אפשר להזיז רק כשרואים את כל הרשימה (בלי חיפוש ובלי סינון).</p>
-        )}
       </div>
     </details>
   );

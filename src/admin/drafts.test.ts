@@ -5,6 +5,7 @@ import {
   moveDraft,
   toDraft,
   withoutSource,
+  withSource,
   withPrimarySource,
 } from './drafts';
 
@@ -43,9 +44,9 @@ describe('drafts', () => {
   });
 
   it('puts a suggested link first without duplicating it', () => {
-    const drafts = [toDraft(channel('one', ['https://a.example/old', 'https://a.example/new']))];
-    const updated = withPrimarySource(drafts, 'one', 'https://a.example/new');
-    expect(updated[0]?.sourcesText).toBe('https://a.example/new\nhttps://a.example/old');
+    const draft = toDraft(channel('one', ['https://a.example/old', 'https://a.example/new']));
+    const updated = withPrimarySource(draft, 'https://a.example/new');
+    expect(updated.sourcesText).toBe('https://a.example/new\nhttps://a.example/old');
   });
 
   it('moves a draft and leaves the list alone at the edges', () => {
@@ -55,6 +56,17 @@ describe('drafts', () => {
     expect(ids(moveDraft(drafts, first?.key ?? '', 1))).toEqual(['b', 'a', 'c']);
     expect(ids(moveDraft(drafts, first?.key ?? '', -1))).toEqual(['a', 'b', 'c']);
     expect(ids(moveDraft(drafts, last?.key ?? '', 1))).toEqual(['a', 'b', 'c']);
+  });
+
+  it('moves a draft past the others of its group, not past a group viewers see apart', () => {
+    const drafts = [
+      toDraft(channel('a')),
+      toDraft({ ...channel('radio'), group: 'radio-national' }),
+      toDraft(channel('b')),
+    ];
+    const moved = moveDraft(drafts, drafts[0]?.key ?? '', 1);
+    expect(moved.map((draft) => draft.id)).toEqual(['radio', 'b', 'a']);
+    expect(moveDraft(drafts, drafts[1]?.key ?? '', 1)).toEqual(drafts);
   });
 
   describe('countChanges', () => {
@@ -84,6 +96,24 @@ describe('drafts', () => {
     it('is zero again once an edit is put back', () => {
       const edited = { ...first, name: 'Other' };
       expect(countChanges(saved, [{ ...edited, name: first.name }, ...rest])).toBe(0);
+    });
+  });
+
+  describe('withSource', () => {
+    const [one, two, three] = ['https://a.example/1', 'https://a.example/2', 'https://a.example/3'];
+    const draft = toDraft(channel('one', [one, two]));
+
+    it('puts a new link where the old one was', () => {
+      expect(withSource(draft, three, one).sourcesText).toBe(`${three}\n${two}`);
+    });
+
+    it('adds a backup at the end', () => {
+      expect(withSource(draft, three, null).sourcesText).toBe(`${one}\n${two}\n${three}`);
+    });
+
+    it('never has a link twice', () => {
+      expect(withSource(draft, two, one).sourcesText).toBe(two);
+      expect(withSource(draft, one, one).sourcesText).toBe(`${one}\n${two}`);
     });
   });
 

@@ -165,7 +165,7 @@ anyone outside Israel (`ISRAEL_ONLY_HOSTS` in `scripts/check-links.ts`) are list
 separately rather than as failures, since the check runs abroad; the admin area's link
 check runs from your own browser and covers them. With the Cloudflare secrets set (the
 same ones the Worker's deploy uses), each run is also saved to the Worker's KV and shown
-on the admin area's status board.
+in the admin area.
 
 ## Warnings and the check that the site is up
 

@@ -49,6 +49,22 @@ export function CloseIcon() {
   );
 }
 
+export function AlertIcon() {
+  return (
+    <Icon>
+      <path d="M12 4 2.8 20h18.4zM12 10v4M12 17v.1" />
+    </Icon>
+  );
+}
+
+export function ListIcon() {
+  return (
+    <Icon>
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </Icon>
+  );
+}
+
 export function PlusIcon() {
   return (
     <Icon>

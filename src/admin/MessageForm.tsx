@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { MESSAGE } from '../../shared/limits';
 import type { MessageInput } from '../../shared/siteMessage';
 import styles from './Admin.module.css';
-import chips from './ChannelEditor.module.css';
+import chips from './ChannelFilters.module.css';
 
 interface MessageFormProps {
   isBusy: boolean;

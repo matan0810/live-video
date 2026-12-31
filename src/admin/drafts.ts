@@ -73,6 +73,11 @@ export function draftSources(draft: DraftChannel): string[] {
     .filter(Boolean);
 }
 
+const withSources = (draft: DraftChannel, sources: readonly string[]): DraftChannel => ({
+  ...draft,
+  sourcesText: [...new Set(sources)].join('\n'),
+});
+
 /** Converts drafts to channels, throwing the validator's message when something is wrong. */
 export function draftsToChannels(drafts: readonly DraftChannel[]): CatalogChannel[] {
   return parseChannels(
@@ -91,27 +96,17 @@ export function draftsToChannels(drafts: readonly DraftChannel[]): CatalogChanne
   );
 }
 
-/** Puts `url` first in the sources of the channel with the given id, without duplicating it. */
-export function withPrimarySource(
-  drafts: readonly DraftChannel[],
-  channelId: string,
-  url: string,
-): DraftChannel[] {
-  return drafts.map((draft) =>
-    draft.id === channelId
-      ? {
-          ...draft,
-          sourcesText: [url, ...draftSources(draft).filter((source) => source !== url)].join('\n'),
-        }
-      : draft,
-  );
-}
+/** The draft with `url` as its first link, the one viewers get, without duplicating it. */
+export const withPrimarySource = (draft: DraftChannel, url: string) =>
+  withSources(draft, [url, ...draftSources(draft)]);
 
+/** Past the nearest channel of its own group: viewers see each group apart. */
 export function moveDraft(drafts: readonly DraftChannel[], key: string, offset: -1 | 1) {
   const index = drafts.findIndex((draft) => draft.key === key);
-  const target = index + offset;
   const moved = drafts[index];
-  if (!moved || target < 0 || target >= drafts.length) return [...drafts];
+  let target = index + offset;
+  while (drafts[target] && drafts[target]?.group !== moved?.group) target += offset;
+  if (!moved || !drafts[target]) return [...drafts];
   const next = drafts.filter((draft) => draft.key !== key);
   next.splice(target, 0, moved);
   return next;
@@ -138,12 +133,17 @@ export function countChanges(saved: readonly DraftChannel[], current: readonly D
 }
 
 /** The draft without one of its links, the others kept in order. */
-export function withoutSource(draft: DraftChannel, url: string): DraftChannel {
-  if (!draftSources(draft).includes(url)) return draft;
-  return {
-    ...draft,
-    sourcesText: draftSources(draft)
-      .filter((source) => source !== url)
-      .join('\n'),
-  };
+export const withoutSource = (draft: DraftChannel, url: string) =>
+  withSources(
+    draft,
+    draftSources(draft).filter((source) => source !== url),
+  );
+
+/** The draft with a new link in the place of `old`, or after the others when there is no old one. */
+export function withSource(draft: DraftChannel, url: string, old: string | null) {
+  const others = draftSources(draft).filter((source) => source !== url || source === old);
+  return withSources(
+    draft,
+    old === null ? [...others, url] : others.map((source) => (source === old ? url : source)),
+  );
 }

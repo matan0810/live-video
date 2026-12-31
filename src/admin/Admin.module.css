@@ -1,11 +1,8 @@
-.page {
+/* What the admin's screens are made of. */
+.sections {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  width: 100%;
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 24px 16px 64px;
 }
 
 .login {
@@ -20,7 +17,6 @@
   background: var(--color-surface);
 }
 
-.header,
 .sectionHeader {
   display: flex;
   flex-wrap: wrap;
@@ -35,34 +31,17 @@
   font-weight: 700;
 }
 
-.title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.back {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-}
-
-/* The way back is toward the start of the line. */
-.back:dir(ltr) svg {
-  transform: scaleX(-1);
-}
-
-.back:hover {
-  background: var(--color-surface-hover);
-}
-
 .subheading {
   margin: 0;
   font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* Over a part of a screen that needs a name, no more. */
+.smallHeading {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -85,16 +64,11 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
+  margin: 0;
+  padding: 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-}
-
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
 }
 
 .field {
@@ -140,8 +114,7 @@ textarea.input {
 
 .primary,
 .secondary,
-.dangerPlain,
-.danger {
+.dangerPlain {
   display: inline-flex;
   align-items: center;
   height: 38px;
@@ -166,39 +139,40 @@ textarea.input {
   font-weight: 600;
 }
 
+.secondary[aria-pressed='true'] {
+  border-color: var(--color-text);
+}
+
 .primary:disabled,
 .secondary:disabled {
   opacity: 0.5;
 }
 
-.danger {
-  margin-inline-start: auto;
-  color: var(--color-accent);
-}
-
-/* The same red, without pushing itself to the end of the row. */
 .dangerPlain {
   color: var(--color-accent);
 }
 
 .searchForm {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .searchForm .input {
-  flex: 1;
+  flex: 1 1 130px;
   min-width: 0;
 }
 
-.checks {
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.report {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.875rem;
+  gap: 6px;
 }
 
 .badge {
@@ -260,10 +234,8 @@ textarea.input {
 }
 
 .log {
-  display: flex;
-  flex-direction: column;
-  margin: 10px 0 0;
-  padding: 0;
+  gap: 0;
+  padding-block: 4px;
   list-style: none;
 }
 
@@ -282,7 +254,6 @@ textarea.input {
 
 .uses {
   width: 100%;
-  margin-top: 10px;
   border-collapse: collapse;
 }
 

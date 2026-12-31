@@ -1,4 +1,4 @@
-/* The one set of status colours: the same dot in the list, the board and the legend. */
+/* The one set of status colours: the same dot wherever a channel or a link is listed. */
 .dot {
   flex: none;
   display: inline-block;
@@ -18,21 +18,4 @@
 
 .dot[data-tone='bad'] {
   background: var(--color-accent);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-}
-
-.legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }

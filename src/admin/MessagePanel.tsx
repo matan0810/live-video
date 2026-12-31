@@ -9,8 +9,7 @@ const dateFormat = new Intl.DateTimeFormat('he-IL', { dateStyle: 'short', timeSt
 export function MessagePanel({ token }: { token: string }) {
   const { message, error, isBusy, show, remove } = useMessage(token);
   return (
-    <section className={styles.section}>
-      <h2 className={styles.subheading}>הודעה לכל המבקרים</h2>
+    <div className={styles.section}>
       {message === undefined && !error && <p className={styles.muted}>טוען…</p>}
       {message && (
         <div className={styles.card}>
@@ -34,6 +33,6 @@ export function MessagePanel({ token }: { token: string }) {
           {error}
         </p>
       )}
-    </section>
+    </div>
   );
 }

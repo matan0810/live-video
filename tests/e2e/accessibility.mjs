@@ -202,25 +202,65 @@ const SIGNED_OUT_SCREENS = {
     await page.locator('main h1').getByText('מסך אדמין').waitFor();
   },
 };
+const adminNav = (page) => page.getByRole('navigation', { name: 'מסך אדמין' });
+const openTab = (page, name) => adminNav(page).getByRole('button', { name }).click();
+/** Beside the rest on a wide screen, and under "more" on a phone. */
+const openMore = async (page, name) => {
+  const more = adminNav(page).getByRole('button', { name: 'עוד' });
+  if (!(await more.isVisible())) return openTab(page, name);
+  await more.click();
+  await page.getByRole('main').getByRole('button', { name }).click();
+};
 const ADMIN_SCREENS = {
   'the admin area': async (page) => {
     await page.goto(`${page.url().split('#')[0]}#/admin`);
-    await page.locator('ul li button[aria-expanded]').first().waitFor();
-    await page.getByText('3 ב-30 הימים האחרונים').waitFor();
+    await page.getByText('נתקע אחרי דקה').waitFor();
+  },
+  'the admin area, the channels': async (page) => {
+    await openTab(page, 'ערוצים');
+    await page.getByRole('searchbox').waitFor();
+  },
+  'the admin area, putting channels in order': async (page) => {
+    await page.getByRole('button', { name: 'סידור' }).click();
+    await page
+      .getByRole('button', { name: /הזזה למעלה/ })
+      .first()
+      .waitFor();
   },
   'the admin area, a channel open': async (page) => {
-    await page.locator('ul li button[aria-expanded]').first().click();
-    await page.locator('ul li input').first().waitFor();
+    await page.getByRole('button', { name: 'סיום סידור' }).click();
+    await page.getByRole('main').getByRole('listitem').first().getByRole('button').click();
+    await page.getByText('עוד פרטים').click();
+    await page.getByLabel('תווית קצרה').waitFor();
   },
-  'the admin area, the log open': async (page) => {
-    await page.getByText('מה נעשה באזור הניהול').click();
+  'the admin area, replacing a link': async (page) => {
+    await page.getByRole('button', { name: 'החלפה' }).first().click();
+    await page.getByRole('textbox', { name: /^קישור חדש/ }).press('Enter');
+    await page.getByRole('alert').waitFor();
+  },
+  'the admin area, changes to save': async (page) => {
+    await page.getByLabel('שם', { exact: true }).fill('שם אחר');
+    await page.getByRole('button', { name: 'שמירה', exact: true }).waitFor();
+  },
+  'the admin area, adding a channel': async (page) => {
+    await page.goBack();
+    await openTab(page, 'הוספה');
+    await page.getByRole('textbox', { name: 'קישור לשידור' }).waitFor();
+  },
+  'the admin area, the log': async (page) => {
+    await openMore(page, 'יומן פעולות');
     await page.getByText('דיווח טופל (1a2b3c4d)').waitFor();
   },
-  'the admin area, use open': async (page) => {
-    await page.getByText('כמה השתמשו לאחרונה').click();
+  'the admin area, its use': async (page) => {
+    await openMore(page, 'שימוש באתר');
     await page.getByText('פתחו את האתר').waitFor();
   },
+  'the admin area, the system': async (page) => {
+    await openMore(page, 'מצב המערכת');
+    await page.getByText('3 ב-30 הימים האחרונים').waitFor();
+  },
   'the admin area, writing a message': async (page) => {
+    await openMore(page, 'הודעה למבקרים');
     await page.getByRole('button', { name: 'הסרת ההודעה' }).click();
     await page.getByRole('button', { name: 'להסיר? לחצו שוב' }).click();
     await page.getByRole('button', { name: 'הצגה באתר' }).waitFor();

@@ -34,13 +34,33 @@ export function openOver(hash: string) {
   tell();
 }
 
-/** Closes what `openOver`, or a link, opened: back to the site itself. */
-export function closeOver() {
+/** Notes something about where one is within a part that is open, over what was noted before. */
+const withNoted = (state: Record<string, unknown>) => {
+  const kept: unknown = window.history.state;
+  return { ...(typeof kept === 'object' ? kept : {}), ...state };
+};
+
+/** A step further in within a part that is open, at the same address; Back undoes it. */
+export function pushOver(state: Record<string, unknown>) {
+  window.history.pushState(withNoted(state), '');
+  tell();
+}
+
+/** Another place at the same step. */
+export function replaceOver(state: Record<string, unknown>) {
+  window.history.replaceState(withNoted(state), '');
+  tell();
+}
+
+export const goBack = () => window.history.back();
+
+/** Closes what `openOver`, or a link, opened: back to the site itself, from `depth` steps in. */
+export function closeOver(depth = 0) {
   if (window.location.hash === '' || isLeaving) return;
   const state: unknown = window.history.state;
   if (typeof state === 'object' && state !== null && 'isFromSite' in state) {
     isLeaving = true;
-    window.history.back();
+    window.history.go(-1 - depth);
     return;
   }
   // Opened by a link: there may be nothing of the site to go back to.

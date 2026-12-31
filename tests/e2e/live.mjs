@@ -98,6 +98,7 @@ async function main() {
       bases: [],
       uses: [],
       message: null,
+      reports: [],
       ...settings,
     };
     const context = await browser.newContext({
@@ -127,7 +128,12 @@ async function main() {
             await world.beforeAccount?.opened;
             return answer({ code: ACCOUNT.code, isAdmin: true });
           case '/admin/reports':
+            return answer({ reports: world.reports });
+          case '/admin/reports/r1':
+            world.reports = [];
             return answer({ reports: [] });
+          case '/admin/log':
+            return answer({ log: [] });
           case '/admin/channels':
             world.saves.push(request.postDataJSON().channels);
             world.bases.push(request.postDataJSON().base);
@@ -178,6 +184,16 @@ async function main() {
     page.setDefaultTimeout(10_000);
     page.on('pageerror', (error) => problems.push(`${name}: ${error.message}`));
     return { page, world, close: () => context.close() };
+  };
+
+  const adminNav = (page) => page.getByRole('navigation', { name: 'מסך אדמין' });
+  const openTab = (page, name) => adminNav(page).getByRole('button', { name }).click();
+  const nameField = (page) => page.getByLabel('שם', { exact: true });
+  /** Opens a channel of the admin's list, by its place in it. */
+  const editChannel = async (page, nth = 0) => {
+    await openTab(page, 'ערוצים');
+    await page.getByRole('main').getByRole('listitem').nth(nth).getByRole('button').click();
+    await nameField(page).waitFor();
   };
 
   const isPlaying = (page) =>
@@ -473,8 +489,8 @@ async function main() {
       const beforeSave = gate();
       const { page, world, close } = await visit(name, { account: ACCOUNT }, { beforeSave });
       await page.goto(`${url}#/admin`);
-      await page.locator('ul li button[aria-expanded]').first().click();
-      const field = page.locator('ul li input').first();
+      await editChannel(page);
+      const field = nameField(page);
       const save = page.getByRole('button', { name: 'שמירה' });
       await field.fill('שם אחד');
       await save.click();
@@ -491,22 +507,124 @@ async function main() {
       );
       await close();
     },
-    'admin: checking all channels from this browser fills the board': async (name) => {
-      const { page, close } = await visit(name, { account: ACCOUNT });
+    'admin: what needs doing comes first, and is done from there': async (name) => {
+      const report = { id: 'r1', channelId: 'one', channelName: 'ערוץ', createdAt: SAVED_AT };
+      const { page, world, close } = await visit(
+        name,
+        { account: ACCOUNT },
+        { reports: [{ ...report, reason: 'not-working', note: 'נתקע' }] },
+      );
       await page.goto(`${url}#/admin`);
-      const board = page.getByRole('region', { name: 'מצב הערוצים' });
-      await board.getByText('עוד אין תוצאות').waitFor();
-      await board.getByRole('button', { name: 'בדיקת כל הערוצים' }).click();
-      await board.getByText('כולל בדיקה מהדפדפן שלך').waitFor();
-      await board.getByRole('button', { name: 'בדיקת כל הערוצים' }).waitFor();
-      await board.getByRole('button', { name: /תקינים/ }).waitFor();
+      const main = page.getByRole('main');
+      await main.getByRole('heading', { name: 'לטיפול' }).waitFor();
+      await main.getByText('נתקע', { exact: true }).waitFor();
+      await main.getByText('3 לא נבדקו').or(main.getByText('2 לא נבדקו')).waitFor();
+      await main.getByRole('button', { name: 'בדיקת הכל' }).click();
+      await main.getByText('2 תקינים').waitFor();
+      await main.getByRole('button', { name: 'טופל' }).click();
+      await main.getByText('אין מה לטפל').waitFor();
+      assert.deepEqual(world.reports, []);
+      await main.getByText('3 תקינים').waitFor();
+      await close();
+    },
+    'admin: a link is replaced, checked, played and saved': async (name) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT });
+      await page.goto(`${url}#/admin`);
+      await editChannel(page);
+      const link = page.getByRole('listitem', { name: 'קישור ראשי' });
+      await link.getByRole('button', { name: 'החלפה' }).click();
+      const field = link.getByRole('textbox');
+      await field.fill('http://stream.example/new.m3u8');
+      await field.press('Enter');
+      await link.getByRole('alert').waitFor();
+      // Saved at once, without a press on "replace": the link is not lost.
+      await field.fill('https://stream.example/new.m3u8');
+      await nameField(page).focus();
+      await link.getByText('https://stream.example/new.m3u8').waitFor();
+      await link.getByText(/תקין/).waitFor();
+      await link.getByRole('button', { name: 'ניגון' }).click();
+      await page.waitForFunction(() => document.querySelector('main video')?.currentTime > 0);
+      await link.getByRole('button', { name: 'עצירה' }).click();
+      await page.getByRole('button', { name: 'הוספת קישור גיבוי' }).click();
+      await page
+        .getByRole('textbox', { name: 'קישור גיבוי' })
+        .fill('https://stream.example/b.m3u8');
+      await page.getByRole('button', { name: 'הוספה', exact: true }).last().click();
+      const backup = page.getByRole('listitem', { name: 'קישור גיבוי 1' });
+      await backup.getByRole('button', { name: 'הפיכה לראשי' }).click();
+      await link.getByText('https://stream.example/b.m3u8').waitFor();
+      await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+      await page.getByText('נשמר', { exact: true }).waitFor();
+      assert.deepEqual(world.saves[0][0].sources, [
+        'https://stream.example/b.m3u8',
+        'https://stream.example/new.m3u8',
+      ]);
+      await close();
+    },
+    'admin, phone: Back closes a channel and a screen before it leaves, and the list keeps its place':
+      async (name) => {
+        const { page, close } = await visit(name, { account: ACCOUNT });
+        await page.setViewportSize({ width: 390, height: 300 });
+        await page.goto(url);
+        await page.evaluate(() => (window.location.hash = '#/admin'));
+        await openTab(page, 'ערוצים');
+        const last = page.getByRole('main').getByRole('listitem').last().getByRole('button');
+        await last.scrollIntoViewIfNeeded();
+        await page.evaluate(() => window.scrollBy(0, 30));
+        await last.click({ trial: true });
+        const scrolled = await page.evaluate(() => window.scrollY);
+        assert.ok(scrolled > 0);
+        await last.click();
+        await nameField(page).waitFor();
+        assert.equal(await adminNav(page).count(), 0, 'the channel has the screen to itself');
+        await page.goBack();
+        await nameField(page).waitFor({ state: 'detached' });
+        await page.getByRole('heading', { name: 'ערוצים' }).waitFor();
+        assert.equal(await page.evaluate(() => window.scrollY), scrolled);
+        await openTab(page, 'עוד');
+        await page.getByRole('main').getByRole('button', { name: 'יומן פעולות' }).click();
+        await page.getByRole('heading', { name: 'יומן פעולות' }).waitFor();
+        await page.getByRole('button', { name: 'חזרה', exact: true }).click();
+        await page.getByRole('heading', { name: 'עוד' }).waitFor();
+        await page.goBack();
+        await adminNav(page).waitFor({ state: 'detached' });
+        assert.equal(new URL(page.url()).hash, '');
+        await close();
+      },
+    'admin: channels are put in order, and a new one starts from a link': async (name) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT });
+      await page.goto(`${url}#/admin`);
+      await openTab(page, 'ערוצים');
+      await page.getByRole('button', { name: 'סידור' }).click();
+      await page
+        .getByRole('button', { name: /הזזה למטה/ })
+        .first()
+        .click();
+      await openTab(page, 'הוספה');
+      await page
+        .getByRole('textbox', { name: 'קישור לשידור' })
+        .fill('https://stream.example/n.m3u8');
+      await page.getByRole('button', { name: 'ערוץ חדש', exact: true }).click();
+      await nameField(page).fill('ערוץ נוסף');
+      await page.getByLabel('תווית קצרה').fill('נוסף');
+      await page.getByLabel(/^מזהה/).fill('extra');
+      await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+      await page.getByText('נשמר', { exact: true }).waitFor();
+      assert.deepEqual(
+        world.saves[0].map(({ id }) => id),
+        ['extra', 'two', 'one', ...CHANNELS.slice(2).map(({ id }) => id)],
+      );
+      await page.getByRole('button', { name: 'מחיקת הערוץ' }).click();
+      await page.getByRole('button', { name: 'למחוק את הערוץ? לחצו שוב' }).click();
+      await nameField(page).waitFor({ state: 'detached' });
+      await page.getByText('שינוי אחד שלא נשמר').waitFor();
       await close();
     },
     'admin: a save that works clears the error before it': async (name) => {
       const { page, world, close } = await visit(name, { account: ACCOUNT }, { saveStatus: 500 });
       await page.goto(`${url}#/admin`);
-      await page.locator('ul li button[aria-expanded]').first().click();
-      await page.locator('ul li input').first().fill('שם אחד');
+      await editChannel(page);
+      await nameField(page).fill('שם אחד');
       const save = page.getByRole('button', { name: 'שמירה' });
       await save.click();
       await page.getByRole('alert').waitFor();
@@ -523,8 +641,8 @@ async function main() {
         savedAt: '2026-12-02T00:00:00.000Z',
       };
       const editThenConflict = async (text) => {
-        await page.locator('ul li button[aria-expanded]').first().click();
-        await page.locator('ul li input').first().fill(text);
+        await editChannel(page);
+        await nameField(page).fill(text);
         world.saveStatus = 409;
         world.list = elsewhere;
         await page.getByRole('button', { name: 'שמירה', exact: true }).click();
@@ -534,7 +652,7 @@ async function main() {
       await editThenConflict('שם אחד');
       assert.equal(world.bases[0], SAVED_AT);
       // The edit is still there, and can be saved over the other one, knowingly.
-      assert.equal(await page.locator('ul li input').first().inputValue(), 'שם אחד');
+      assert.equal(await nameField(page).inputValue(), 'שם אחד');
       world.saveStatus = null;
       await page.getByRole('button', { name: 'שמירת שלי במקומה' }).click();
       await page.getByRole('button', { name: 'לחצו שוב' }).click();
@@ -542,11 +660,10 @@ async function main() {
       assert.equal(world.bases[1], undefined);
 
       // Or dropped for the newer list.
-      await page.locator('ul li button[aria-expanded]').first().click();
       await editThenConflict('שם אחר');
       await page.getByRole('button', { name: 'טעינת הרשימה החדשה' }).click();
       await page.getByRole('button', { name: 'לחצו שוב' }).click();
-      await page.getByText('ממקום אחר').first().waitFor();
+      await page.getByRole('main').getByText('ממקום אחר').first().waitFor();
       assert.equal(await page.getByRole('alert').count(), 0);
       await close();
     },
@@ -580,7 +697,7 @@ async function main() {
       const history = await page.evaluate(() => window.history.length);
       await page.getByRole('button', { name: 'החשבון' }).click();
       await page.getByRole('button', { name: 'מסך אדמין' }).click();
-      const heading = page.getByRole('heading', { name: 'מסך אדמין' });
+      const heading = adminNav(page);
       await heading.waitFor();
       assert.equal(new URL(page.url()).hash, '#/admin');
       assert.equal(await page.locator('aside nav').isVisible(), false, 'the site is out of sight');
@@ -599,10 +716,11 @@ async function main() {
       );
       assert.equal(await isPaused(page), true);
       // Another channel's name is changed, and a message put up.
-      await page.locator('ul li button[aria-expanded]').nth(1).click();
-      await page.locator('ul li input').first().fill('שם חדש');
+      await editChannel(page, 1);
+      await nameField(page).fill('שם חדש');
       await page.getByRole('button', { name: 'שמירה', exact: true }).click();
       await page.getByText('נשמר', { exact: true }).waitFor();
+      await openTab(page, 'הודעה למבקרים');
       await page.getByLabel('בעברית', { exact: true }).fill('הלילה תחזוקה');
       await page.getByRole('button', { name: 'הצגה באתר' }).click();
       await page.getByText('מוצגת באתר עד').waitFor();
@@ -630,7 +748,8 @@ async function main() {
       await heading.waitFor({ state: 'detached' });
       assert.equal(await page.locator('dialog[open]').count(), 0);
       assert.equal(await isPaused(page), true);
-      assert.equal(await page.evaluate(() => window.history.length), history + 1);
+      // The area itself and the channel opened in it; the way back undid both at once.
+      assert.equal(await page.evaluate(() => window.history.length), history + 2);
       await close();
     },
     'picture in picture goes on over the admin area, and is silent once closed': async (name) => {
@@ -645,7 +764,7 @@ async function main() {
         });
       });
       await page.evaluate(() => (window.location.hash = '#/admin'));
-      await page.getByRole('heading', { name: 'מסך אדמין' }).waitFor();
+      await adminNav(page).waitFor();
       const at = await page.evaluate(() => document.querySelector('video').currentTime);
       await page.waitForFunction((t) => document.querySelector('video').currentTime > t, at);
       assert.equal(await page.evaluate(() => window.__stops), 0);
@@ -675,11 +794,11 @@ async function main() {
       const unsaved = () =>
         page.evaluate(() => sessionStorage.getItem('live-video:unsaved-channels'));
       await page.goto(`${url}#/admin`);
-      await page.locator('ul li button[aria-expanded]').first().click();
-      await page.locator('ul li input').first().fill('שם אחד');
+      await editChannel(page);
+      await nameField(page).fill('שם אחד');
       await page.getByRole('button', { name: 'שמירה', exact: true }).click();
       await page.getByRole('link', { name: 'חזרה לאתר' }).click();
-      await page.getByRole('heading', { name: 'מסך אדמין' }).waitFor({ state: 'detached' });
+      await adminNav(page).waitFor({ state: 'detached' });
       assert.notEqual(await unsaved(), null, 'kept until the server has it');
       beforeSave.open();
       await page.waitForFunction(
@@ -715,6 +834,7 @@ async function main() {
       const { page, world, close } = await visit(name, { account: ACCOUNT });
       const bar = page.getByRole('complementary', { name: 'הודעה מהאתר' });
       await page.goto(`${url}#/admin`);
+      await openTab(page, 'הודעה למבקרים');
       await page.getByLabel('בעברית', { exact: true }).fill('הלילה <b>תחזוקה</b>');
       await page.getByRole('button', { name: 'הצגה באתר' }).click();
       await page.getByText('מוצגת באתר עד').waitFor();
@@ -728,6 +848,7 @@ async function main() {
       await page.waitForLoadState('networkidle');
       assert.equal(await bar.count(), 0, 'stays closed on this device');
       await page.goto(`${url}#/admin`);
+      await openTab(page, 'הודעה למבקרים');
       await page.getByRole('button', { name: 'הסרת ההודעה' }).click();
       await page.getByRole('button', { name: 'להסיר? לחצו שוב' }).click();
       await page.getByRole('button', { name: 'הצגה באתר' }).waitFor();
@@ -757,7 +878,7 @@ async function main() {
       assert.deepEqual([...new Set(sent)], ['/me'], 'no error report');
       isBlocked = false;
       await page.getByRole('button', { name: 'טעינה מחדש' }).click();
-      await page.getByRole('heading', { name: 'מסך אדמין' }).waitFor();
+      await adminNav(page).waitFor();
       isBlocked = true;
       await page.reload();
       await page.getByRole('button', { name: 'לדף הראשי' }).click();
@@ -770,8 +891,8 @@ async function main() {
     'admin: edits survive a session that ends': async (name) => {
       const { page, world, close } = await visit(name, { account: ACCOUNT }, { saveStatus: 401 });
       await page.goto(`${url}#/admin`);
-      await page.locator('ul li button[aria-expanded]').first().click();
-      await page.locator('ul li input').first().fill('שם אחד');
+      await editChannel(page);
+      await nameField(page).fill('שם אחד');
       await page.getByRole('button', { name: 'שמירה', exact: true }).click();
       await page.getByText('השינויים שלא נשמרו מחכים').waitFor();
       world.saveStatus = null;
@@ -787,8 +908,9 @@ async function main() {
       assert.equal(world.saves.at(-1)[0].name, 'שם אחד');
       assert.equal(world.bases.at(-1), SAVED_AT);
       await page.reload();
-      await page.getByText('שם אחד').first().waitFor();
-      assert.equal(await page.getByText('שלא נשמרו').count(), 0, 'nothing waits once saved');
+      await openTab(page, 'ערוצים');
+      await page.getByRole('main').getByText('שם אחד').first().waitFor();
+      assert.equal(await page.getByText('שלא נשמר').count(), 0, 'nothing waits once saved');
       await close();
     },
   };

@@ -17,20 +17,17 @@ export function SystemPanel({ token }: { token: string }) {
   ];
 
   return (
-    <section className={styles.section}>
-      <h2 className={styles.subheading}>מצב המערכת</h2>
-      <div className={styles.howTo}>
-        <dl className={styles.facts}>
-          {facts.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {system === undefined && <p className={styles.muted}>טוען…</p>}
-        {system === null && <p className={styles.error}>מצב השרת לא נטען.</p>}
-      </div>
-    </section>
+    <div className={styles.card}>
+      <dl className={styles.facts}>
+        {facts.map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {system === undefined && <p className={styles.muted}>טוען…</p>}
+      {system === null && <p className={styles.error}>מצב השרת לא נטען.</p>}
+    </div>
   );
 }

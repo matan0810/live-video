@@ -1,0 +1,30 @@
+/* Floats over the end of the page (AdminShell), on every screen, so saving is never far. */
+.saveBar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);
+}
+
+.saveRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.saveText {
+  flex: 1;
+  min-width: 120px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.saveError {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+}

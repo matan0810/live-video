@@ -3,7 +3,7 @@ import { changesText } from './changesText';
 import { ConfirmButton } from './ConfirmButton';
 import type { SaveState } from './useChannelDrafts';
 import buttons from './Admin.module.css';
-import styles from './ChannelEditor.module.css';
+import styles from './SaveBar.module.css';
 
 const SAVED_SHOWN_MS = 3000;
 
@@ -51,7 +51,7 @@ export function SaveBar({ saveState, changes, error, onSave, onDiscard }: SaveBa
         <span className={styles.saveText}>
           {saveState === 'saving' && 'שומר…'}
           {saveState === 'saved' && isSavedShown && 'נשמר'}
-          {hasChanges && `${changesText(changes)} שלא נשמרו`}
+          {hasChanges && `${changesText(changes)} ${changes === 1 ? 'שלא נשמר' : 'שלא נשמרו'}`}
         </span>
         {hasChanges && (
           <ConfirmButton

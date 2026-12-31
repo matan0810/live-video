@@ -1,6 +1,6 @@
 import { changesText } from './changesText';
 import { ConfirmButton } from './ConfirmButton';
-import styles from './ChannelEditor.module.css';
+import styles from './SaveBar.module.css';
 
 interface ConflictBarProps {
   changes: number;

@@ -69,9 +69,7 @@ export function LinkFinder({ token, onCreateChannel }: LinkFinderProps) {
     <section className={styles.section}>
       <h2 className={styles.subheading}>חילוץ קישור מאתר</h2>
       <p className={styles.muted}>
-        הדביקו כתובת של דף שידור חי. אחפש קישורי m3u8 בקוד הדף ובנגן שמוטמע בו. אם לא נמצא, אפתח את
-        הדף בדפדפן אמיתי בענן, אפעיל את הנגן ואתעד איזה קישור הוא מבקש. ואם גם זה לא עובד, אחפש
-        במאגר הקהילתי לפי כתובת האתר. כל קישור נבדק אוטומטית.
+        הדביקו כתובת של דף שידור חי. הקישור לשידור יימצא וייבדק לבד, לרוב תוך שניות.
       </p>
       <form className={styles.searchForm} onSubmit={(event) => void handleSubmit(event)}>
         <input

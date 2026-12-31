@@ -7,7 +7,7 @@ import styles from './Admin.module.css';
 type SearchState = 'idle' | 'loading' | 'failed' | 'done';
 
 /** Finds replacement links for a channel in the public iptv-org directory. */
-export function StreamSearch() {
+export function StreamSearch({ onCreateChannel }: { onCreateChannel: (url: string) => void }) {
   const [query, setQuery] = useState('');
   const [directory, setDirectory] = useState<DirectoryStream[] | null>(null);
   const [matches, setMatches] = useState<DirectoryStream[]>([]);
@@ -30,7 +30,7 @@ export function StreamSearch() {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.subheading}>חיפוש קישור חלופי</h2>
+      <h2 className={styles.subheading}>חיפוש לפי שם</h2>
       <p className={styles.muted}>
         חיפוש במאגר הקהילתי iptv-org לפי שם הערוץ באנגלית. בדקו קישור לפני שמעתיקים אותו לערוץ.
       </p>
@@ -86,6 +86,13 @@ export function StreamSearch() {
                 }
               >
                 העתקה
+              </button>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => onCreateChannel(stream.url)}
+              >
+                ערוץ חדש מהקישור
               </button>
             </div>
           </li>

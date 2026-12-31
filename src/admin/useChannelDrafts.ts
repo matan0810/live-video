@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Report } from '../../shared/reports';
-import { ApiError, fetchSavedList, fetchReports, saveChannels } from '../api/client';
+import { ApiError, deleteReport, fetchSavedList, fetchReports, saveChannels } from '../api/client';
 import { countChanges, draftsToChannels, toDraft, type DraftChannel } from './drafts';
 import { keepUnsavedDrafts, readUnsavedDrafts } from './unsavedDrafts';
 
@@ -59,6 +59,14 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
   const clearError = () => {
     setError(null);
     setHasConflict(false);
+  };
+
+  const handleHandled = (handled: readonly Report[]) => {
+    // One after another: each answer is the list without that one.
+    const run = async () => {
+      for (const { id } of handled) setReports(await deleteReport(token, id));
+    };
+    run().catch(handleFailure);
   };
 
   const handleChange = (next: DraftChannel[]) => {
@@ -143,16 +151,15 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
   return {
     drafts,
     reports,
-    setReports,
     saveState,
     error,
     changes,
     hasConflict,
     handleChange,
+    handleHandled,
     handleSave: () => void save(saved?.base),
     handleSaveOver: () => void save(undefined),
     handleLoadNewer: () => void loadNewer(),
     handleDiscard,
-    handleFailure,
   };
 }

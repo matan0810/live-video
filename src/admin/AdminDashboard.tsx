@@ -1,26 +1,24 @@
-import { AccountMenu } from '../account/AccountMenu';
-import { deleteReport } from '../api/client';
-import { BackIcon } from '../components/icons';
-import { BackToSite } from './BackToSite';
-import { ChannelEditor } from './ChannelEditor';
-import { ConflictBar } from './ConflictBar';
-import { createEmptyDraft, withPrimarySource } from './drafts';
+import { useEffect, useRef, useState } from 'react';
 import type { BookmarkletPayload } from './bookmarklet';
-import { BookmarkletPanel } from './BookmarkletPanel';
-import { IncomingLinks } from './IncomingLinks';
-import { LinkFinder } from './LinkFinder';
-import { LogPanel } from './LogPanel';
-import { MessagePanel } from './MessagePanel';
-import { ReportsPanel } from './ReportsPanel';
+import { AddScreen } from './AddScreen';
+import { AdminHeader } from './AdminHeader';
+import { AdminNav } from './AdminNav';
+import { enterScreen, openChannel, openScreen, stepBack, type Screen } from './adminPlace';
+import { AttentionScreen } from './AttentionScreen';
+import { sortByAttention } from './attention';
+import { ChannelEditor } from './ChannelEditor';
+import { ChannelsScreen } from './ChannelsScreen';
+import { CheckAllButton } from './CheckAllButton';
+import { ConflictBar } from './ConflictBar';
+import { createEmptyDraft, type DraftChannel } from './drafts';
+import { MoreScreens } from './MoreScreens';
 import { SaveBar } from './SaveBar';
-import { StatusBoard } from './StatusBoard';
-import { SystemPanel } from './SystemPanel';
-import { UsesPanel } from './UsesPanel';
+import { useAdminPlace } from './useAdminPlace';
 import { useChannelDrafts } from './useChannelDrafts';
 import { useLinkStatus } from './useLinkStatus';
 import { useStreamChecks } from './useStreamChecks';
-import { StreamSearch } from './StreamSearch';
 import styles from './Admin.module.css';
+import shell from './AdminShell.module.css';
 
 interface AdminDashboardProps {
   token: string;
@@ -36,103 +34,147 @@ export function AdminDashboard({
   incoming,
   onDismissIncoming,
 }: AdminDashboardProps) {
-  const {
-    drafts,
-    reports,
-    setReports,
-    saveState,
-    error,
-    changes,
-    hasConflict,
-    handleChange,
-    handleSave,
-    handleSaveOver,
-    handleLoadNewer,
-    handleDiscard,
-    handleFailure,
-  } = useChannelDrafts(token, onSignOut);
-  const linkStatus = useLinkStatus(token);
-  // Shared: the board and the list show the same checks.
+  const list = useChannelDrafts(token, onSignOut);
+  const drafts = list.drafts ?? [];
+  const daily = useLinkStatus(token);
   const { results: checks, check } = useStreamChecks();
+  const place = useAdminPlace();
+  const screen = place.screen ?? (incoming ? 'add' : 'attention');
+  const [isSorting, setIsSorting] = useState(false);
+  /** The channel opened to have its link replaced, rather than looked at. */
+  const [replacing, setReplacing] = useState<string | null>(null);
+  const opened = drafts.find((draft) => draft.key === place.channel);
+  const attention = sortByAttention(drafts, list.reports, daily, checks);
 
-  const handleDismiss = (reportId: string) => {
-    deleteReport(token, reportId).then(setReports).catch(handleFailure);
+  // Closing a channel goes on from what opened it.
+  const opener = useRef<Element | null>(null);
+  const isEditing = opened !== undefined;
+  useEffect(() => {
+    if (!isEditing && opener.current instanceof HTMLElement) {
+      opener.current.focus({ preventScroll: true });
+    }
+  }, [isEditing]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen]);
+
+  const edit = (key: string, isReplacing = false) => {
+    opener.current = document.activeElement;
+    setReplacing(isReplacing ? key : null);
+    openChannel(place, key, screen);
   };
+  const change = (updated: DraftChannel) =>
+    list.handleChange(drafts.map((draft) => (draft.key === updated.key ? updated : draft)));
+  const create = (url = '', name = '') => {
+    const created = createEmptyDraft(url, name);
+    list.handleChange([created, ...drafts]);
+    if (url) check([url]);
+    edit(created.key);
+  };
+  const open = (next: Screen) => openScreen(place, next);
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.title}>
-          <BackToSite className={styles.back}>
-            <BackIcon />
-          </BackToSite>
-          <h1 className={styles.heading}>מסך אדמין</h1>
+    <div className={shell.shell} data-editing={isEditing}>
+      <AdminNav
+        screen={screen}
+        depth={place.depth}
+        urgent={attention.urgent.length}
+        onOpen={open}
+      />
+      <main className={shell.main}>
+        <div className={shell.screen}>
+          <AdminHeader screen={screen} place={place}>
+            {screen === 'attention' && (
+              <CheckAllButton drafts={drafts} checks={checks} onCheck={check} />
+            )}
+            {screen === 'channels' && (
+              <button
+                type="button"
+                className={styles.secondary}
+                aria-pressed={isSorting}
+                onClick={() => setIsSorting(!isSorting)}
+              >
+                {isSorting ? 'סיום סידור' : 'סידור'}
+              </button>
+            )}
+          </AdminHeader>
+          {list.drafts === null ? (
+            <p className={styles.muted}>{list.error ?? 'טוען…'}</p>
+          ) : (
+            <>
+              {/* These three stay as they were left: a search, links that were found. */}
+              <div hidden={screen !== 'attention'}>
+                <AttentionScreen
+                  attention={attention}
+                  daily={daily}
+                  checks={checks}
+                  openKey={place.channel}
+                  onOpen={edit}
+                  onCheck={check}
+                  onChange={change}
+                  onHandled={list.handleHandled}
+                />
+              </div>
+              <div hidden={screen !== 'channels'}>
+                <ChannelsScreen
+                  drafts={list.drafts}
+                  daily={daily}
+                  checks={checks}
+                  openKey={place.channel}
+                  isSorting={isSorting}
+                  onOpen={edit}
+                  onChange={list.handleChange}
+                />
+              </div>
+              <div hidden={screen !== 'add'}>
+                <AddScreen
+                  token={token}
+                  incoming={incoming}
+                  onDismissIncoming={onDismissIncoming}
+                  onCreate={create}
+                />
+              </div>
+            </>
+          )}
+          <MoreScreens screen={screen} token={token} onOpen={(next) => enterScreen(place, next)} />
         </div>
-        <AccountMenu />
-      </header>
-
-      {drafts === null ? (
-        <p className={styles.muted}>{error ?? 'טוען…'}</p>
-      ) : (
-        <>
-          {incoming && (
-            <IncomingLinks
-              payload={incoming}
-              onDismiss={onDismissIncoming}
-              onCreateChannel={(url, name) => {
-                handleChange([createEmptyDraft(url, name), ...drafts]);
-                onDismissIncoming();
-              }}
+        {opened && (
+          <ChannelEditor
+            key={opened.key}
+            draft={opened}
+            daily={daily}
+            checks={checks}
+            startsReplacing={replacing === opened.key}
+            onChange={change}
+            onCheck={check}
+            onRemove={() => {
+              list.handleChange(drafts.filter(({ key }) => key !== opened.key));
+              stepBack(place);
+            }}
+            onClose={() => stepBack(place)}
+          />
+        )}
+      </main>
+      {list.drafts && (
+        <div className={shell.bottom} role="region" aria-label="שמירה">
+          {list.hasConflict ? (
+            <ConflictBar
+              error={list.error}
+              changes={list.changes}
+              onLoadNewer={list.handleLoadNewer}
+              onSaveOver={list.handleSaveOver}
+            />
+          ) : (
+            <SaveBar
+              saveState={list.saveState}
+              changes={list.changes}
+              error={list.error}
+              onSave={list.handleSave}
+              onDiscard={list.handleDiscard}
             />
           )}
-          <StatusBoard status={linkStatus} drafts={drafts} checks={checks} onCheck={check} />
-          <ReportsPanel
-            reports={reports}
-            hasChannel={(channelId) => drafts.some((draft) => draft.id === channelId)}
-            onUseSuggestion={(channelId, url) =>
-              handleChange(withPrimarySource(drafts, channelId, url))
-            }
-            onDismiss={handleDismiss}
-          />
-          <ChannelEditor
-            drafts={drafts}
-            linkStatus={linkStatus}
-            checks={checks}
-            onCheck={check}
-            onChange={handleChange}
-          >
-            {hasConflict ? (
-              <ConflictBar
-                error={error}
-                changes={changes}
-                onLoadNewer={handleLoadNewer}
-                onSaveOver={handleSaveOver}
-              />
-            ) : (
-              <SaveBar
-                saveState={saveState}
-                changes={changes}
-                error={error}
-                onSave={handleSave}
-                onDiscard={handleDiscard}
-              />
-            )}
-          </ChannelEditor>
-          <LinkFinder
-            token={token}
-            onCreateChannel={(url) => {
-              handleChange([createEmptyDraft(url), ...drafts]);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-          <BookmarkletPanel />
-          <StreamSearch />
-          <MessagePanel token={token} />
-          <UsesPanel token={token} />
-          <SystemPanel token={token} />
-          <LogPanel token={token} />
-        </>
+        </div>
       )}
-    </main>
+    </div>
   );
 }

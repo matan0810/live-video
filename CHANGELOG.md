@@ -8,7 +8,10 @@ breaking changes are major.
 ## [Unreleased]
 
 ### Changed
-- For the admin: "בדיקת כל הערוצים" moved to "מצב הערוצים", and what it finds now updates the board as well as the list.
+- For the admin: the admin area is in tabs. It opens on what needs attention, a card per channel with its problem, its reports and the buttons that settle them; the channels, adding one and the rest each have a screen.
+- For the admin: a channel opens on a screen of its own, or beside the list on a computer, with a card for each link to play, replace, check, make first or remove.
+- For the admin: "בדיקת הכל" checks every channel from this browser, and what it finds shows everywhere.
+- For the admin: the order of the channels is changed under "סידור", past the next channel of the same group.
 
 ### Fixed
 - The daily check no longer reports Reshet 13 as broken when it is only refused outside Israel.

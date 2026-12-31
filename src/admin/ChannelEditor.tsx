@@ -1,105 +1,108 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import type { LinkStatus } from '../../shared/linkStatus';
-import { ChannelEditorRow } from './ChannelEditorRow';
-import { ChannelFilters } from './ChannelFilters';
-import { healthOf, isProblem } from './channelHealth';
-import { filterDrafts, type ChannelFilter } from './channelFilter';
-import { createEmptyDraft, draftSources, moveDraft, type DraftChannel } from './drafts';
+import { useEffect, useRef } from 'react';
+import { CHANNEL_GROUPS } from '../channels';
+import { IconButton } from '../components/IconButton';
+import { BackIcon, CloseIcon } from '../components/icons';
+import type { DailyCheck } from './channelHealth';
+import { ChannelLinks } from './ChannelLinks';
+import { ChannelMoreDetails } from './ChannelMoreDetails';
+import { ConfirmButton } from './ConfirmButton';
+import type { DraftChannel } from './drafts';
+import { groupLabel } from './groupLabel';
 import type { StreamCheckState } from './useStreamChecks';
 import styles from './Admin.module.css';
+import shell from './AdminShell.module.css';
 import layout from './ChannelEditor.module.css';
 
 interface ChannelEditorProps {
-  drafts: readonly DraftChannel[];
-  /** The daily link check, which gives each channel's state until a check is run here. */
-  linkStatus: LinkStatus | null | undefined | 'unavailable';
+  draft: DraftChannel;
+  daily: DailyCheck;
   checks: ReadonlyMap<string, StreamCheckState>;
+  startsReplacing: boolean;
+  onChange: (draft: DraftChannel) => void;
   onCheck: (urls: readonly string[]) => void;
-  onChange: (drafts: DraftChannel[]) => void;
-  /** The bar that stays at the bottom while the list is on the screen. */
-  children: ReactNode;
+  onRemove: () => void;
+  onClose: () => void;
 }
 
-const SHOW_ALL: ChannelFilter = { query: '', kind: 'all' };
-
+/** One channel: a screen of its own on a phone, beside the list on a wide screen. */
 export function ChannelEditor({
-  drafts,
-  linkStatus,
+  draft,
+  daily,
   checks,
-  onCheck,
+  startsReplacing,
   onChange,
-  children,
+  onCheck,
+  onRemove,
+  onClose,
 }: ChannelEditorProps) {
-  const [filter, setFilter] = useState<ChannelFilter>(SHOW_ALL);
-  // One channel open at a time: the list stays short, and so does the thumb's way.
-  const [openKey, setOpenKey] = useState<string | null>(null);
-
-  const healthByKey = useMemo(
-    () => new Map(drafts.map((draft) => [draft.key, healthOf(draft, linkStatus, checks)])),
-    [drafts, linkStatus, checks],
-  );
-  const isBroken = (draft: DraftChannel) => {
-    const health = healthByKey.get(draft.key);
-    return health !== undefined && isProblem(health);
-  };
-  const shown = filterDrafts(drafts, filter, isBroken);
-  const problems = drafts.filter(isBroken).length;
-  const isFiltered = filter.query.trim() !== '' || filter.kind !== 'all';
-
-  const replace = (updated: DraftChannel) =>
-    onChange(drafts.map((draft) => (draft.key === updated.key ? updated : draft)));
-
-  const addChannel = () => {
-    const created = createEmptyDraft();
-    setFilter(SHOW_ALL);
-    setOpenKey(created.key);
-    onChange([created, ...drafts]);
-  };
+  const update = (changes: Partial<DraftChannel>) => onChange({ ...draft, ...changes });
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // What was pressed is out of sight on a phone: go on from here. A field that is ready keeps it.
+  useEffect(() => {
+    if (!startsReplacing) titleRef.current?.focus();
+  }, [startsReplacing]);
 
   return (
-    <section className={styles.section}>
-      <div className={styles.sectionHeader}>
-        <h2 className={styles.subheading}>
-          ערוצים ({isFiltered ? `${shown.length} מתוך ${drafts.length}` : drafts.length})
-        </h2>
-        <div className={styles.actions}>
-          <button type="button" className={styles.secondary} onClick={addChannel}>
-            הוספת ערוץ
-          </button>
-        </div>
+    <section className={layout.editor} aria-labelledby="editor-title">
+      <header className={shell.header}>
+        <button
+          type="button"
+          className={`${shell.back} ${shell.onPhone}`}
+          aria-label="חזרה לרשימה"
+          onClick={onClose}
+        >
+          <BackIcon />
+        </button>
+        <h1 id="editor-title" ref={titleRef} tabIndex={-1} className={shell.title}>
+          <bdi>{draft.name.trim() || 'ערוץ חדש'}</bdi>
+        </h1>
+        <IconButton label="סגירה" variant="ghost" className={shell.onWide} onClick={onClose}>
+          <CloseIcon />
+        </IconButton>
+      </header>
+
+      <ChannelLinks
+        draft={draft}
+        daily={daily}
+        checks={checks}
+        startsReplacing={startsReplacing}
+        onChange={onChange}
+        onCheck={onCheck}
+      />
+      <label className={styles.field}>
+        <span className={styles.label}>שם</span>
+        <input
+          className={styles.input}
+          value={draft.name}
+          onChange={(event) => update({ name: event.target.value })}
+        />
+      </label>
+      <label className={styles.field}>
+        <span className={styles.label}>קבוצה</span>
+        <select
+          className={styles.input}
+          value={draft.group}
+          onChange={(event) => {
+            const group = CHANNEL_GROUPS.find((known) => known === event.target.value);
+            if (group) update({ group });
+          }}
+        >
+          {CHANNEL_GROUPS.map((group) => (
+            <option key={group} value={group}>
+              {groupLabel(group)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ChannelMoreDetails draft={draft} onChange={update} />
+      <div className={styles.actions}>
+        <ConfirmButton
+          isDanger
+          label="מחיקת הערוץ"
+          confirmLabel="למחוק את הערוץ? לחצו שוב"
+          onConfirm={onRemove}
+        />
       </div>
-
-      <ChannelFilters filter={filter} problems={problems} onChange={setFilter} />
-
-      {shown.length === 0 && <p className={styles.muted}>לא נמצא ערוץ.</p>}
-
-      <ul className={layout.list}>
-        <li className={layout.head} aria-hidden="true">
-          <span>ערוץ</span>
-          <span>קבוצה</span>
-          <span>מצב</span>
-          <span>קישורים</span>
-          <span />
-        </li>
-        {shown.map((draft) => (
-          <ChannelEditorRow
-            key={draft.key}
-            draft={draft}
-            health={healthByKey.get(draft.key) ?? { tone: 'unknown', text: 'לא נבדק' }}
-            isOpen={openKey === draft.key}
-            checks={checks}
-            linkStatus={linkStatus}
-            canReorder={!isFiltered}
-            onToggle={() => setOpenKey(openKey === draft.key ? null : draft.key)}
-            onChange={replace}
-            onMove={(offset) => onChange(moveDraft(drafts, draft.key, offset))}
-            onRemove={() => onChange(drafts.filter(({ key }) => key !== draft.key))}
-            onCheck={() => onCheck(draftSources(draft))}
-          />
-        ))}
-      </ul>
-
-      {children}
     </section>
   );
 }

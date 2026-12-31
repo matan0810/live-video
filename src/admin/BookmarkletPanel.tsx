@@ -25,11 +25,9 @@ export function BookmarkletPanel() {
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.subheading}>כפתור סימנייה: הוספת ערוץ מכל אתר</h2>
+      <h2 className={styles.subheading}>סימנייה, לאתרים שהחילוץ לא מצליח בהם</h2>
       <p className={styles.muted}>
-        לאתרים שחוסמים את החילוץ האוטומטי. הכפתור רץ בדפדפן שלכם, בדף של הערוץ, וקורא איזה קישור
-        וידאו הדף כבר טען, בדיוק כמו לשונית Network בכלי המפתחים. הקישורים נפתחים כאן, בדף הניהול,
-        ושום דבר לא עובר דרך שרת.
+        לוחצים עליה בדף השידור של הערוץ, והקישורים שהדף טען נפתחים כאן. שום דבר לא עובר דרך שרת.
       </p>
       <details className={styles.howTo}>
         <summary>התקנה (פעם אחת)</summary>

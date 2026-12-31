@@ -383,17 +383,32 @@ are now. The site's keys rest meanwhile.
 - **Admins** are accounts whose code is in the repository's variable `ADMIN_USERS`. Only they get
   "מסך אדמין" in the account's menu. It is a shortcut: the Worker checks
   on every request. Another account at `#/admin` sees its own code, to give the owner.
-- **Editor**: a list with a line per channel (tile, name, group and how it is doing: a
-  dot from the check just run here, else the daily check if it saw these very links), with
-  search and type chips (all, TV, radio, problems). Pressing a line opens it, one at a time,
-  to name, group and links (one per line, first is primary, each checked from the owner's own
-  browser; a radio station's audio is checked by starting to play it, silently), each link
-  with how it is doing and, when broken, a "remove link" button (never for one that only
-  fails here, or is limited). On a wide screen the list is a table (channel, group, state,
-  links); on a phone each is one line. The rest (English
-  name, short label, id, language, logo and its preview, tags, moving) is under "עוד
-  פרטים"; moving is offered only while the whole list shows. Delete asks twice. The save
-  bar stays at the bottom while there is something to say.
+- **Screens**, one at a time, so that nothing is buried under the channels: needs attention (where
+  it opens), channels, add, and what is wanted now and then: the message, use, the system and the
+  log. On a phone the first three are tabs at the bottom and the rest are under "עוד", each with a
+  line on where it stands; from 960px all are at the side. A tab takes the place of the one
+  before it, while a channel or a screen under "עוד" is a step that the phone's Back undoes
+  (`src/admin/adminPlace.ts`). Search, found links and scrolling stay as they were left.
+- **Needs attention** (`src/admin/attention.ts`): one card per channel, the daily check's findings
+  and viewers' reports together, with the buttons that settle it there: replace the link, check,
+  "handled", make a suggested link the first, or tag "no sound" when that is all that is wrong.
+  The tab carries their number. Under them, in a quiet list, what is good to know and needs
+  nothing now: channels with no link, or that work with limits. The fine ones, and those not
+  checked, are a count. A daily check older than 36 hours is flagged.
+  "Check all" checks every link from this browser, eight at a time, so what refuses abroad is
+  checked from Israel. Its findings go on top of the daily ones, everywhere, until the page is
+  left; they are not saved and cannot tell sound or picture.
+- **Channels**: a line each (tile, name, group and how it is doing), with search and type chips
+  (all, TV, radio, problems). "סידור" shows the whole list with buttons that move a channel past
+  its neighbour in the same group, the order viewers see.
+- **A channel** has a screen of its own on a phone and stands beside the list on a wide one. Each
+  link is a card, the first being the one viewers get: how it is doing, play it here, replace,
+  check, make first, remove. A new link is checked at once, from the admin's own browser (a radio
+  station's audio by starting to play it, silently), and counts as soon as its field is left.
+  Then name and group; the rest (English name, short label, id, language, logo and its preview,
+  tags) is under "עוד פרטים", open for a new channel, which needs some of it. Delete asks twice.
+- **Add**: a link at hand first, then the ways to find one (below).
+- **Save bar**: at the bottom of every screen while there is something to say.
 - **Unsaved changes.** The save button counts them ("שמירת 3 שינויים"; an edit put back
   counts for nothing). "ביטול שינויים" goes back to the list as last loaded or saved, and
   asks twice (the second press within five seconds) so one stray tap loses nothing.
@@ -414,30 +429,20 @@ are now. The site's keys rest meanwhile.
   on their device; a new message shows again. Never over the picture, and not in TV mode, where
   nothing could close it. Plain text: no links. Visitors may get a change up to a minute late,
   and an open page asks again when the viewer comes back to it.
-- **Use of the site**, opened by a press: on how many devices each thing in `USES`
+- **Use of the site**: on how many devices each thing in `USES`
   (`shared/usage.ts`) happened, over a week and a month. A device tells each thing once a day, so
   one that came on three days is three. What is counted is a closed list the owner decides, and
   never says which channel. Not counted: admins, browsers that ask not to be followed (Do Not
   Track, Global Privacy Control), and devices that cannot remember they were counted.
-- **State of the system**, always open: the versions of the site and of the server with when each
+- **State of the system**: the versions of the site and of the server with when each
   was published (the server goes out only when it changes, so its version may be the older one),
   how much of the free database is used, and how many requests failed through the server's own
   fault. Whatever is not known says so.
-- **Log**, at the bottom, opened by a press: what was done here and when, newest first, the last
+- **Log**: what was done here and when, newest first, the last
   100 lines. A save gives a line for each channel it added, changed or removed and one for a new
   order; one that touches more than 30 is a single line with their number. Who did it is not
   recorded (SECURITY.md).
-- **Channel status**, at the top: the latest daily link check. How many channels stand where
-  is plain words, not buttons ("3 בלי קישור · 2 עובדים, עם הגבלות · 86 תקינים"); pressing one
-  shows or hides its channels. What needs a look starts open (not working, not watchable, a
-  broken link, no link, works with limits), each channel a row with its logo, its name and one
-  line on what is wrong, opening to its links; the fine channels, and those that cannot be
-  checked from abroad, stay a count. A run older than 36 hours is flagged, since the check
-  should run daily.
-  "Check all channels" there checks every link from this browser, eight at a time, so what
-  refuses abroad is checked from Israel. Its findings go on top of the daily ones, in the board
-  and in the list, until the page is left; they are not saved and cannot tell sound or picture.
-- **Status colours**, the same in the status board and the channel list, with a legend:
+- **Status colours**, the same on every screen, always beside the words that say it:
   green works, amber works with something to know (a backup broken, no sound, a poor picture,
   HEVC only), red does not work or has no link, grey not checked. A channel's own tags
   count: no sound, if tagged, is a limit, not a failure; a poor picture is a limit always.
@@ -454,7 +459,7 @@ are now. The site's keys rest meanwhile.
   counts as working when it answers with an audio type (its headers alone are read). Kan's
   hosts refuse anyone abroad and are listed as not checkable. Channels with no link are
   listed apart. Reshet 13's host answers 403 abroad and is listed as not checkable for that answer
-  alone. Each run is also saved to the Worker for the admin's status board, the only
+  alone. Each run is also saved to the Worker for the admin area, the only
   place that shows the links: the issue is public, so it names channels without their links.
 
 ## 8. Addresses

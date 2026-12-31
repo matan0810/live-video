@@ -1,0 +1,224 @@
+/* The admin area's frame. A phone: one screen at a time, tabs at the bottom, a channel over it
+   all. From 960px: tabs at the side, the screen, and the channel being edited beside it. */
+.shell {
+  --nav-height: calc(58px + env(safe-area-inset-bottom));
+  /* Room for the save bar, which floats over the end of the page. */
+  --save-room: 88px;
+}
+
+.main {
+  padding: 0 16px calc(var(--nav-height) + var(--save-room));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.back:hover {
+  background: var(--color-surface-hover);
+}
+
+/* The way back is toward the start of the line. */
+.back:dir(ltr) svg,
+.navTitle:dir(ltr) svg {
+  transform: scaleX(-1);
+}
+
+.up {
+  transform: rotate(180deg);
+}
+
+.nav {
+  position: fixed;
+  z-index: 5;
+  inset-block-end: 0;
+  inset-inline: 0;
+  display: flex;
+  height: var(--nav-height);
+  padding: 4px 6px env(safe-area-inset-bottom);
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.navTitle {
+  display: none;
+}
+
+.tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.tab[aria-current='page'] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.tabIcon {
+  display: grid;
+}
+
+.count {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: calc(50% + 6px);
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-fill);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.bottom {
+  position: fixed;
+  z-index: 11;
+  inset-block-end: var(--nav-height);
+  inset-inline: 0;
+}
+
+@media (max-width: 959px) {
+  .onWide.onWide {
+    display: none;
+  }
+
+  /* Under the channel, which covers them: out of reach, but keeping the place in the list. */
+  .shell[data-editing='true'] .screen,
+  .shell[data-editing='true'] .nav {
+    visibility: hidden;
+  }
+
+  .shell[data-editing='true'] .bottom {
+    inset-block-end: 0;
+    padding-block-end: env(safe-area-inset-bottom);
+    background: var(--color-surface-raised);
+  }
+}
+
+@media (min-width: 960px) {
+  .onPhone.onPhone {
+    display: none;
+  }
+
+  .shell {
+    --nav-width: 212px;
+
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-inline-start: var(--nav-width);
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 720px);
+    align-items: start;
+    gap: 24px;
+    padding: 8px 24px var(--save-room);
+  }
+
+  .shell[data-editing='true'] .main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Beside the page's own scrolling, in the room left for it at the start. */
+  .nav {
+    position: sticky;
+    inset-block: 0 auto;
+    inset-inline: auto;
+    float: inline-start;
+    flex-direction: column;
+    gap: 4px;
+    width: var(--nav-width);
+    height: 100dvh;
+    margin-inline-start: calc(-1 * var(--nav-width));
+    padding: 16px 12px;
+    border-block-start: none;
+    border-inline-end: 1px solid var(--color-border);
+  }
+
+  .navTitle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-block-end: 8px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: var(--color-text);
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .navTitle:hover,
+  .tab:hover,
+  .tab[aria-current='page'] {
+    background: var(--color-surface-hover);
+  }
+
+  .tab {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 0.9375rem;
+  }
+
+  .count {
+    position: static;
+    margin-inline-start: auto;
+  }
+
+  .bottom {
+    inset-block-end: 0;
+    inset-inline: max(var(--nav-width), calc(50vw - 660px + var(--nav-width)))
+      max(0px, calc(50vw - 660px));
+  }
+}

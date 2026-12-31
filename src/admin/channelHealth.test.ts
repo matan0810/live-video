@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LinkStatus, SourceResult } from '../../shared/linkStatus';
-import { healthOf, isProblem, linkStates } from './channelHealth';
+import { healthOf, isOnlySilent, isProblem, linkStates } from './channelHealth';
 import { toDraft } from './drafts';
 import type { StreamCheckState } from './useStreamChecks';
 import type { ChannelLimit } from '../../shared/channels/types';
@@ -38,7 +38,7 @@ describe('healthOf', () => {
     });
     expect(healthOf(draft([A]), daily(source(A, 'down')), none)).toEqual({
       tone: 'bad',
-      text: 'לא עובד',
+      text: 'לא עובד (HTTP 404)',
     });
   });
 
@@ -110,6 +110,16 @@ describe('healthOf', () => {
       );
     });
 
+    it('does not clear what the browser cannot see, such as no sound', () => {
+      const silent = daily(source(A, 'problems', ['no-audio']));
+      expect(healthOf(draft([A]), silent, new Map([[A, worked]]))).toEqual({
+        tone: 'bad',
+        text: 'אי אפשר לצפות: בלי קול',
+      });
+      const blocked = daily(source(A, 'problems', ['blocks-site']));
+      expect(healthOf(draft([A]), blocked, new Map([[A, worked]])).tone).toBe('good');
+    });
+
     it('is amber, not red, when it fails here but the daily check found the link fine', () => {
       const health = healthOf(draft([A]), daily(source(A, 'ok')), new Map([[A, failed]]));
       expect(health).toEqual({ tone: 'warn', text: 'נכשל בבדיקה כאן, תקין בבדיקה היומית' });
@@ -135,17 +145,17 @@ describe('linkStates', () => {
     const states = linkStates(draft([A, B]), daily(source(A, 'ok'), source(B, 'down')), none);
     expect(states.map((state) => [state.url, state.tone, state.text])).toEqual([
       [A, 'good', 'תקין'],
-      [B, 'bad', 'לא עובד'],
+      [B, 'bad', 'לא עובד (HTTP 404)'],
     ]);
   });
+});
 
-  it('says which links are broken, so they can be removed', () => {
-    const states = linkStates(draft([A, B]), daily(source(A, 'ok'), source(B, 'down')), none);
-    expect(states.map((state) => state.isBroken)).toEqual([false, true]);
-  });
-
-  it('does not call a limited or unchecked link broken', () => {
-    const states = linkStates(draft([A, B]), daily(source(A, 'limited', ['hevc-only'])), none);
-    expect(states.map((state) => state.isBroken)).toEqual([false, false]);
+describe('isOnlySilent', () => {
+  it('is for a channel whose tag would make it fine, not one that has it or is worse', () => {
+    const silent = daily(source(A, 'problems', ['no-audio', 'low-quality']));
+    expect(isOnlySilent(draft([A]), silent)).toBe(true);
+    expect(isOnlySilent(draft([A], ['no-sound']), silent)).toBe(false);
+    expect(isOnlySilent(draft([A]), daily(source(A, 'problems', ['recording'])))).toBe(false);
+    expect(isOnlySilent(draft([A]), daily(source(A, 'down')))).toBe(false);
   });
 });

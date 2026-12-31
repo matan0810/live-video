@@ -1,6 +1,5 @@
 import type { ChannelFilter, KindFilter } from './channelFilter';
-import { StatusLegend } from './StatusLegend';
-import styles from './ChannelEditor.module.css';
+import styles from './ChannelFilters.module.css';
 
 interface ChannelFiltersProps {
   filter: ChannelFilter;
@@ -41,7 +40,6 @@ export function ChannelFilters({ filter, problems, onChange }: ChannelFiltersPro
           </button>
         ))}
       </div>
-      <StatusLegend />
     </div>
   );
 }
