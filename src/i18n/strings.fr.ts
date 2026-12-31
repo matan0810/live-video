@@ -170,6 +170,8 @@ export const fr: Strings = {
   themes: { auto: 'Auto', light: 'Clair', dark: 'Sombre' },
   settingsListLayout: 'Liste des chaînes',
   listLayouts: { rows: 'Lignes', logos: 'Logos' },
+  settingsUnavailable: 'Chaînes indisponibles',
+  unavailableHint: 'Afficher aussi celles sans lien de diffusion',
   settingsResume: 'Reprendre où vous étiez',
   resumeHint: 'Combien de temps retenir l’endroit',
   resumeChoices: { off: 'Jamais', '1h': '1 h', '2h': '2 h', '12h': '12 h' },

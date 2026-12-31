@@ -54,7 +54,7 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
 
 Keys in each viewer's browser (`localStorage`), each parsed and checked when read back, never
 cast: `live-video:active-channel`, `:favorites`, `:custom-channels`, `:collapsed-sections`,
-`:language`, `:theme`, `:list-layout`, `:big-screen`, `:resume-age` (the setting), `:channel-list`, `:logo-tints`, `:resume`, `:multi-view`, `:counted` (which things this device already told today, to tell each once), `:closed-message` (the end time of the message the viewer closed), and `:account` when signed in. While at Google, also `:sign-in`: the browser's one-time secret and where to return to.
+`:language`, `:theme`, `:list-layout`, `:show-unavailable`, `:big-screen`, `:resume-age` (the setting), `:channel-list`, `:logo-tints`, `:resume`, `:multi-view`, `:counted` (which things this device already told today, to tell each once), `:closed-message` (the end time of the message the viewer closed), and `:account` when signed in. While at Google, also `:sign-in`: the browser's one-time secret and where to return to.
 In `sessionStorage`, so gone with the tab: `:unsaved-channels`, an admin's edits to the channel list until they are saved.
 
 ## What the public issues say

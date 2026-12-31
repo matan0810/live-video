@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { CatalogChannel, Channel } from './channels';
+import { shownChannels } from './channels/shownChannels';
 import { startPicks } from './channels/startPicks';
 import type { ChannelKind } from './channels/channelKinds';
 import { AppHeader } from './components/AppHeader';
@@ -36,18 +37,15 @@ export function App({ catalogChannels }: AppProps) {
   const { customChannels, addCustomChannel, removeCustomChannel } = useCustomChannels();
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const settings = useSettings();
-  const { isBigScreen } = settings;
+  const { isBigScreen, showsUnavailable } = settings;
   useCounted('visit', true);
   useCounted('big-screen', isBigScreen);
   const searchRef = useRef<HTMLInputElement>(null);
-  const lists = useChannelLists(
-    catalogChannels,
-    customChannels,
-    favoriteIds,
-    activeChannelId,
-    t,
-    language,
+  const shown = useMemo(
+    () => shownChannels(catalogChannels, showsUnavailable, activeChannelId),
+    [catalogChannels, showsUnavailable, activeChannelId],
   );
+  const lists = useChannelLists(shown, customChannels, favoriteIds, activeChannelId, t, language);
   const { orderedChannels, tab } = lists;
   const activeChannel = orderedChannels.find((channel) => channel.id === activeChannelId) ?? null;
   const maxTiles = useMediaQuery('(min-width: 600px)') ? MAX_CHANNELS_WIDE : MAX_CHANNELS_NARROW;

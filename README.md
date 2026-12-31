@@ -84,7 +84,7 @@ A channel looks like this:
 | `sources`  | https HLS (`.m3u8`) links in priority order: primary first, then backups; or a `mako:` path           |
 
 An important channel with no working link is not deleted: give it an empty `sources` list
-(or clear its links in the admin area). Viewers see it marked as unavailable, the daily
+(or clear its links in the admin area). Viewers see it, marked as unavailable, only if the settings ask for it. The daily
 check lists it apart without opening an issue, and it returns once a link is added.
 
 The list lives in the Worker's storage and is changed in the **admin area**: open `#/admin`,

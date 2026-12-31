@@ -7,6 +7,9 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Changed
+- Channels with no link are no longer listed. "Unavailable channels" in the settings brings them back.
+
 ## [2.28.0] - 2026-12-31
 
 ### Changed

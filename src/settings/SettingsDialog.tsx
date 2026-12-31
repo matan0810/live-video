@@ -54,6 +54,12 @@ export function SettingsDialog({ isOpen, onClose, settings }: SettingsDialogProp
           onChange={settings.onListLayout}
         />
         <SettingSwitch
+          label={t.settingsUnavailable}
+          hint={t.unavailableHint}
+          isOn={settings.showsUnavailable}
+          onChange={settings.onShowsUnavailable}
+        />
+        <SettingSwitch
           label={t.settingsBigScreen}
           hint={t.bigScreenHint}
           isOn={settings.isBigScreen}

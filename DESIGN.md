@@ -67,7 +67,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
 - **Settings.** A window of framed groups, a line for each setting, its name at the start and its
   control at the end: a switch for on or off, choices side by side for two or three, the device's
   own drop-down list for more. **Display:** language (each by its own name), look (auto, which
-  follows the device / light / dark), the channel list (rows / logos), TV mode. **Watching:** how
+  follows the device / light / dark), the channel list (rows / logos), unavailable channels (off), TV mode. **Watching:** how
   long a place in a broadcast is kept. **OnAir:** about and privacy. Last, small and grey, and only
   for whoever is signed in: "Delete account". Settings are kept on the device.
   About and privacy open over the settings, with an arrow back to them: the X (or the shade) closes
@@ -134,7 +134,9 @@ Quiet and made for watching: the video is the brightest thing on the page.
 - **Order within a section** is by importance, as the owner sets it in the list.
   Al Jazeera (English and Arabic) is at the bottom of its section by the owner's choice.
 - **Unavailable.** A channel is marked "unavailable" when it failed to play in this visit,
-  and from the start when it has no link at all.
+  and from the start when it has no link at all. Those with no link are not listed, unless the
+  setting "Unavailable channels" asks for them (off by default; the owner, 2026-12-31); a shared
+  link still opens one. A channel that only failed to play stays: it may be back in a moment.
 - **The viewer's own channel**, from the plus at the end of
   the tabs' line, which opens a form under the search: an https link
   (http is refused, since the browser would block it on an https page), an optional
@@ -149,8 +151,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
   "playing now"; under the player, beside the name, all of them. Never over the picture:
   it would hide the broadcast and collide with the channel bar. "Unavailable" wins over
   both. Today: Fox News (its official preview stream, which has no sound) and ABC News (HEVC only).
-- **Important channels are never deleted for lack of a link.** They stay listed with an
-  empty `sources` list (N12, Kan Educational, Sky News), so a link can be added in
+- **Important channels are never deleted for lack of a link.** They stay in the list the
+  owner edits, with an empty `sources` list (N12, Kan Educational, Sky News), so a link can be added in
   the admin area. A channel the owner no longer wants is removed (Walla, TRT World).
 
 ## 4. Where the channel list comes from

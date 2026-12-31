@@ -192,6 +192,8 @@ const he = {
   themes: { auto: 'אוטומטי', light: 'בהיר', dark: 'כהה' } satisfies Record<Theme, string>,
   settingsListLayout: 'רשימת הערוצים',
   listLayouts: { rows: 'שורות', logos: 'לוגואים' } satisfies Record<ListLayout, string>,
+  settingsUnavailable: 'ערוצים לא זמינים',
+  unavailableHint: 'להציג גם ערוצים שאין להם כרגע קישור',
   settingsResume: 'המשך מאיפה שעצרתם',
   resumeHint: 'כמה זמן לזכור את המקום',
   resumeChoices: {
@@ -445,6 +447,8 @@ const en: Strings = {
   themes: { auto: 'Auto', light: 'Light', dark: 'Dark' },
   settingsListLayout: 'Channel list',
   listLayouts: { rows: 'Rows', logos: 'Logos' },
+  settingsUnavailable: 'Unavailable channels',
+  unavailableHint: 'List those with no link right now too',
   settingsResume: 'Pick up where you stopped',
   resumeHint: 'How long your place is remembered',
   resumeChoices: { off: 'Off', '1h': '1 h', '2h': '2 h', '12h': '12 h' },

@@ -120,13 +120,28 @@ async function main() {
   await desktop.getByRole('button', { name: 'כאן 11 לא זמין כרגע' }).waitFor();
   step('desktop: unreachable channel shows the error state and is marked in the list');
 
-  // Kept on the list without a link: marked before anyone tries, and nothing to retry.
+  // A channel with no link is left out, until the settings ask for it.
+  const sky = desktop.getByRole('button', { name: 'Sky News לא זמין כרגע' });
+  assert.equal(await sky.count(), 0);
+  await openSettings(desktop);
+  await desktop.getByRole('switch', { name: 'ערוצים לא זמינים' }).click();
+  await desktop.keyboard.press('Escape');
+  await desktop.locator('dialog[open]').waitFor({ state: 'detached' });
+
+  // Then it is marked before anyone tries, with nothing to retry.
   await desktop.getByRole('button', { name: 'Sky News לא זמין כרגע' }).waitFor();
   await desktop.getByRole('button', { name: 'Sky News לא זמין כרגע' }).click();
   await desktop.getByRole('alert').getByText('אין כרגע קישור לשידור').waitFor();
   assert.equal(await desktop.getByRole('button', { name: 'נסה שוב עכשיו' }).count(), 0);
   await desktop.getByRole('button', { name: 'כאן 11 לא זמין כרגע' }).click();
-  step('desktop: a channel with no link is shown as unavailable, without retries');
+  step('desktop: a channel with no link is listed only when asked for, without retries');
+
+  // A shared link to one opens it all the same.
+  const linked = await open({ viewport: { width: 1280, height: 800 } }, 'link to no link');
+  await linked.goto(`${url}?ch=sky-news`);
+  await linked.getByRole('heading', { name: 'Sky News' }).waitFor();
+  await linked.context().close();
+  step('desktop: a shared link opens a channel that is not listed');
 
   // A channel that works only in part says so: briefly in the list, in full under the player.
   await desktop.getByRole('button', { name: 'Fox News ללא קול' }).click();
