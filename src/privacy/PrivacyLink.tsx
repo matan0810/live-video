@@ -10,13 +10,15 @@ interface PrivacyLinkProps {
   className?: string;
   /** After the word itself. */
   children?: ReactNode;
+  /** From the settings: closes them too. The text then has a way back to them. */
+  onCloseAll?: () => void;
 }
 
 /**
  * The way to the privacy page's text, in a window over what is open. It is a real link too: opened
  * in a new tab, it is the page itself.
  */
-export function PrivacyLink({ className = styles.link, children }: PrivacyLinkProps) {
+export function PrivacyLink({ className = styles.link, children, onCloseAll }: PrivacyLinkProps) {
   const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   return (
@@ -36,7 +38,14 @@ export function PrivacyLink({ className = styles.link, children }: PrivacyLinkPr
         {t.privacy}
         {children}
       </a>
-      <PrivacyDialog isOpen={isOpen} onClose={() => setIsOpen(false)} />
+      <PrivacyDialog
+        isOpen={isOpen}
+        onClose={() => {
+          setIsOpen(false);
+          onCloseAll?.();
+        }}
+        onBack={onCloseAll && (() => setIsOpen(false))}
+      />
     </>
   );
 }

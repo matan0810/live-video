@@ -12,6 +12,10 @@ breaking changes are major.
 
 ### Changed
 - Buttons, channels and menu rows answer a press at once: the background lightens a little, by finger too.
+- The setting for going back to where you stopped is worded more clearly.
+
+### Fixed
+- About and "Privacy", opened from the settings, have an arrow back to them; the X closes everything, and the phone's Back goes back one step.
 
 ### Security
 - Reports from everyone together are limited to 200 a day, so a flood of them cannot block saving the channel list. Past it, the report window says to try again tomorrow.

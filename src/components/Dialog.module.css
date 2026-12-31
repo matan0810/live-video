@@ -40,9 +40,29 @@
   background: var(--color-surface);
 }
 
-/* The X's own padding lines its cross up with the edge of the body. */
-.top button {
+/* The buttons' own padding lines their marks up with the edges of the body. */
+.top > button {
   margin-inline-end: -9px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.heading button {
+  margin-inline-start: -9px;
+}
+
+.backArrow {
+  display: contents;
+}
+
+/* The way back is toward the start of the line. */
+.backArrow:dir(ltr) svg {
+  transform: scaleX(-1);
 }
 
 .title {

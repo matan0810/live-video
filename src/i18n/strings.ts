@@ -174,6 +174,7 @@ const he = {
   cancel: 'ביטול',
   siteMessage: 'הודעה מהאתר',
   close: 'סגירה',
+  backToSettings: 'חזרה להגדרות',
   multiView: 'צפייה מרובה',
   multiViewExit: 'חזרה לערוץ אחד',
   multiViewHint: (max: number) =>
@@ -191,8 +192,8 @@ const he = {
   themes: { auto: 'אוטומטי', light: 'בהיר', dark: 'כהה' } satisfies Record<Theme, string>,
   settingsListLayout: 'רשימת הערוצים',
   listLayouts: { rows: 'שורות', logos: 'לוגואים' } satisfies Record<ListLayout, string>,
-  settingsResume: 'זכירת המקום בשידור',
-  resumeHint: 'להמשיך מאיפה שעצרתם',
+  settingsResume: 'המשך מאיפה שעצרתם',
+  resumeHint: 'כמה זמן לזכור את המקום',
   resumeChoices: {
     off: 'כבוי',
     '1h': 'שעה',
@@ -426,6 +427,7 @@ const en: Strings = {
   cancel: 'Cancel',
   siteMessage: 'A message from the site',
   close: 'Close',
+  backToSettings: 'Back to settings',
   multiView: 'Multi-view',
   multiViewExit: 'Back to one channel',
   multiViewHint: (max) =>
@@ -443,8 +445,8 @@ const en: Strings = {
   themes: { auto: 'Auto', light: 'Light', dark: 'Dark' },
   settingsListLayout: 'Channel list',
   listLayouts: { rows: 'Rows', logos: 'Logos' },
-  settingsResume: 'Remember my place',
-  resumeHint: 'Pick up where you stopped',
+  settingsResume: 'Pick up where you stopped',
+  resumeHint: 'How long your place is remembered',
   resumeChoices: { off: 'Off', '1h': '1 h', '2h': '2 h', '12h': '12 h' },
   settingsBigScreen: 'TV mode',
   bigScreenHint: 'Wide player, larger text',

@@ -39,10 +39,18 @@ function PrivacyBody() {
 }
 
 /** The privacy page's text over the site, so that reading it stops nothing. */
-export function PrivacyDialog({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export function PrivacyDialog({
+  isOpen,
+  onClose,
+  onBack,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onBack?: () => void;
+}) {
   const { t } = useI18n();
   return (
-    <Dialog isOpen={isOpen} onClose={onClose} title={t.privacyTitle}>
+    <Dialog isOpen={isOpen} onClose={onClose} onBack={onBack} title={t.privacyTitle}>
       <PrivacyBody />
     </Dialog>
   );

@@ -10,7 +10,7 @@ import styles from './AboutDialog.module.css';
  * A short welcome: what the site is, a few tips and the keyboard shortcuts. Opened from the
  * settings, or by its own address.
  */
-export function AboutDialog() {
+export function AboutDialog({ onCloseSettings }: { onCloseSettings?: () => void }) {
   const { t } = useI18n();
   const install = useInstallOffer();
   const showsInstall = !isInstalled() && (install !== null || isAppleMobile());
@@ -18,7 +18,11 @@ export function AboutDialog() {
   return (
     <Dialog
       isOpen={useIsAboutOpen()}
-      onClose={closeOver}
+      onClose={() => {
+        closeOver();
+        onCloseSettings?.();
+      }}
+      onBack={onCloseSettings && closeOver}
       title={
         <>
           <span className={styles.dot} aria-hidden="true" />

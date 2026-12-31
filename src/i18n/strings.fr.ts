@@ -152,6 +152,7 @@ export const fr: Strings = {
   cancel: 'Annuler',
   siteMessage: 'Message du site',
   close: 'Fermer',
+  backToSettings: 'Retour aux réglages',
   multiView: 'Multi-écran',
   multiViewExit: 'Revenir à une seule chaîne',
   multiViewHint: (max) =>
@@ -169,8 +170,8 @@ export const fr: Strings = {
   themes: { auto: 'Auto', light: 'Clair', dark: 'Sombre' },
   settingsListLayout: 'Liste des chaînes',
   listLayouts: { rows: 'Lignes', logos: 'Logos' },
-  settingsResume: 'Retenir ma place',
-  resumeHint: 'Reprendre où vous étiez',
+  settingsResume: 'Reprendre où vous étiez',
+  resumeHint: 'Combien de temps retenir l’endroit',
   resumeChoices: { off: 'Jamais', '1h': '1 h', '2h': '2 h', '12h': '12 h' },
   settingsBigScreen: 'Mode télé',
   bigScreenHint: 'Lecteur large, textes plus gros',

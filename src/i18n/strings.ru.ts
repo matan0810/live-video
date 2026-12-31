@@ -163,6 +163,7 @@ export const ru: Strings = {
   cancel: 'Отмена',
   siteMessage: 'Сообщение сайта',
   close: 'Закрыть',
+  backToSettings: 'Назад к настройкам',
   multiView: 'Несколько каналов',
   multiViewExit: 'Вернуться к одному каналу',
   multiViewHint: (max) =>
@@ -180,8 +181,8 @@ export const ru: Strings = {
   themes: { auto: 'Авто', light: 'Светлое', dark: 'Тёмное' },
   settingsListLayout: 'Список каналов',
   listLayouts: { rows: 'Строки', logos: 'Логотипы' },
-  settingsResume: 'Запоминать место в эфире',
-  resumeHint: 'Продолжать с того же места',
+  settingsResume: 'Продолжить с места остановки',
+  resumeHint: 'Как долго помнить это место',
   resumeChoices: { off: 'Выкл.', '1h': '1 ч', '2h': '2 ч', '12h': '12 ч' },
   settingsBigScreen: 'Режим телевизора',
   bigScreenHint: 'Широкий плеер, крупный текст',

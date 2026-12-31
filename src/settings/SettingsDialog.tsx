@@ -27,7 +27,7 @@ interface SettingsDialogProps {
 export function SettingsDialog({ isOpen, onClose, settings }: SettingsDialogProps) {
   const { t, language, setLanguage } = useI18n();
   const { account, askToDelete } = useAccount();
-  /** One window at a time: this one gives way to the next. */
+  /** This window gives way to the next; about and privacy open over it instead. */
   const goTo = (open: () => void) => () => {
     onClose();
     open();
@@ -70,11 +70,11 @@ export function SettingsDialog({ isOpen, onClose, settings }: SettingsDialogProp
         />
       </SettingsGroup>
       <SettingsGroup title={t.brand}>
-        <button type="button" className={styles.row} onClick={goTo(() => openOver(ABOUT_HASH))}>
+        <button type="button" className={styles.row} onClick={() => openOver(ABOUT_HASH)}>
           {t.about}
           <CaretIcon className={`${styles.end} ${styles.onward}`} />
         </button>
-        <PrivacyLink className={styles.row}>
+        <PrivacyLink className={styles.row} onCloseAll={onClose}>
           <CaretIcon className={`${styles.end} ${styles.onward}`} />
         </PrivacyLink>
       </SettingsGroup>

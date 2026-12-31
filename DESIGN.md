@@ -70,6 +70,8 @@ Quiet and made for watching: the video is the brightest thing on the page.
   follows the device / light / dark), the channel list (rows / logos), TV mode. **Watching:** how
   long a place in a broadcast is kept. **OnAir:** about and privacy. Last, small and grey, and only
   for whoever is signed in: "Delete account". Settings are kept on the device.
+  About and privacy open over the settings, with an arrow back to them: the X (or the shade) closes
+  both, and Escape or the phone's Back goes back one step.
 - **TV mode** (the "big screen" layout in the code). For a TV seen from across the room (the setting, or B): the channel list
   is hidden, the player is centred and sized so the TV / Radio tabs and a large channel
   bar (the open tab's channels, 72px logos, names on up to two lines) fit under it on the

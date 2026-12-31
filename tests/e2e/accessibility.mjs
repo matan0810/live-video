@@ -154,7 +154,9 @@ const SCREENS = {
     await dialog(page).locator('kbd').first().waitFor();
   },
   'several channels at once': async (page) => {
-    await closeDialog(page);
+    // The X of the window on top closes the settings under it too.
+    await dialog(page).last().locator(':scope > div > div > button').click();
+    await dialog(page).waitFor({ state: 'detached' });
     await page.getByRole('button', { name: MULTI_VIEW_NAME }).first().click();
     await page.locator('nav li button').nth(2).click();
     await page.getByRole('button', { name: MULTI_VIEW_EXIT_NAME }).first().waitFor();

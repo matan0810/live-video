@@ -86,6 +86,9 @@ async function main() {
   const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url)));
   await openAbout(desktop);
   await desktop.getByText(`גרסה ${version}`, { exact: true }).waitFor();
+  // Opened from the settings: back to them, then closed.
+  await desktop.keyboard.press('Escape');
+  await desktop.getByRole('dialog', { name: /ברוכים/ }).waitFor({ state: 'hidden' });
   await desktop.keyboard.press('Escape');
   const policy = await desktop
     .locator('meta[http-equiv="Content-Security-Policy"]')
@@ -324,6 +327,10 @@ async function main() {
   await desktop.goBack();
   await about.waitFor({ state: 'hidden' });
   assert.equal(desktop.url(), before);
+  // Back led to the settings it was opened from.
+  const underneath = desktop.getByRole('dialog', { name: 'הגדרות' });
+  await underneath.getByRole('button', { name: 'סגירה' }).click();
+  await underneath.waitFor({ state: 'hidden' });
   await desktop.goForward();
   await about.waitFor();
   // The browser tells of a closing a moment late: by then the window may be open again.
@@ -346,6 +353,9 @@ async function main() {
   await openAbout(desktop);
   await desktop.keyboard.press('Escape');
   await desktop.waitForURL(before);
+  await about.waitFor({ state: 'hidden' });
+  await desktop.keyboard.press('Escape');
+  await underneath.waitFor({ state: 'hidden' });
   assert.equal(await desktop.evaluate(() => history.length), entries, 'no trail of windows');
   assert.equal(await wasReloaded(), false);
   // By a link, it closes to the site itself.
@@ -585,7 +595,7 @@ async function main() {
 
   // How long a place in a live stream is kept: two hours until changed, then remembered.
   const resumeKey = () => desktop.evaluate(() => localStorage.getItem('live-video:resume-age'));
-  const resume = settings.getByRole('combobox', { name: 'זכירת המקום בשידור' });
+  const resume = settings.getByRole('combobox', { name: 'המשך מאיפה שעצרתם' });
   assert.equal(await resumeKey(), null, 'nothing stored until the setting is changed');
   await openSettings(desktop);
   assert.equal(await resume.inputValue(), '2h');
@@ -915,6 +925,38 @@ async function main() {
   }
   await pressed.context().close();
   step('phone: what is pressed answers');
+
+  // About and privacy, opened from the settings, lead back to them; the X closes both.
+  const nested = await open({ ...devices['iPhone 13'], locale: 'he-IL' }, 'back to settings');
+  await nested.goto(url);
+  const window_ = (name) => nested.getByRole('dialog', { name });
+  const settingsWindow = window_('הגדרות');
+  for (const [row, title] of [
+    ['אודות', /ברוכים הבאים/],
+    ['פרטיות', 'פרטיות'],
+  ]) {
+    const opened = window_(title);
+    const enter = async () => {
+      await settingsWindow.getByText(row, { exact: true }).click();
+      await opened.waitFor();
+    };
+    await openSettings(nested);
+    for (const leave of [
+      () => opened.getByRole('button', { name: 'חזרה להגדרות' }).click(),
+      () => nested.keyboard.press('Escape'),
+    ]) {
+      await enter();
+      await leave();
+      await opened.waitFor({ state: 'hidden' });
+      await settingsWindow.waitFor();
+    }
+    await enter();
+    await opened.getByRole('button', { name: 'סגירה' }).click();
+    await nested.locator('dialog[open]').waitFor({ state: 'detached' });
+    assert.equal(new URL(nested.url()).hash, '');
+  }
+  await nested.context().close();
+  step('phone: about and privacy lead back to the settings, or close everything');
 
   await browser.close();
   await new Promise((resolve) => server.httpServer.close(resolve));

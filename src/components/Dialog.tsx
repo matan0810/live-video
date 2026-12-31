@@ -2,11 +2,13 @@ import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { useI18n } from '../i18n/context';
 import styles from './Dialog.module.css';
 import { IconButton } from './IconButton';
-import { CloseIcon } from './icons';
+import { BackIcon, CloseIcon } from './icons';
 
 interface DialogProps {
   isOpen: boolean;
   onClose: () => void;
+  /** For a window opened from the settings: an arrow back to them, which Escape follows too. */
+  onBack?: () => void;
   title: ReactNode;
   /** For a few lines and a button or two, rather than a page of settings. */
   isNarrow?: boolean;
@@ -20,6 +22,7 @@ interface DialogProps {
 export function Dialog({
   isOpen,
   onClose,
+  onBack,
   title,
   isNarrow = false,
   focusRef,
@@ -49,8 +52,9 @@ export function Dialog({
       data-narrow={isNarrow}
       aria-labelledby={titleId}
       onClose={(event) => {
-        // Escape closed it. Told of any other closing, or late, it may already be open again.
-        if (isOpen && !event.currentTarget.open) onClose();
+        // Escape or the phone's Back closed it: one step back, where there is one. Told of any
+        // other closing, or late, it may already be open again.
+        if (isOpen && !event.currentTarget.open) (onBack ?? onClose)();
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -59,9 +63,18 @@ export function Dialog({
       {isOpen && (
         <div className={styles.body}>
           <div className={styles.top}>
-            <h2 id={titleId} className={styles.title}>
-              {title}
-            </h2>
+            <div className={styles.heading}>
+              {onBack && (
+                <IconButton label={t.backToSettings} variant="ghost" onClick={onBack}>
+                  <span className={styles.backArrow}>
+                    <BackIcon />
+                  </span>
+                </IconButton>
+              )}
+              <h2 id={titleId} className={styles.title}>
+                {title}
+              </h2>
+            </div>
             <IconButton label={t.close} variant="ghost" onClick={onClose}>
               <CloseIcon />
             </IconButton>

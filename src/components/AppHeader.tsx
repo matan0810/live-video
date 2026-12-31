@@ -19,8 +19,8 @@ export function AppHeader({ settings }: { settings: SettingsValues }) {
         onClose={() => setIsInSettings(false)}
         settings={settings}
       />
-      {/* After the settings, which close as it opens: the focus is the last one's. */}
-      <AboutDialog />
+      {/* Over the settings when opened from them, with a way back. */}
+      <AboutDialog onCloseSettings={isInSettings ? () => setIsInSettings(false) : undefined} />
     </header>
   );
 }
