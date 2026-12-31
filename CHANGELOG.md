@@ -18,6 +18,7 @@ breaking changes are major.
 - About and "Privacy", opened from the settings, have an arrow back to them; the X closes everything, and the phone's Back goes back one step.
 
 ### Security
+- The server refuses a request that is not declared as JSON, so another site cannot have a browser send one unasked.
 - Reports from everyone together are limited to 200 a day, so a flood of them cannot block saving the channel list. Past it, the report window says to try again tomorrow.
 
 ## [2.27.0] - 2026-12-29

@@ -55,7 +55,7 @@ function call(
   path: string,
   { token = '', body }: { token?: string; body?: unknown } = {},
 ) {
-  const headers = { Authorization: `Bearer ${token}` };
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const init = { method, headers, body: body === undefined ? undefined : JSON.stringify(body) };
   return worker.fetch(new Request(`${API}${path}`, init), env);
 }

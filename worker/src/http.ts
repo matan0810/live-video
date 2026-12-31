@@ -43,8 +43,11 @@ export function noContent() {
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 }
 
-/** Reads a JSON body, refusing anything larger than `maxBytes`. */
+/** Reads a body declared as JSON, refusing anything larger than `maxBytes`. */
 export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  // Another site can have a browser send plain text here without asking first; not JSON.
+  const type = request.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase();
+  if (type !== 'application/json') throw new HttpError(415, 'Request body must be JSON');
   const text = await request.text();
   if (new TextEncoder().encode(text).length > maxBytes) {
     throw new HttpError(413, 'Request body is too large');

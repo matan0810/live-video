@@ -94,6 +94,7 @@ function call(method: string, path: string, options: { body?: unknown; token?: s
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   const hasBody = method !== 'GET' && options.body !== undefined;
   const body = hasBody ? JSON.stringify(options.body) : undefined;
+  if (hasBody) headers['Content-Type'] = 'application/json';
   return worker.fetch(new Request(`https://api.example${path}`, { method, headers, body }), env);
 }
 
@@ -112,6 +113,31 @@ const channel = {
   sources: ['https://a.example/live.m3u8'],
 };
 const report = { channelId: 'demo', channelName: 'Demo', reason: 'not-working' };
+
+describe('request bodies', () => {
+  it.each(['text/plain', 'application/x-www-form-urlencoded', ''])(
+    'are refused unless declared as JSON (%s)',
+    async (type) => {
+      const request = new Request('https://api.example/reports', {
+        method: 'POST',
+        headers: { Origin: ORIGIN, ...(type && { 'Content-Type': type }) },
+        // Bytes, so that no type is declared by itself.
+        body: new TextEncoder().encode(JSON.stringify(report)),
+      });
+      expect((await worker.fetch(request, env)).status).toBe(415);
+      expect([...kv.store.keys()]).toEqual([]);
+    },
+  );
+
+  it('are accepted with a charset on the type', async () => {
+    const request = new Request('https://api.example/reports', {
+      method: 'POST',
+      headers: { Origin: ORIGIN, 'Content-Type': 'Application/JSON; charset=utf-8' },
+      body: JSON.stringify(report),
+    });
+    expect((await worker.fetch(request, env)).status).toBe(201);
+  });
+});
 
 describe('CORS', () => {
   it('allows a listed origin', async () => {

@@ -104,7 +104,8 @@ change to the policy and a line here.
 - **Input:** channel lists and reports are validated on the Worker against the same rules
   as the site (`shared/`). Stream links must be https. Report text is length-limited and
   stripped of control and text-reordering characters, and is rendered as plain text.
-  Request bodies are size-capped, and a field the server does not know is refused. Every limit
+  Request bodies must be declared as JSON, so that another site cannot have a browser send one
+  unasked, are size-capped, and a field the server does not know is refused. Every limit
   is in `shared/limits.ts`; a refusal for asking too often says when to try again (`Retry-After`).
 - **On now:** thirty requests per address per minute, and only for a closed list of stations,
   so the Worker cannot be made to fetch an address of a caller's choosing.
