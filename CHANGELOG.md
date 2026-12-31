@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.27.1] - 2026-12-31
+
 ### Added
 - For the admin: "מצב המערכת" shows the versions of the site and of the server, how full the database is, and whether the server failed lately.
 
