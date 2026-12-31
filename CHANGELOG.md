@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.28.0] - 2026-12-31
+
 ### Changed
 - For the admin: the admin area is in tabs. It opens on what needs attention, a card per channel with its problem, its reports and the buttons that settle them; the channels, adding one and the rest each have a screen.
 - For the admin: a channel opens on a screen of its own, or beside the list on a computer, with a card for each link to play, replace, check, make first or remove.
