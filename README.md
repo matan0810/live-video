@@ -21,6 +21,7 @@ request is honoured promptly.
 - Automatic fallback to a backup link, and automatic retry when a channel is down.
 - Favourites, and your own channels from an m3u8 link (kept in the browser only).
 - In full screen and theatre mode, a channel row slides in over the video on mouse movement.
+- For whoever signs in: a link of their own for any channel, and a server of their own that gives links.
 - A share link per channel (`?ch=kan11`), picture-in-picture, installable as an app.
 - Viewers can report a broken channel or suggest a new link.
 - An admin area (`#/admin`, for admins only) to edit channels and handle reports
@@ -99,6 +100,30 @@ The list lives in the Worker's storage and is changed in the **admin area**: ope
 edit, save. The site picks the change up within a minute, with no deploy, and each link can
 be tested before saving. How viewers get it, and what happens when the Worker is down or
 blocked, is in [DESIGN.md](DESIGN.md), section 4.
+
+### A personal source server
+
+Whoever is signed in can set, in the settings, the https address of a server of theirs and its access
+key. The browser asks it, as the site opens and when "refresh" is pressed:
+
+```
+GET <address>/overrides
+Authorization: Bearer <access key>
+```
+
+```json
+{
+  "expiresAt": "2027-01-01T18:00:00Z",
+  "overrides": { "<channel id>": ["https://example.com/live.m3u8"] }
+}
+```
+
+- `expiresAt` is an ISO 8601 time with its zone. The links are dropped then.
+- `overrides` holds https links by the `id` of channels in the list; others are ignored. The limits are in
+  `shared/limits.ts` (`SOURCE_LIMITS`). Any other field, or one wrong link, and the whole answer is refused.
+- The server must allow the site's origin (CORS), with the `Authorization` header in the answer to
+  `OPTIONS`, and send the CORS headers with errors too. Otherwise the site can only say that it
+  did not answer. 401 and 403 mean the key was not accepted. Redirects are not followed.
 
 In development `npm run dev` serves a sample list with made-up links
 (`tests/fixtures/channels.json`), so nothing in it plays.
@@ -195,6 +220,7 @@ src/hooks/                   catalog, favourites, custom channels, active channe
 src/programs/                stations' recorded programmes (podcast feeds)
 src/multiview/               watching up to four channels at once
 src/settings/                the settings window
+src/sources/                 links of one's own and a personal source server, for whoever is signed in
 src/privacy/                 the privacy page's text in a window
 src/message/                 the admin's message to every viewer
 src/usage/                   counting use, in sums alone

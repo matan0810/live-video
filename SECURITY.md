@@ -10,7 +10,7 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   hours), the channels in multi-view, and a saved copy of the site's own files (`public/sw.js`: the page,
   its scripts, styles, fonts, icons and logos), so it opens at once. The saved copy holds
   nothing from other hosts: no video, nothing from the Worker. Nothing about a viewer is
-  sent anywhere unless they file a report.
+  sent anywhere unless they file a report or sign in and set sources of their own (below).
 - **In the Worker's storage (Cloudflare KV):** the channel list, when it was saved, and its previous version,
   and viewer reports: channel, reason, optional note, optional suggested link and the time.
   Each report is its own entry and deletes itself after 90 days; the admin sees the newest 200. Nothing in them says who sent them.
@@ -19,7 +19,7 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   workflow gets the Cloudflare secrets in its saving steps only, not in the step that
   fetches streams, and the admin area validates what it reads before showing it.
 - **Addresses:** the link finder's daily limit stores a keyed hash of the admin's address, for a
-  day. Per-minute limits (signing in, reports, link searches, songs on now, counting use) use Cloudflare's rate
+  day. Per-minute limits (signing in, reports, link searches, songs on now, counting use, saving personal sources) use Cloudflare's rate
   limiter, which keeps a keyed hash in memory and stores nothing. Raw addresses are never stored.
 - **Accounts (Cloudflare D1, `worker/migrations/`):** for whoever signs in, the keyed hash of
   Google's id with when the account was made and last used, and the keyed hash of each session's
@@ -27,6 +27,12 @@ Update it whenever any of these change (CLAUDE.md, section 3, "Record").
   code. The browser keeps the token, the first name, the account's code and whether it is an admin.
   Every ten minutes the Worker deletes what has had its time (`worker/src/cleanup.ts`): sign-ins
   under way after 10 minutes, codes after 2, sessions after a year, accounts unused for 8 years, except an admin's (`ADMIN_USERS`).
+- **Personal sources (D1, table `user_sources`):** only for a signed-in person who set some: links of
+  their own by channel id, the address of a server of theirs, and its access key. The key is encrypted
+  (AES-GCM, a new nonce each time, a key derived from `ACCOUNT_PEPPER` for that account alone;
+  `worker/src/seal.ts`); the links and the address are not. Given back to that account only; no admin
+  screen shows them. In the browser they are in memory alone, never in `localStorage`. Kept until
+  changed, and deleted with the account, also when it is deleted for being idle.
 - **Failures (D1):** how many requests a day failed through the server's own fault. A number per
   day, for 30 days, with nothing of what was asked or by whom (`worker/src/failures.ts`).
 - **Reports sent today (D1, table `reports_sent`):** one number for everyone together, for the daily
@@ -74,6 +80,7 @@ words are handed numbers alone (`scripts/warnings.ts`).
 | `accounts.google.com`, `oauth2.googleapis.com`                  | Signing in: the page the viewer goes to, and the Worker's question who signed in               | viewers who sign in, the Worker |
 | The Worker (`live-video-api…workers.dev`)                       | The channel list, the message to everyone, reports, counting use, the admin API                | every viewer                    |
 | Stream hosts (any https)                                        | The channels' video and the radio stations' audio; viewers can add channels of their own       | every viewer                    |
+| A person's own source server (any https)                        | Links for channels; gets the access key they gave, their address and browser details           | whoever signed in and set one   |
 | `www.omnycontent.com`, `traffic.omny.fm` and its delivery hosts | Stations' recorded programmes: the feeds when the list is opened, the audio when one is played | viewers who open them           |
 | `glzxml.blob.core.windows.net` and listed radio streams         | The song on now, read by the Worker; the viewer's address is not passed on                     | the Worker                      |
 | Logo hosts                                                      | Only for a logo given as an outside address (Known limits)                                     | every viewer                    |
@@ -100,6 +107,10 @@ change to the policy and a line here.
   and deleting the account ends all of them.
 - **Answers** of the Worker may not be kept by the browser (`no-store`), except the three that are
   the same for everyone: the channel list, the song on now and the message.
+- **Personal sources** (`/me/sources`): read and saved only with a session, for its own account, at most
+  twenty saves per address per minute. The Worker checks and keeps them and never fetches any of
+  them; the browser asks the person's server itself, without cookies or the page's address, sends the key to that address alone, and
+  follows no redirect. What it answers is checked like any outside data.
 - **Input:** channel lists and reports are validated on the Worker against the same rules
   as the site (`shared/`). Stream links must be https. Report text is length-limited and
   stripped of control and text-reordering characters, and is rendered as plain text.
@@ -136,7 +147,10 @@ change to the policy and a line here.
 | A viewer reaching the admin area                                          | The list of admins is checked on the Worker on every request, never taken from the site                                                        | unit (`index.test.ts`, `googleSignIn.test.ts`)                               |
 | A malicious channel list or report                                        | Validated against closed lists, lengths capped, links https only                                                                               | unit (`parseChannels.test.ts`, `reports.test.ts`, `index.test.ts`)           |
 | A forged or replayed Google sign-in, or a link with another person's code | State, nonce and PKCE; issuer, audience and expiry checked; a two-minute code tied to the browser's secret                                     | unit (`googleSignIn.test.ts`)                                                |
-| The database read by someone else                                         | Only keyed hashes and times; the key is not in it                                                                                              | unit (`googleSignIn.test.ts`: nothing kept in clear)                         |
+| The database read by someone else                                         | Keyed hashes and times; of personal sources, the access key is encrypted. The Worker's key is not in it                                        | unit (`googleSignIn.test.ts`: nothing kept in clear; `sources.test.ts`)      |
+| One person reading or changing another's sources                          | The account comes from the session, never from the request                                                                                     | unit (`sources.test.ts`)                                                     |
+| A hostile answer of a personal server                                     | Parsed against the same limits; https only; one wrong link refuses it all; given links are only played                                         | unit (`provider.test.ts`, `userSources.test.ts`)                             |
+| A server's access key reaching another host                               | No redirects; a new address on another host needs the key typed again; never in `localStorage` or a log                                        | unit (`provider.test.ts`); e2e (`live.mjs`)                                  |
 | A flood of reports                                                        | Three per address per minute and a daily limit for everyone, both counted without writing to KV                                                | unit (`index.test.ts`)                                                       |
 | A flood of counted uses                                                   | Thirty per address per minute, and a daily limit for everyone past which nothing is written; the sums can be inflated, so they are an estimate | unit (`index.test.ts`)                                                       |
 | Learning from the counts who watched what                                 | Sums by day of a closed list, with no channel, account, address or device in the request's body or the table                                   | unit (`index.test.ts`); e2e (`live.mjs`)                                     |
@@ -177,7 +191,9 @@ Downloads: the site offers none, so file-name and CSV-formula rules do not apply
   not a closed list), so it guards against foreign scripts, not against a request leaving
   the site.
 - Every Pages project of an account shares one origin (`matan0810.github.io`), and with it
-  `localStorage`. A custom domain would give the site an origin of its own.
+  `localStorage`. A custom domain would give the site an origin of its own. A script on another of the
+  owner's sites there could take the session token and with it read the personal sources, the access key
+  included, so such a key should open only what its owner can take back.
 
 ## Repository settings
 

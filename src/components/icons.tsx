@@ -41,6 +41,14 @@ export function FoldAllIcon({ opens }: { opens: boolean }) {
   );
 }
 
+export function LinkIcon() {
+  return (
+    <Icon>
+      <path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6M14 10.5a4.5 4.5 0 0 0-6.6-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6" />
+    </Icon>
+  );
+}
+
 export function CloseIcon() {
   return (
     <Icon>

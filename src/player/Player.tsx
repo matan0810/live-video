@@ -14,6 +14,7 @@ import { PlayerNotices } from './PlayerNotices';
 import { PlayerStatusOverlay } from './PlayerStatusOverlay';
 import { RadioStage } from './RadioStage';
 import { SkipIndicator } from './SkipIndicator';
+import type { OwnLinkOpener } from '../sources/ownLinkOpener';
 import { RecentPrograms } from '../programs/RecentPrograms';
 import { useFullscreen } from './useFullscreen';
 import type { PlayerStatus } from './playerStatus';
@@ -43,6 +44,8 @@ interface PlayerProps {
   onToggleTheater: () => void;
   /** How old a kept place in a live stream may be (the viewer's setting); zero: none is kept. */
   resumeMaxAgeMs: number;
+  /** The window of a link of one's own; null for whoever cannot set one. */
+  ownLink: OwnLinkOpener | null;
 }
 
 /** The logo's own colour, for the light around the picture. */
@@ -61,6 +64,7 @@ export function Player({
   isTheaterMode,
   onToggleTheater,
   resumeMaxAgeMs,
+  ownLink,
 }: PlayerProps) {
   const playback = usePlayback({
     channel,
@@ -129,6 +133,7 @@ export function Player({
           name={name}
           {...playback.problem}
           showsLoading={!radio}
+          ownLink={ownLink}
         />
 
         {isImmersive && !radio && <ChannelBadge channel={channel} name={name} />}

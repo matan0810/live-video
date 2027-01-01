@@ -90,6 +90,13 @@ async function main() {
     const world = {
       isStreamDown: false,
       streamRequests: 0,
+      /** What was asked of the streams' host, and a stream there that is down alone. */
+      streamPaths: [],
+      downPath: null,
+      sources: { overrides: {}, providerUrl: null, providerToken: null },
+      /** What the person's own server answers, and the keys it was asked with. */
+      provided: null,
+      providerKeys: [],
       list: { channels: CHANNELS, savedAt: SAVED_AT },
       beforeList: null,
       beforeAccount: null,
@@ -114,13 +121,18 @@ async function main() {
         if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
         if (target.host === 'stream.example') {
           world.streamRequests += 1;
-          if (world.isStreamDown)
+          world.streamPaths.push(target.pathname);
+          if (world.isStreamDown || target.pathname === world.downPath)
             return route.fulfill({ status: world.downStatus ?? 503, headers: CORS });
           return target.pathname.endsWith('.m3u8')
             ? route.fulfill({ body: playlist(), headers: CORS })
             : route.fulfill({ body: SEGMENT, headers: { ...CORS, 'Content-Type': 'audio/mpeg' } });
         }
         const answer = (json, status = 200) => route.fulfill({ status, json, headers: CORS });
+        if (target.host === 'own-server.example') {
+          world.providerKeys.push(request.headers().authorization);
+          return world.provided ? answer(world.provided) : answer({}, 401);
+        }
         switch (target.pathname) {
           case '/channels':
             await world.beforeList?.opened;
@@ -128,6 +140,9 @@ async function main() {
           case '/me':
             await world.beforeAccount?.opened;
             return answer({ code: ACCOUNT.code, isAdmin: true });
+          case '/me/sources':
+            if (request.method() === 'PUT') world.sources = request.postDataJSON();
+            return answer(world.sources);
           case '/admin/reports':
             return answer({ reports: world.reports });
           case '/admin/reports/r1':
@@ -216,6 +231,10 @@ async function main() {
       for (const event of ['pause', 'emptied'])
         document.querySelector('video').addEventListener(event, () => (window.__stops += 1));
     });
+  const openSettings = async (page) => {
+    await page.locator('header button[aria-expanded]').click();
+    await page.getByRole('button', { name: 'הגדרות', exact: true }).click();
+  };
   /** Opens the site, which waits, and presses play. */
   const openAndPlay = async (page) => {
     await page.goto(url);
@@ -332,6 +351,125 @@ async function main() {
       await failed(page);
       world.isStreamDown = false;
       await isPlaying(page);
+      await close();
+    },
+    'a guest is offered no link of their own': async (name) => {
+      const { page, world, close } = await visit(name, { 'active-channel': 'one' });
+      await openAndPlay(page);
+      await page.getByRole('button', { name: 'שיתוף הערוץ' }).waitFor();
+      assert.equal(await page.getByRole('button', { name: 'קישור משלי' }).count(), 0);
+      world.isStreamDown = true;
+      await hurry(page);
+      await failed(page);
+      assert.equal(await page.getByRole('button', { name: 'הוספת קישור משלי' }).count(), 0);
+      await openSettings(page);
+      assert.equal(await page.getByRole('button', { name: 'שרת מקורות אישי' }).count(), 0);
+      await close();
+    },
+    "a link of one's own plays first, and the site's when it does not": async (name) => {
+      const stored = { 'active-channel': 'one', account: ACCOUNT };
+      const { page, world, close } = await visit(name, stored);
+      const link = page.getByLabel('כתובת (https)');
+      const save = page.getByRole('button', { name: 'שמירה', exact: true });
+      const open = () => page.getByRole('button', { name: 'קישור משלי', exact: true }).click();
+      const asked = (path) => waitUntil(() => world.streamPaths.includes(path));
+      await openAndPlay(page);
+      await open();
+      await link.fill('http://stream.example/own/live.m3u8');
+      await save.click();
+      await page.getByRole('alert').getByText('https מלאה').waitFor();
+      await link.fill('https://stream.example/own/live.m3u8');
+      await save.click();
+      await link.waitFor({ state: 'detached' });
+      assert.deepEqual(world.sources.overrides, { one: ['https://stream.example/own/live.m3u8'] });
+      await asked('/own/live.m3u8');
+      await isPlaying(page);
+      const stored1 = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+      assert.ok(!stored1.includes('/own/'), 'it is kept in the account, not in the browser');
+
+      // On the next visit it does not work, and the site's own link plays.
+      world.downPath = '/own/live.m3u8';
+      world.streamPaths = [];
+      await openAndPlay(page);
+      await waitUntil(() => {
+        const [own, site] = ['own', 'one'].map((id) => `/${id}/live.m3u8`);
+        const at = world.streamPaths.indexOf(own);
+        return at >= 0 && world.streamPaths.lastIndexOf(site) > at;
+      });
+      await isPlaying(page);
+      await open();
+      assert.equal(await link.inputValue(), 'https://stream.example/own/live.m3u8');
+      await page.getByRole('button', { name: 'הסרה', exact: true }).click();
+      await link.waitFor({ state: 'detached' });
+      assert.deepEqual(world.sources.overrides, {});
+      await close();
+    },
+    'the window of a link stays open while the player tries again': async (name) => {
+      const stored = { 'active-channel': 'one', account: ACCOUNT };
+      const { page, world, close } = await visit(name, stored);
+      await openAndPlay(page);
+      world.isStreamDown = true;
+      await hurry(page);
+      await failed(page);
+      // Told directly: the message comes and goes too fast here for a pointer.
+      await page.getByRole('button', { name: 'הוספת קישור משלי' }).dispatchEvent('click');
+      const link = page.getByLabel('כתובת (https)');
+      await link.fill('https://str');
+      world.isStreamDown = false;
+      await recovered(page);
+      assert.equal(await link.inputValue(), 'https://str');
+      await close();
+    },
+    "a person's own server gives links, in memory only and for their time": async (name) => {
+      const hidden = { ...channel('hidden', 'ערוץ בלי קישור'), sources: [] };
+      const list = { channels: [...CHANNELS, hidden], savedAt: SAVED_AT };
+      const stored = { 'active-channel': 'one', account: ACCOUNT };
+      const { page, world, close } = await visit(name, stored, { list });
+      const given = (minutes) => ({
+        expiresAt: new Date(Date.now() + minutes * 60_000).toISOString(),
+        overrides: { hidden: ['https://stream.example/given/live.m3u8'] },
+      });
+      const row = page.locator('aside').getByRole('button', { name: 'ערוץ בלי קישור' }).first();
+      const press = (label) => page.getByRole('button', { name: label, exact: true }).click();
+      await openAndPlay(page);
+      await countStops(page);
+      await openSettings(page);
+      await page.getByRole('button', { name: 'שרת מקורות אישי' }).click();
+      await page.getByLabel('כתובת השרת (https)').fill('https://own-server.example/tv/');
+      await press('שמירה');
+      await page.getByText('צריך להזין מפתח גישה').waitFor();
+      await page.getByLabel('מפתח גישה').fill('a-key');
+      await press('שמירה');
+      await page.getByText('השרת לא קיבל את מפתח הגישה').waitFor();
+      assert.equal(world.sources.providerUrl, 'https://own-server.example/tv');
+      world.provided = given(60);
+      await press('רענון');
+      await page.getByText('התקבלו קישורים לערוץ אחד').waitFor();
+      assert.deepEqual([...new Set(world.providerKeys)], ['Bearer a-key']);
+      assert.equal(await page.getByLabel('מפתח גישה').inputValue(), '', 'the key is not shown');
+      // To another server the kept key is not sent: it asks for a new one.
+      await page.getByLabel('כתובת השרת (https)').fill('https://another.example');
+      await press('שמירה');
+      await page.getByText('צריך להזין מפתח גישה').waitFor();
+      assert.equal(world.sources.providerUrl, 'https://own-server.example/tv');
+      // The X closes the settings under it too.
+      const shut = page.getByRole('dialog', { name: 'שרת מקורות אישי' });
+      await shut.getByRole('button', { name: 'סגירה' }).click();
+      await row.waitFor();
+      assert.equal(await page.evaluate(() => window.__stops), 0, 'what played went on');
+      await row.click();
+      await waitUntil(() => world.streamPaths.includes('/given/live.m3u8'));
+      await isPlaying(page);
+      const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+      assert.ok(!/a-key|own-server|given/.test(kept), 'nothing of it is kept in the browser');
+
+      // On the next visit it is asked by itself; a minute later its links are over.
+      world.provided = given(1);
+      await page.evaluate(() => localStorage.setItem('live-video:active-channel', '"one"'));
+      await page.addInitScript(() => (window.isHurried = true));
+      await page.goto(url);
+      await row.waitFor();
+      await row.waitFor({ state: 'detached' });
       await close();
     },
     'a server that refuses is not asked again and again': async (name) => {

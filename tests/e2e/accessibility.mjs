@@ -51,6 +51,15 @@ const STATUS = {
 const ANSWERS = {
   '/channels': { channels: CHANNELS, savedAt: SAVED_AT },
   '/me': { code: ACCOUNT.code, isAdmin: true },
+  '/me/sources': {
+    overrides: { [CHANNELS[0].id]: ['https://own.example/live.m3u8'] },
+    providerUrl: 'https://own-server.example',
+    providerToken: 'a-key',
+  },
+  '/overrides': {
+    expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+    overrides: { [CHANNELS[0].id]: ['https://given.example/live.m3u8'] },
+  },
   '/message': {
     message: {
       he: 'הלילה בין שתיים לשלוש ייתכנו הפסקות קצרות בשידורים בגלל עבודות תחזוקה. תודה על הסבלנות.',
@@ -88,6 +97,9 @@ const ANSWERS = {
 
 /** The report button's name, in each language of the test. */
 const REPORT_NAME = /^(דיווח|Report|Signaler|Сообщить)/;
+
+/** The button of a link of one's own, in the player's bar. */
+const OWN_LINK_NAME = /^(קישור משלי|My own link|Mon lien|Своя ссылка)$/;
 
 const MULTI_VIEW_NAME = /^(צפייה מרובה|Multi-|Несколько)/;
 const MULTI_VIEW_EXIT_NAME = /^(חזרה לערוץ|Back to one|Revenir|Вернуться)/;
@@ -137,13 +149,28 @@ const SCREENS = {
     await page.getByRole('button', { name: REPORT_NAME }).first().click();
     await dialog(page).locator('textarea').waitFor();
   },
+  'the window of a link of one’s own': async (page) => {
+    await closeDialog(page);
+    // The message over the picture has one of that name too, which comes and goes.
+    await page.getByRole('button', { name: OWN_LINK_NAME }).last().click();
+    await dialog(page).locator('input').waitFor();
+    await dialog(page).locator('input').fill('wrong');
+    await page.keyboard.press('Enter');
+    await dialog(page).getByRole('alert').waitFor();
+  },
   'the settings': async (page) => {
     await closeDialog(page);
     await openMenu(page);
     await settingsRow(page).click();
     await dialog(page).waitFor();
   },
+  'the window of a personal server': async (page) => {
+    await dialog(page).locator('button[aria-haspopup="dialog"]').click();
+    await dialog(page).last().locator('[role="status"][data-state="ready"]').waitFor();
+  },
   'the privacy text': async (page) => {
+    await page.keyboard.press('Escape');
+    await dialog(page).nth(1).waitFor({ state: 'detached' });
     await dialog(page).locator('section a').click();
     await dialog(page).last().locator('h3').nth(4).waitFor();
   },

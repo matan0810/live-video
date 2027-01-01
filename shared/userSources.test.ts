@@ -7,6 +7,7 @@ import {
   parseProviderToken,
   parseProviderUrl,
   parseUserSources,
+  withLink,
 } from './userSources';
 
 const LINK = 'https://a.example/live.m3u8';
@@ -46,6 +47,13 @@ describe('links by channel', () => {
     expect(linksFor(overrides, 'demo')).toEqual([LINK]);
     expect(linksFor(overrides, 'two')).toEqual([]);
     expect(linksFor(overrides, 'constructor')).toEqual([]);
+  });
+
+  it('change for one channel, and the others stay', () => {
+    const overrides = { demo: [LINK], two: [LINK] };
+    expect(withLink(overrides, 'two', `${LINK}?2`)).toEqual({ demo: [LINK], two: [`${LINK}?2`] });
+    expect(withLink(overrides, 'two', null)).toEqual({ demo: [LINK] });
+    expect(withLink({}, 'two', LINK)).toEqual({ two: [LINK] });
   });
 });
 

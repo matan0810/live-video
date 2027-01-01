@@ -82,3 +82,9 @@ export function parseUserSources(data: unknown): UserSources | null {
 export function linksFor(overrides: Overrides, channelId: string): readonly string[] {
   return Object.hasOwn(overrides, channelId) ? (overrides[channelId] ?? []) : [];
 }
+
+/** The links with one channel's replaced, or with null taken off. */
+export function withLink(overrides: Overrides, channelId: string, url: string | null): Overrides {
+  const others = Object.entries(overrides).filter(([id]) => id !== channelId);
+  return Object.fromEntries(url ? [...others, [channelId, [url]]] : others);
+}

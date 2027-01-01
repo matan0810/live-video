@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/context';
+import type { OwnLinkOpener } from '../sources/ownLinkOpener';
 import type { PlayerStatus } from './playerStatus';
 import styles from './Player.module.css';
 
@@ -17,6 +18,8 @@ interface PlayerStatusOverlayProps {
   isRetrying: boolean;
   /** False for radio, whose card says it is connecting by itself. */
   showsLoading: boolean;
+  /** The window of a link of one's own; null for whoever cannot set one. */
+  ownLink: OwnLinkOpener | null;
 }
 
 /** What the player says over the video while loading or when a channel cannot play. */
@@ -30,10 +33,15 @@ export function PlayerStatusOverlay({
   onRetry,
   isRetrying,
   showsLoading,
+  ownLink,
 }: PlayerStatusOverlayProps) {
   const { t } = useI18n();
-  const retry = onRetry;
   const failedHint = isRefused ? t.refusedHint : t.retryingSoon;
+  const ownLinkButton = ownLink && (
+    <button type="button" className={styles.secondaryButton} onClick={ownLink.open}>
+      {ownLink.isSet ? t.ownLink : t.ownLinkAdd}
+    </button>
+  );
   return (
     <>
       {isRetrying && (
@@ -54,6 +62,7 @@ export function PlayerStatusOverlay({
         <div className={styles.overlay} role="alert">
           <strong className={styles.errorTitle}>{t.noLinkTitle(name)}</strong>
           <span className={styles.errorHint}>{t.noLinkHint}</span>
+          {ownLinkButton && <div className={styles.errorButtons}>{ownLinkButton}</div>}
         </div>
       )}
 
@@ -68,11 +77,14 @@ export function PlayerStatusOverlay({
               {errorDetail}
             </span>
           )}
-          {!isUnsupportedFormat && (
-            <button type="button" className={styles.primaryButton} onClick={retry}>
-              {t.retryNow}
-            </button>
-          )}
+          <div className={styles.errorButtons}>
+            {!isUnsupportedFormat && (
+              <button type="button" className={styles.primaryButton} onClick={onRetry}>
+                {t.retryNow}
+              </button>
+            )}
+            {ownLinkButton}
+          </div>
         </div>
       )}
     </>

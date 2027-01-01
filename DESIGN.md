@@ -10,7 +10,8 @@ change together: a change to a rule, a number or a behaviour updates the section
 | Live news channels and radio, Israeli and international      | Recorded video, programme schedules                   |
 | Rewind, over what the stream keeps or was already watched    | Recording or downloading video                        |
 | Hebrew (right to left), English, Russian and French          | Other interface languages                             |
-| Favourites and the viewer's own channels, kept on the device | Accounts, comments, anything shared between viewers   |
+| Favourites and the viewer's own channels, kept on the device | Comments, anything shared between viewers             |
+| Signing in, for the admins and for links of one's own        | A login wall, channels only some may see              |
 | One owner who edits channels in an admin area                | More than one admin, roles                            |
 | Viewer reports of broken channels                            | Replies to viewers                                    |
 | Official free streams only                                   | Pirate re-broadcasts, getting around a host's refusal |
@@ -175,6 +176,20 @@ Quiet and made for watching: the video is the brightest thing on the page.
   images: added to the code, released, then named in the admin area. A test checks that each
   is a real image, at most 300 KB, an SVG with no scripts or outside references. An outside
   address works too, but depends on that host.
+- **Links of one's own** are only for whoever is signed in, and kept in their account
+  (`src/sources/`); a guest sees nothing of this. There are two kinds: a link they give a channel of
+  the list, from the link button under the player or from the message that a channel is
+  unavailable, and a server of theirs, set in the settings, that gives links to any number of
+  channels ([README](README.md), "A personal source server"). The order is the personal link, then the
+  server's, then the site's: each is tried when the one before it does not play. A channel the site has no link
+  for is listed once it has one of these. What is said of a channel that works only in part was
+  said of the site's link, so it is not shown with another one first.
+- **The personal server** is asked by the browser itself as the site opens and by "refresh" in its
+  window, never otherwise. Its links stay in memory until the time it gave and then go; no answer
+  leaves those it gave before, and a refusal takes them back. Its window says what came and until
+  when, or what went wrong. The key is never shown again, and a new address on another host needs it typed anew.
+- **What plays goes on** when other channels' links change: a channel starts over only when its own
+  links did (`src/channels/keepLinks.ts`).
 - **Versions.** A change to the list needs none. A change to the site's behaviour that viewers
   notice is a minor version (CLAUDE.md, section 7).
 
@@ -378,7 +393,7 @@ are now. The site's keys rest meanwhile.
   [project-template](https://github.com/matan0810/project-template), "Sign-in"). The one
   difference: where to return to is kept in the browser, since the bookmark's links are too long
   for an address. The admin area has the same button and menu, without the settings. Signing in gives a viewer
-  nothing more yet (issue #14), and the whole site works without it.
+  links of their own (section 4), and the whole site works without it.
 - **Deleting the account** follows the owner's one procedure for all their sites
   ([project-template#5](https://github.com/matan0810/project-template/issues/5)): from the last line of the settings, a window says
   what goes and what stays, Cancel has the focus, and the red button waits for a typed word.

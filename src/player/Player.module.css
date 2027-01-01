@@ -112,9 +112,31 @@
   opacity: 0.8;
 }
 
+.errorButtons {
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.secondaryButton {
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: #fff;
+  font-weight: 600;
+}
+
+.secondaryButton:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
 .primaryButton {
   flex: none;
-  margin-top: 4px;
   height: 40px;
   padding: 0 20px;
   border: none;

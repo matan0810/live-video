@@ -8,6 +8,7 @@ import type { ReportInput } from '../../shared/reports';
 import { parseSiteMessage, type MessageInput } from '../../shared/siteMessage';
 import { parseSystemStatus } from '../../shared/system';
 import type { Use } from '../../shared/usage';
+import { parseUserSources, type UserSources } from '../../shared/userSources';
 import { parseSavedList, type SavedList } from '../../shared/channels/savedList';
 import { parseExtractedLinks, parseLog, parseReports, parseUses } from './responses';
 
@@ -141,6 +142,16 @@ export async function endSession(token: string) {
 /** The account a session belongs to, and whether it is an admin now. */
 export async function fetchAccount(token: string) {
   return expect(await request('/me', { token }), parseAccount);
+}
+
+/** The links, and the server of their own, that the signed-in person set for themselves. */
+export async function fetchSources(token: string) {
+  return expect(await request('/me/sources', { token }), parseUserSources);
+}
+
+/** Saves them in place of what was there, and answers them as saved. */
+export async function saveSources(token: string, body: UserSources) {
+  return expect(await request('/me/sources', { method: 'PUT', body, token }), parseUserSources);
 }
 
 export async function deleteAccount(token: string) {

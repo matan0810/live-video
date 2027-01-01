@@ -12,6 +12,8 @@ breaking changes are major.
 - A channel whose server refuses it is tried again after 1, 5 and 15 minutes and then only when asked, instead of every 15 seconds, and says so.
 
 ### Added
+- Whoever is signed in can give any channel a link of their own, from the button under the player or from the message that it is unavailable. It plays before the site's link and is kept in the account.
+- Whoever is signed in can set a server of their own in the settings ("שרת מקורות אישי") that gives the site links to channels.
 - For the admin: the link finder and the bookmark also find the stream of players that ask for DASH at a `live.livx` address, and give its HLS link. A bookmark saved before this has to be dragged to the bar again.
 
 ### Removed

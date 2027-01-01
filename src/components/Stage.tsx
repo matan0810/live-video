@@ -1,11 +1,15 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { linksFor } from '../../shared/userSources';
 import type { Channel, ChannelGroup } from '../channels';
+import { isCustomChannelId } from '../channels/customChannels';
 import { isRadio } from '../channels/isRadio';
 import type { useChannelChoice } from '../hooks/useChannelChoice';
 import { MultiViewGrid } from '../multiview/MultiViewGrid';
 import type { GuideChannels } from '../player/ChannelGuide';
 import { Player } from '../player/Player';
 import type { PlayerStatus } from '../player/playerStatus';
+import { useSources } from '../sources/context';
+import { OwnLinkDialog } from '../sources/OwnLinkDialog';
 import { useCounted } from '../usage/useCounted';
 import { PlayerActions } from './PlayerActions';
 
@@ -47,6 +51,9 @@ export function Stage({
   const { multiView, neighbours, selectByOffset, isWaiting, start } = choice;
   const { view } = multiView;
   useCounted('multi-view', view !== null && !isWaiting);
+  const { isSignedIn, own } = useSources();
+  // Here, not by its buttons: the one in the player's message goes when it tries again.
+  const [isLinkOpen, setIsLinkOpen] = useState(false);
   const channel = channels.find(({ id }) => id === activeChannelId);
 
   if (view) {
@@ -73,31 +80,41 @@ export function Stage({
     );
   }
   if (!channel) return empty;
+  const canSetLink = isSignedIn && !isCustomChannelId(channel.id);
+  const isSet = linksFor(own, channel.id).length > 0;
+  const ownLink = canSetLink ? { isSet, open: () => setIsLinkOpen(true) } : null;
   return (
-    <Player
-      channel={channel}
-      isWaiting={isWaiting}
-      onStart={start}
-      onStatusChange={onStatusChange}
-      isListHidden={isListHidden}
-      neighbours={neighbours}
-      guide={guide}
-      onStep={selectByOffset}
-      isTheaterMode={isTheaterMode}
-      onToggleTheater={onToggleTheater}
-      resumeMaxAgeMs={resumeMaxAgeMs}
-      actions={
-        <PlayerActions
-          channel={channel}
-          canMultiView={!isRadio(channel)}
-          isFavorite={favoriteIds.includes(channel.id)}
-          onToggleFavorite={onToggleFavorite}
-          onStartMultiView={() => {
-            start();
-            multiView.start(channel.id);
-          }}
-        />
-      }
-    />
+    <>
+      <Player
+        channel={channel}
+        isWaiting={isWaiting}
+        onStart={start}
+        onStatusChange={onStatusChange}
+        isListHidden={isListHidden}
+        neighbours={neighbours}
+        guide={guide}
+        onStep={selectByOffset}
+        isTheaterMode={isTheaterMode}
+        onToggleTheater={onToggleTheater}
+        resumeMaxAgeMs={resumeMaxAgeMs}
+        ownLink={ownLink}
+        actions={
+          <PlayerActions
+            channel={channel}
+            canMultiView={!isRadio(channel)}
+            isFavorite={favoriteIds.includes(channel.id)}
+            onToggleFavorite={onToggleFavorite}
+            ownLink={ownLink}
+            onStartMultiView={() => {
+              start();
+              multiView.start(channel.id);
+            }}
+          />
+        }
+      />
+      {canSetLink && (
+        <OwnLinkDialog channel={channel} isOpen={isLinkOpen} onClose={() => setIsLinkOpen(false)} />
+      )}
+    </>
   );
 }

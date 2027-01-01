@@ -166,7 +166,7 @@ OnAir's policy is a page of its own, `public/privacy.html`, not the page the own
 4. Changes visibility (private/group → public, admin inspection UI) or stores data about people who didn't sign up.
 5. Adds tracking cookies/storage, ads/payments, sensitive data, or features aimed at children under 13.
 6. Loads any asset from outside the site: a channel logo or a programme's picture from an external address.
-7. Sends what a person watches or likes to the server: favourites, own channels, the last channel, places in a broadcast, history (issue #14).
+7. Sends what a person watches or likes to the server: favourites, own channels, the last channel, places in a broadcast, history.
 
 **Decided, not to be raised again:** OnAir does not collect error reports from viewers' devices,
 unlike the owner's template. The owner gave them up on purpose (2026-12-26), for privacy: an

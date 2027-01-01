@@ -22,15 +22,17 @@ import { useUnavailableChannels } from './hooks/useUnavailableChannels';
 import { useI18n } from './i18n/context';
 import { MAX_CHANNELS_NARROW, MAX_CHANNELS_WIDE } from './multiview/multiView';
 import { SiteMessageBar } from './message/SiteMessageBar';
+import { usePersonalList } from './sources/usePersonalList';
 import { useCounted } from './usage/useCounted';
 import styles from './App.module.css';
 
 interface AppProps {
-  /** The channel list; never empty. */
+  /** The site's channel list; never empty. */
   catalogChannels: readonly CatalogChannel[];
 }
 
 export function App({ catalogChannels }: AppProps) {
+  const channels = usePersonalList(catalogChannels);
   const { t, language } = useI18n();
   const [activeChannelId, selectChannel] = useActiveChannel();
   const { favoriteIds, toggleFavorite } = useFavorites();
@@ -42,8 +44,8 @@ export function App({ catalogChannels }: AppProps) {
   useCounted('big-screen', isBigScreen);
   const searchRef = useRef<HTMLInputElement>(null);
   const shown = useMemo(
-    () => shownChannels(catalogChannels, showsUnavailable, activeChannelId),
-    [catalogChannels, showsUnavailable, activeChannelId],
+    () => shownChannels(channels, showsUnavailable, activeChannelId),
+    [channels, showsUnavailable, activeChannelId],
   );
   const lists = useChannelLists(shown, customChannels, favoriteIds, activeChannelId, t, language);
   const { orderedChannels, tab } = lists;
