@@ -296,20 +296,19 @@ not on this list is a gap: tell the owner.
 
 **The owner's decisions**
 
-| The template                                         | OnAir                                                    | Decided    |
-| ---------------------------------------------------- | -------------------------------------------------------- | ---------- |
-| Error reports from visitors' devices                 | None, for privacy (section 5)                            | 2026-12-26 |
-| The privacy page never opens over the site           | It does, in a window; the link keeps the page's address  | 2026-12-29 |
-| Privacy is in the about window                       | Not there: only at the foot and under the sign-in button | 2026-12-29 |
-| One privacy page for all the owner's sites           | A page of its own, `public/privacy.html`                 | 2026-12-23 |
-| The admin can stop sign-in from the admin's page     | None: signing in gives a viewer nothing yet              | 2026-12-30 |
-| `brand.json` and a script that draws the brand files | None: the files were drawn once and are here             | 2026-12-26 |
+| The template                                         | OnAir                                                                                                                                                          | Decided    |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Error reports from visitors' devices                 | None, for privacy (section 5)                                                                                                                                  | 2026-12-26 |
+| The privacy page never opens over the site           | It does, in a window; the link keeps the page's address                                                                                                        | 2026-12-29 |
+| Privacy is in the about window                       | Not there: only at the foot and under the sign-in button                                                                                                       | 2026-12-29 |
+| One privacy page for all the owner's sites           | A page of its own, `public/privacy.html`                                                                                                                       | 2026-12-23 |
+| The admin can stop sign-in from the admin's page     | None: nothing is public between users, and the server limits the rate                                                                                          | 2027-01-01 |
+| Downloading one's data                               | None: one's links and server address are shown on the site, and the access key is not, for security; a copy can be asked for by mail, as the privacy page says | 2027-01-01 |
+| `brand.json` and a script that draws the brand files | None: the files were drawn once and are here                                                                                                                   | 2026-12-26 |
 
 **Rules with nothing here to apply to**
 
 - Groups, invitations, nicknames and hidden records: there are none; what is deleted is gone.
-- Downloading one's data: the server keeps nothing a person wrote, and favourites and own
-  channels are only on the device (issue #14 would change that).
 - The site asks in its own window: it does. The bookmark alone uses the browser's `alert`,
   because it runs on another site's page.
 - One component per file, up to 150 lines: `src/components/icons.tsx` holds all the icons, which are
