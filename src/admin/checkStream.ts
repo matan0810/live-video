@@ -1,4 +1,4 @@
-import { isHlsSource, resolveStreamUrl } from '../../shared/channels/sources';
+import { isHlsSource } from '../../shared/channels/sources';
 import { readPlaylistInfo } from '../../shared/playlistInfo';
 
 export interface StreamCheck {
@@ -16,8 +16,7 @@ const HLS_SIGNATURE = '#EXTM3U';
 export async function checkStream(url: string): Promise<StreamCheck> {
   if (!isHlsSource(url)) return checkAudioStream(url);
   try {
-    const resolved = await resolveStreamUrl(url);
-    const response = await fetch(resolved, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!response.ok) return { isWorking: false, detail: `HTTP ${response.status}` };
     const body = await response.text();
     if (!body.trimStart().startsWith(HLS_SIGNATURE)) {

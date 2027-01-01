@@ -1,5 +1,5 @@
 import type Hls from 'hls.js';
-import { isHlsSource, resolveStreamUrl } from '../../shared/channels/sources';
+import { isHlsSource } from '../../shared/channels/sources';
 import { loadHls } from './loadHls';
 import { onPlay } from './onPlay';
 import type { PlayerStatus } from './playerStatus';
@@ -151,15 +151,11 @@ export function playSources(
     // loaded only for HLS playlists.
     const isHls = isHlsSource(source);
     events.onPlainAudio(!isHls);
-    let url: string;
     let HlsClass: typeof Hls | null;
     try {
-      [url, HlsClass] = await Promise.all([
-        resolveStreamUrl(source),
-        isHls && hasMediaSource() ? loadHls() : null,
-      ]);
+      HlsClass = isHls && hasMediaSource() ? await loadHls() : null;
     } catch (error) {
-      loadNextSource(error instanceof Error ? error.message : 'Could not resolve the stream');
+      loadNextSource(error instanceof Error ? error.message : 'Could not load the player');
       return;
     }
     if (isDisposed) return;
@@ -168,9 +164,9 @@ export function playSources(
 
     events.onHlsJs(isHls && Boolean(HlsClass?.isSupported()));
     if (!isHls) {
-      video.src = url;
+      video.src = source;
     } else if (HlsClass?.isSupported()) {
-      hls = startHls(HlsClass, video, url, {
+      hls = startHls(HlsClass, video, source, {
         onProgress: () => (networkAttempts = 0),
         // Attaching the media again leaves it paused.
         onRecovered: play,
@@ -182,7 +178,7 @@ export function playSources(
       });
       events.onHls(hls);
     } else if (video.canPlayType(NATIVE_HLS_TYPE)) {
-      video.src = url;
+      video.src = source;
     } else {
       events.onStatus('error');
       return;

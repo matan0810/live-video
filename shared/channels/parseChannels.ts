@@ -9,7 +9,6 @@ import {
 } from './types.ts';
 import { isRecord } from '../isRecord.ts';
 import { isPlace } from './places.ts';
-import { isStreamSource } from './sources.ts';
 import { isHttpsUrl } from './url.ts';
 
 /** The fields a channel of the list may have. */
@@ -76,8 +75,8 @@ function parseChannel(value: unknown, position: number): CatalogChannel {
   if (!Array.isArray(sources)) {
     return fail(`"sources" must be a list (id: ${id})`);
   }
-  if (!sources.every(isStreamSource)) {
-    return fail(`every source must be an https URL or a mako: path (id: ${id})`);
+  if (!sources.every(isHttpsUrl)) {
+    return fail(`every source must be an https URL (id: ${id})`);
   }
 
   if (nameEn !== undefined && !isNonEmptyString(nameEn)) {

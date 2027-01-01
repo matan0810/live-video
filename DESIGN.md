@@ -152,7 +152,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
   it would hide the broadcast and collide with the channel bar. "Unavailable" wins over
   both. Today: Fox News (its official preview stream, which has no sound) and ABC News (HEVC only).
 - **Important channels are never deleted for lack of a link.** They stay in the list the
-  owner edits, with an empty `sources` list (N12, Kan Educational, Sky News), so a link can be added in
+  owner edits, with an empty `sources` list (N12, Sky News), so a link can be added in
   the admin area. A channel the owner no longer wants is removed (Walla, TRT World).
 
 ## 4. Where the channel list comes from
@@ -192,8 +192,7 @@ their auto-hiding, gestures and translated labels.
   OK. In multi-view one press plays them all. From the first press on, picking a channel or
   stepping to the next plays at once. While it waits, the list does not say "playing now".
 - Links are tried in order; a link that fails before playing gives way to the next, and
-  only when all have failed is the channel unavailable. A `mako:` link first asks mako for
-  a playback ticket.
+  only when all have failed is the channel unavailable.
 - A link that has not started within **20 seconds** counts as failed.
 - hls.js loads after the page shows. Quality never exceeds what the player's size can
   show, with very dense phone screens counted as double density.

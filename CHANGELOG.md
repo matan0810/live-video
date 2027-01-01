@@ -10,6 +10,9 @@ breaking changes are major.
 ### Changed
 - Channels with no link are no longer listed. "Unavailable channels" in the settings brings them back.
 
+### Removed
+- For the admin: links that start with `mako:` are no longer accepted, only https links.
+
 ## [2.28.0] - 2026-12-31
 
 ### Changed

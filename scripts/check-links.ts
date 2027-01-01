@@ -10,7 +10,7 @@
  * which the workflow stores for the admin area's status board.
  */
 import { writeFile } from 'node:fs/promises';
-import { isHlsSource, resolveStreamUrl } from '../shared/channels/sources.ts';
+import { isHlsSource } from '../shared/channels/sources.ts';
 import type { LinkStatus } from '../shared/linkStatus.ts';
 import { findStreamProblems, isAudioContentType } from '../shared/streamProblems.ts';
 import {
@@ -48,7 +48,7 @@ async function checkSource(url: string): Promise<SourceResult> {
     problems: [],
   });
   try {
-    const response = await fetch(await resolveStreamUrl(url), {
+    const response = await fetch(url, {
       headers: { 'User-Agent': USER_AGENT, Origin: SITE_ORIGIN },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

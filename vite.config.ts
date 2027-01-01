@@ -11,7 +11,7 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
  * site only, with no inline script; Trusted Types refuse any HTML written from script
  * (src/trustedTypes.ts). Video, playlists and logos may come from any https host, because
  * viewers add their own channels and the admin can point a logo anywhere until it is copied
- * in; the Worker and mako are https hosts too (SECURITY.md lists them). hls.js plays through
+ * in; the Worker is an https host too (SECURITY.md lists the hosts). hls.js plays through
  * blob: media, runs a blob: worker, and gives each caption track an empty data: address. Only in the build: the dev server injects inline
  * scripts of its own.
  */

@@ -5,6 +5,14 @@ no ads, no sign-up. The interface is in Hebrew.
 
 Live at https://matan0810.github.io/live-video
 
+## Content and rights
+
+OnAir is a non-commercial personal project. It hosts and re-broadcasts nothing: it links only
+to open public streams, and bypasses no DRM or access control. If you hold the rights to
+something linked here and want it removed, write to the address on the site's
+[privacy page](https://matan0810.github.io/live-video/privacy.html) or open an issue; any such
+request is honoured promptly.
+
 ## Features
 
 - Hebrew, English, Russian and French, with the page direction following the language.
@@ -81,7 +89,7 @@ A channel looks like this:
 | `language` | Optional broadcast language, as an ISO 639-1 code (`shared/channels/types.ts`)                        |
 | `place`    | Optional country code or part of Israel (`shared/channels/places.ts`)                                 |
 | `group`    | `israel`, `world`, `arabic`, `languages`, `parliaments` or a radio group (`shared/channels/types.ts`) |
-| `sources`  | https HLS (`.m3u8`) links in priority order: primary first, then backups; or a `mako:` path           |
+| `sources`  | https HLS (`.m3u8`) links in priority order: primary first, then backups                              |
 
 An important channel with no working link is not deleted: give it an empty `sources` list
 (or clear its links in the admin area). Viewers see it, marked as unavailable, only if the settings ask for it. The daily
@@ -146,13 +154,6 @@ From a computer, `npm run worker:dev` runs the Worker locally (put
 the Google client, `ACCOUNT_PEPPER` and `ADMIN_USERS` in `worker/.dev.vars`, which git ignores); `npm run worker:sample` puts
 the sample list in its local storage.
 
-### Token-protected channels
-
-Keshet 12 (N12) only serves its stream with a short-lived ticket. A source written as
-`mako:<path>` (see the `n12` channel) makes the player ask mako's ticket service for a
-fresh ticket just before it plays (`shared/channels/sources.ts`). This runs in the
-viewer's browser, so no Worker is involved. N12 only plays from Israel.
-
 ## Link checks
 
 `.github/workflows/check-links.yml` runs `npm run check:links` daily against the
@@ -161,7 +162,7 @@ answers, it flags links that answer but cannot be watched: no sound, below 360p,
 only, a recording instead of live, or a server that refuses to serve the site
 (`shared/streamProblems.ts`). When a channel cannot be watched it opens an issue with a
 Hebrew report, and closes it once everything works again. Channels on hosts that refuse
-anyone outside Israel (`ISRAEL_ONLY_HOSTS` in `scripts/check-links.ts`) are listed
+anyone outside Israel (`ISRAEL_ONLY_HOSTS` in `scripts/linkReport.ts`) are listed
 separately rather than as failures, since the check runs abroad; the admin area's link
 check runs from your own browser and covers them. With the Cloudflare secrets set (the
 same ones the Worker's deploy uses), each run is also saved to the Worker's KV and shown

@@ -54,6 +54,7 @@ describe('parseChannels', () => {
     ['an unknown language', [{ ...valid, language: 'xx' }]],
     ['an unknown place', [{ ...valid, place: 'XX' }]],
     ['a non-https source', [{ ...valid, sources: ['http://example.com/live.m3u8'] }]],
+    ['a source of another scheme', [{ ...valid, sources: ['other:/live/index.m3u8'] }]],
     ['a malformed source', [{ ...valid, sources: ['not a url'] }]],
     ['duplicate ids', [valid, valid]],
   ])('rejects %s', (_label, data) => {

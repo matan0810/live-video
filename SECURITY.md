@@ -74,7 +74,6 @@ words are handed numbers alone (`scripts/warnings.ts`).
 | `accounts.google.com`, `oauth2.googleapis.com`                  | Signing in: the page the viewer goes to, and the Worker's question who signed in               | viewers who sign in, the Worker |
 | The Worker (`live-video-api…workers.dev`)                       | The channel list, the message to everyone, reports, counting use, the admin API                | every viewer                    |
 | Stream hosts (any https)                                        | The channels' video and the radio stations' audio; viewers can add channels of their own       | every viewer                    |
-| `mass.mako.co.il`                                               | A playback ticket for `mako:` links (N12)                                                      | those watching                  |
 | `www.omnycontent.com`, `traffic.omny.fm` and its delivery hosts | Stations' recorded programmes: the feeds when the list is opened, the audio when one is played | viewers who open them           |
 | `glzxml.blob.core.windows.net` and listed radio streams         | The song on now, read by the Worker; the viewer's address is not passed on                     | the Worker                      |
 | Logo hosts                                                      | Only for a logo given as an outside address (Known limits)                                     | every viewer                    |
@@ -168,8 +167,6 @@ Downloads: the site offers none, so file-name and CSV-formula rules do not apply
   the file is added to the site. A test holds every stored logo to being a real image by its
   content, at most 300 KB, and an SVG to having no scripts, event handlers or outside
   references, since one opened directly would run on the site's origin.
-- To play N12 the browser asks `mass.mako.co.il` for a playback ticket. The request
-  carries only the stream path, nothing about the viewer.
 - Streams come from third parties. The site plays them as they are and has no control over
   their content or availability.
 - The channel list is public: every viewer's browser gets it, from the Worker and from the copy
