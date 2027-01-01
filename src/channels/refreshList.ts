@@ -1,4 +1,5 @@
 import type { SavedList } from '../../shared/channels/savedList';
+import { keepLinks } from './keepLinks';
 
 interface ListSources {
   /** The list itself, from the Worker. */
@@ -10,19 +11,6 @@ interface ListSources {
 const isOlder = (list: SavedList, than: SavedList) => (list.savedAt ?? '') < (than.savedAt ?? '');
 
 const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-/**
- * The new list, with the old list's own array of links wherever a channel's links are the
- * same: the player starts over when that array changes, not when another channel is edited.
- */
-function withKeptLinks(list: SavedList, shown: SavedList): SavedList {
-  const before = new Map(shown.channels.map(({ id, sources }) => [id, sources]));
-  const channels = list.channels.map((channel) => {
-    const sources = before.get(channel.id);
-    return sources && isSame(sources, channel.sources) ? { ...channel, sources } : channel;
-  });
-  return { ...list, channels };
-}
 
 /**
  * Brings the list up to date and hands over each one worth showing. The Worker's answer
@@ -38,7 +26,7 @@ export async function refreshList(
   let hasSaved = false;
   const show = (list: SavedList) => {
     if (isSame(list, shown)) return;
-    shown = shown ? withKeptLinks(list, shown) : list;
+    shown = shown ? { ...list, channels: keepLinks(list.channels, shown.channels) } : list;
     onList(shown);
   };
   const read = async (source: () => Promise<SavedList>) => {
