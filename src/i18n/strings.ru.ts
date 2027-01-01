@@ -94,6 +94,7 @@ export const ru: Strings = {
   errorReload: 'Перезагрузить',
   errorStart: 'На главную',
   retryingSoon: 'Автоматическая повторная попытка через несколько секунд',
+  refusedHint: 'Сервер канала сейчас отказывает в показе',
   retryNow: 'Повторить сейчас',
   retrying: (name) => `Повторная попытка: ${name}…`,
   noLinkTitle: (name) => `${name} – сейчас нет ссылки на эфир`,

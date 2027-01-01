@@ -2,6 +2,7 @@ import type Hls from 'hls.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlayerStatus } from './playerStatus';
 import { playSources } from './playSources';
+import { SourceRounds } from './recovery';
 import { nativeLiveWindow, rangePairs, type LiveWindow } from './liveWindow';
 
 export type { LiveWindow } from './liveWindow';
@@ -15,6 +16,8 @@ export type { LiveWindow } from './liveWindow';
  * online) and through freezes (restarted), and dropped only when that keeps failing.
  * Uses hls.js for HLS where Media Source Extensions exist and the browser's own player
  * otherwise, and for plain audio streams (radio).
+ *
+ * A server that refuses (HTTP 401, 403, 429) is not asked again at the same pace: recovery.ts.
  *
  * A channel the viewer paused stays paused through all of that, until they play it.
  *
@@ -34,6 +37,7 @@ export function useHlsPlayer(
   const isPlainAudioRef = useRef(false);
   /** The sources the viewer paused: loading them again must not start the sound. */
   const pausedSources = useRef<readonly string[] | null>(null);
+  const roundsRef = useRef<SourceRounds | null>(null);
   const [status, setStatus] = useState<PlayerStatus>('loading');
   const [attempt, setAttempt] = useState(0);
   const [isAutoMuted, setIsAutoMuted] = useState(false);
@@ -41,6 +45,9 @@ export function useHlsPlayer(
   const [isHlsJs, setIsHlsJs] = useState(false);
   /** Why the last source failed, shown under the error message to help diagnose a channel. */
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
+
+  /** All sources failed: how long until they are worth loading again, or null for never. */
+  const [retryIn, setRetryIn] = useState<number | null>(null);
 
   // Reset the status during render when the channel changes, so the previous
   // channel's status is never shown for the new one.
@@ -56,12 +63,15 @@ export function useHlsPlayer(
   useEffect(() => {
     const video = videoRef.current;
     if (!video || waits) return;
+    if (roundsRef.current?.sources !== sources) roundsRef.current = new SourceRounds(sources);
 
     return playSources(video, sources, {
       keepsSound,
       held: pausedSources,
+      rounds: roundsRef.current,
       events: {
         onStatus: setStatus,
+        onRetryIn: setRetryIn,
         onError: setErrorDetail,
         onAutoMuted: setIsAutoMuted,
         onHls: (hls) => (hlsRef.current = hls),
@@ -78,8 +88,9 @@ export function useHlsPlayer(
     setAttempt((current) => current + 1);
   }, []);
 
-  /** The viewer asks for it again, so it plays. */
+  /** The viewer asks for it again, so it plays, and every source gets its chance. */
   const retry = useCallback(() => {
+    roundsRef.current = null;
     pausedSources.current = null;
     reload();
   }, [reload]);
@@ -113,6 +124,7 @@ export function useHlsPlayer(
     hlsRef,
     status: waits ? ('waiting' as const) : status,
     errorDetail,
+    retryIn,
     retry,
     reload,
     pause,

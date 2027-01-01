@@ -82,6 +82,7 @@ export const fr: Strings = {
   errorReload: 'Recharger',
   errorStart: 'Page d’accueil',
   retryingSoon: 'Nouvel essai automatique dans quelques secondes',
+  refusedHint: 'Le serveur de la chaîne refuse de la diffuser pour le moment',
   retryNow: 'Réessayer maintenant',
   retrying: (name) => `Nouvel essai : ${name}…`,
   noLinkTitle: (name) => `${name} – aucun lien de diffusion pour le moment`,

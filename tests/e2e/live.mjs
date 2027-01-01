@@ -114,7 +114,8 @@ async function main() {
         if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
         if (target.host === 'stream.example') {
           world.streamRequests += 1;
-          if (world.isStreamDown) return route.fulfill({ status: 503, headers: CORS });
+          if (world.isStreamDown)
+            return route.fulfill({ status: world.downStatus ?? 503, headers: CORS });
           return target.pathname.endsWith('.m3u8')
             ? route.fulfill({ body: playlist(), headers: CORS })
             : route.fulfill({ body: SEGMENT, headers: { ...CORS, 'Content-Type': 'audio/mpeg' } });
@@ -177,8 +178,15 @@ async function main() {
       // Once a test asks for it, long waits (retry back-off) pass a hundred times faster. Not the
       // 20 seconds a source has to start (START_TIMEOUT_MS): a slow machine needs them.
       const wait = window.setTimeout.bind(window);
-      window.setTimeout = (run, ms, ...rest) =>
-        wait(run, window.isHurried && ms >= 1000 && ms !== 20_000 ? ms / 100 : ms, ...rest);
+      // The player's waits for a server that refuses are noted, and pass faster still.
+      const refusedWaits = [60_000, 300_000, 900_000];
+      window.__longWaits = [];
+      window.setTimeout = (run, ms, ...rest) => {
+        if (!window.isHurried || ms < 1000 || ms === 20_000) return wait(run, ms, ...rest);
+        if (!refusedWaits.includes(ms)) return wait(run, ms / 100, ...rest);
+        window.__longWaits.push(ms);
+        return wait(run, ms / 1000, ...rest);
+      };
     }, stored);
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
@@ -325,6 +333,27 @@ async function main() {
       world.isStreamDown = false;
       await isPlaying(page);
       await close();
+    },
+    'a server that refuses is not asked again and again': async (name) => {
+      for (const downStatus of [401, 403, 429]) {
+        const { page, world, close } = await visit(name, { 'active-channel': 'one' });
+        world.downStatus = downStatus;
+        await openAndPlay(page);
+        world.isStreamDown = true;
+        await hurry(page);
+        await page.getByRole('alert').getByText('מסרב כרגע').waitFor();
+        // It is tried three more times, further apart, and then it is left alone.
+        const waits = () => page.evaluate(() => window.__longWaits);
+        await page.waitForFunction(() => window.__longWaits.length === 3);
+        const asked = world.streamRequests;
+        await waitUntil(() => world.streamRequests > asked);
+        await page.getByRole('alert').getByText('מסרב כרגע').waitFor();
+        assert.deepEqual(await waits(), [60_000, 300_000, 900_000], `after HTTP ${downStatus}`);
+        world.isStreamDown = false;
+        await page.getByRole('button', { name: 'נסה שוב עכשיו' }).click();
+        await isPlaying(page);
+        await close();
+      }
     },
     'the player library that did not load is asked for again': async (name) => {
       const { page, close } = await visit(name);

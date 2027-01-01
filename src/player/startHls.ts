@@ -1,5 +1,6 @@
 import type Hls from 'hls.js';
 import { UNSUPPORTED_FORMAT } from './codecSupport';
+import { isRefusal } from './recovery';
 import { WATCHED_MAX_SECONDS } from './watchedPart';
 
 interface HlsEvents {
@@ -7,7 +8,8 @@ interface HlsEvents {
   onProgress: () => void;
   /** The picture's decoder was started over, once. */
   onRecovered: () => void;
-  onNetworkLost: (hls: Hls, detail: string) => void;
+  /** `isRefused`: the server answered, and refused. */
+  onNetworkLost: (hls: Hls, detail: string, isRefused: boolean) => void;
   /** The source cannot be played on. */
   onFailed: (detail: string) => void;
 }
@@ -47,8 +49,9 @@ export function startHls(
     }
     const code = data.response?.code;
     const detail = code ? `${data.details} (HTTP ${code})` : data.details;
-    if (data.type === HlsClass.ErrorTypes.NETWORK_ERROR) events.onNetworkLost(hls, detail);
-    else events.onFailed(detail);
+    if (data.type === HlsClass.ErrorTypes.NETWORK_ERROR) {
+      events.onNetworkLost(hls, detail, isRefusal(code));
+    } else events.onFailed(detail);
   });
   hls.loadSource(url);
   hls.attachMedia(video);

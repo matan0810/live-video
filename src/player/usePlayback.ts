@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/context';
 import { useCounted } from '../usage/useCounted';
 import { UNSUPPORTED_FORMAT } from './codecSupport';
 import type { PlayerStatus } from './playerStatus';
+import { ROUND_MS } from './recovery';
 import { useAutoPictureInPicture } from './useAutoPictureInPicture';
 import { useAutoRetry } from './useAutoRetry';
 import { useDvr } from './useDvr';
@@ -41,7 +42,7 @@ export function usePlayback({
   resumeMaxAgeMs,
 }: PlaybackOptions): Playback {
   const stream = useHlsPlayer(channel.sources, { keepsSound: true, isWaiting });
-  const { videoRef, hlsRef, status, errorDetail, reload, pause } = stream;
+  const { videoRef, hlsRef, status, errorDetail, retryIn, reload, pause } = stream;
   useStartOnPlay(videoRef, isWaiting, onStart);
   const { isRetrying, retryWithFeedback } = useRetryFeedback(stream.retry);
   const dvr = useDvr(videoRef, hlsRef, stream.getLiveWindow);
@@ -72,7 +73,7 @@ export function usePlayback({
   const hasNoLink = channel.sources.length === 0;
   const isUnsupportedFormat = errorDetail === UNSUPPORTED_FORMAT;
   // Nothing changes by retrying a channel with no link or one this browser cannot play.
-  useAutoRetry(status, reload, !hasNoLink && !isUnsupportedFormat);
+  useAutoRetry(status, reload, hasNoLink || isUnsupportedFormat ? null : retryIn);
   // A channel without sound has nothing to unmute.
   const canUnmute =
     status === 'playing' && stream.isAutoMuted && !channel.limits?.includes('no-sound');
@@ -89,6 +90,7 @@ export function usePlayback({
     problem: {
       hasNoLink,
       isUnsupportedFormat,
+      isRefused: retryIn === null || retryIn > ROUND_MS,
       errorDetail,
       onRetry: retryWithFeedback,
       isRetrying,
@@ -111,6 +113,8 @@ export interface Playback {
   problem: {
     hasNoLink: boolean;
     isUnsupportedFormat: boolean;
+    /** Every link of it was refused: it is tried again rarely, or no more. */
+    isRefused: boolean;
     errorDetail: ReturnType<typeof useHlsPlayer>['errorDetail'];
     onRetry: () => void;
     isRetrying: boolean;

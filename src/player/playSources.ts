@@ -3,7 +3,7 @@ import { isHlsSource } from '../../shared/channels/sources';
 import { loadHls } from './loadHls';
 import { onPlay } from './onPlay';
 import type { PlayerStatus } from './playerStatus';
-import { networkRetryDelay, RestartBudget, StallWatch } from './recovery';
+import { networkRetryDelay, RestartBudget, StallWatch, type SourceRounds } from './recovery';
 import { applySound, rememberSound } from './soundChoice';
 import { startHls } from './startHls';
 
@@ -24,6 +24,8 @@ function hasMediaSource() {
 /** What the player is told as it goes. */
 export interface PlaybackEvents {
   onStatus: (status: PlayerStatus) => void;
+  /** All have failed: how long until they are worth loading again, or null for never. */
+  onRetryIn: (delayMs: number | null) => void;
   /** Why the last source failed. */
   onError: (detail: string) => void;
   onAutoMuted: (isAutoMuted: boolean) => void;
@@ -40,6 +42,8 @@ interface PlaybackOptions {
   keepsSound: boolean;
   /** The sources the viewer paused: loading them again must not start the sound. */
   held: { current: readonly string[] | null };
+  /** Which of the sources may be tried now; it outlives each loading of the channel. */
+  rounds: SourceRounds;
   events: PlaybackEvents;
 }
 
@@ -50,7 +54,7 @@ interface PlaybackOptions {
 export function playSources(
   video: HTMLVideoElement,
   sources: readonly string[],
-  { keepsSound, held, events }: PlaybackOptions,
+  { keepsSound, held, rounds, events }: PlaybackOptions,
 ): () => void {
   let hls: Hls | null = null;
   let sourceIndex = 0;
@@ -121,16 +125,22 @@ export function playSources(
     void load();
   };
 
+  const refuse = () => {
+    const source = sources[sourceIndex];
+    if (source !== undefined) rounds.refuse(source);
+  };
+
   /** A source that has played lost the network: try it again rather than drop it. */
-  const recoverNetwork = (lost: Hls, detail: string) => {
+  const recoverNetwork = (lost: Hls, detail: string, isRefused: boolean) => {
     if (navigator.onLine === false) {
       // Nothing to retry until the device is back online; the `online` handler resumes.
       isWaitingForNetwork = true;
       events.onStatus('loading');
       return;
     }
-    const delay = networkRetryDelay(networkAttempts);
+    const delay = networkRetryDelay(networkAttempts, isRefused);
     if (delay === null) {
+      if (isRefused) refuse();
       loadNextSource(detail);
       return;
     }
@@ -141,8 +151,12 @@ export function playSources(
   };
 
   const load = async () => {
+    while (sourceIndex < sources.length && !rounds.mayTry(sources[sourceIndex] ?? '')) {
+      sourceIndex += 1;
+    }
     const source = sources[sourceIndex];
     if (source === undefined) {
+      events.onRetryIn(rounds.next());
       events.onStatus('error');
       return;
     }
@@ -170,9 +184,13 @@ export function playSources(
         onProgress: () => (networkAttempts = 0),
         // Attaching the media again leaves it paused.
         onRecovered: play,
-        onNetworkLost: (lost, detail) => {
-          if (hasPlayed) recoverNetwork(lost, detail);
-          else loadNextSource(detail);
+        onNetworkLost: (lost, detail, isRefused) => {
+          if (hasPlayed) {
+            recoverNetwork(lost, detail, isRefused);
+            return;
+          }
+          if (isRefused) refuse();
+          loadNextSource(detail);
         },
         onFailed: loadNextSource,
       });
@@ -180,6 +198,7 @@ export function playSources(
     } else if (video.canPlayType(NATIVE_HLS_TYPE)) {
       video.src = source;
     } else {
+      events.onRetryIn(rounds.next());
       events.onStatus('error');
       return;
     }
@@ -189,6 +208,8 @@ export function playSources(
   const handlePlaying = () => {
     clearTimeout(startTimeout);
     hasPlayed = true;
+    const source = sources[sourceIndex];
+    if (source !== undefined) rounds.accept(source);
     events.onStatus('playing');
   };
   // Loading resets the element without a pause event, so each one is somebody's doing.

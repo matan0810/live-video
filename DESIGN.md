@@ -200,6 +200,12 @@ their auto-hiding, gestures and translated labels.
   after 1, 2, 4, 8, 15, 15 and 15 seconds, and at once when the device is back online.
   Video that does not move for **15 seconds** while it should is restarted; more than
   **two restarts in five minutes** and the link counts as broken.
+- **A server that refuses** (HTTP 401, 403 or 429) is not asked again at that pace, since it may
+  count or charge for every request (`SourceRounds` in `src/player/recovery.ts`): a link refused
+  while it plays gets two retries, and then 1, 5 and 15 minutes pass before it is tried again, and
+  after that only when the viewer asks. Meanwhile the channel's other links are tried as usual. The
+  message says that the server refuses, with "try again now". A browser that plays HLS by itself,
+  and a server that refuses without CORS headers, do not tell the reason, so there it stays 15 seconds.
 - An unavailable channel is retried automatically every **15 seconds**, except a channel
   with no link and one whose format the browser cannot play (HEVC in most desktop
   browsers): those say so and wait.

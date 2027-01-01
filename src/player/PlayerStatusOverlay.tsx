@@ -9,6 +9,8 @@ interface PlayerStatusOverlayProps {
   hasNoLink: boolean;
   /** The browser cannot play the stream's format: retrying would not help. */
   isUnsupportedFormat: boolean;
+  /** Its servers refuse: it is not tried again every few seconds. */
+  isRefused: boolean;
   errorDetail: string | null;
   onRetry: () => void;
   /** Just pressed "try again": say so for a moment, even if it fails again at once. */
@@ -23,6 +25,7 @@ export function PlayerStatusOverlay({
   name,
   hasNoLink,
   isUnsupportedFormat,
+  isRefused,
   errorDetail,
   onRetry,
   isRetrying,
@@ -30,6 +33,7 @@ export function PlayerStatusOverlay({
 }: PlayerStatusOverlayProps) {
   const { t } = useI18n();
   const retry = onRetry;
+  const failedHint = isRefused ? t.refusedHint : t.retryingSoon;
   return (
     <>
       {isRetrying && (
@@ -57,7 +61,7 @@ export function PlayerStatusOverlay({
         <div className={styles.overlay} role="alert">
           <strong className={styles.errorTitle}>{t.channelUnavailable(name)}</strong>
           <span className={styles.errorHint}>
-            {isUnsupportedFormat ? t.unsupportedFormat : t.retryingSoon}
+            {isUnsupportedFormat ? t.unsupportedFormat : failedHint}
           </span>
           {errorDetail && !isUnsupportedFormat && (
             <span className={styles.errorDetail} dir="ltr">
