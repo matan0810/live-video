@@ -418,6 +418,43 @@ async function main() {
       assert.equal(await listed.count(), 0);
       await close();
     },
+    'the message and its buttons fit the smallest phones, in every language': async (name) => {
+      const own = { overrides: { one: ['https://stream.example/own/live.m3u8'] } };
+      const visits = ['he', 'en', 'ru', 'fr'].flatMap((language) => [
+        [language, {}],
+        [language, { sources: { ...own, providerUrl: null, providerToken: null } }],
+        [language, { downStatus: 403 }],
+      ]);
+      const check = async ([language, settings]) => {
+        const stored = { 'active-channel': 'one', account: ACCOUNT, language };
+        const { page, close } = await visit(name, stored, { isStreamDown: true, ...settings });
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto(url);
+        await page.locator('section button:has(svg)').first().click();
+        await page.getByRole('alert').getByRole('button').nth(1).waitFor();
+        for (const width of [320, 360, 390]) {
+          await page.setViewportSize({ width, height: 640 });
+          const hidden = await page.getByRole('alert').evaluate((alert) => {
+            const picture = alert.getBoundingClientRect();
+            const isOut = (part) => {
+              const { top, bottom, left, right } = part.getBoundingClientRect();
+              if (top === bottom) return false;
+              if (top < picture.top || bottom > picture.bottom) return true;
+              if (part.tagName !== 'BUTTON') return false;
+              // What a finger would meet at either end of it.
+              return [left + 20, right - 20].some(
+                (x) => !part.contains(document.elementFromPoint(x, (top + bottom) / 2)),
+              );
+            };
+            const parts = alert.querySelectorAll('strong, span, button');
+            return [...parts].filter(isOut).map((part) => part.textContent);
+          });
+          assert.deepEqual(hidden, [], `${language}, ${width}px, ${JSON.stringify(settings)}`);
+        }
+        await close();
+      };
+      for (const one of visits) await check(one);
+    },
     'the window of a link stays open while the player tries again': async (name) => {
       const stored = { 'active-channel': 'one', account: ACCOUNT };
       const { page, world, close } = await visit(name, stored);
