@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   findIframes,
   findStreamLinks,
-  isStreamRequest,
   isTemporaryLink,
   MAX_STREAM_LINKS,
+  normalizeStreamUrl,
 } from './streamLinks';
 
 const BASE = 'https://tv.example/live/';
@@ -55,15 +55,50 @@ describe('findIframes', () => {
   });
 });
 
-describe('isStreamRequest', () => {
+describe('normalizeStreamUrl', () => {
+  const EDGE = 'https://n-12-3.il.cdn-redge.media';
+
   it.each([
-    ['https://cdn.example/live/master.m3u8', true],
-    ['https://cdn.example/live/index.m3u8?token=1', true],
-    ['https://cdn.example/live/seg001.ts', false],
-    ['https://cdn.example/m3u8-guide.html', false],
-    ['http://cdn.example/live.m3u8', false],
-  ])('%s → %s', (url, expected) => {
-    expect(isStreamRequest(url)).toBe(expected);
+    'https://cdn.example/live/master.m3u8',
+    'https://cdn.example/live/index.m3u8?token=1',
+    `${EDGE}/livehls/demo/live.livx/playlist.m3u8?x=1`,
+  ])('leaves the playlist %s as it is', (url) => {
+    expect(normalizeStreamUrl(url)).toBe(url);
+  });
+
+  it.each([
+    [
+      'https://cdn.example/livedash/demo/one/live.livx?indexMode=live&startTime=1',
+      'https://cdn.example/livehls/demo/one/live.livx/playlist.m3u8',
+    ],
+    [
+      'https://cdn.example/livedash/demo/one/live.livx?indexMode',
+      'https://cdn.example/livehls/demo/one/live.livx/playlist.m3u8',
+    ],
+    [
+      `${EDGE}/livedash/demo/one/live.livx?indexMode`,
+      'https://r.il.cdn-redge.media/livehls/demo/one/live.livx/playlist.m3u8',
+    ],
+    [
+      `${EDGE}/livedash/oil/kancdn-live/demo/live.livx?indexMode`,
+      'https://kancdn.medonecdn.net/livehls/oil/kancdn-live/demo/live.livx/playlist.m3u8',
+    ],
+  ])('makes the HLS address of %s', (url, expected) => {
+    expect(normalizeStreamUrl(url)).toBe(expected);
+  });
+
+  it.each([
+    ['a piece of a stream', 'https://cdn.example/live/seg001.ts'],
+    ['a page', 'https://cdn.example/m3u8-guide.html'],
+    ['an http playlist', 'http://cdn.example/live.m3u8'],
+    ['an http index', 'http://cdn.example/livedash/demo/live.livx?indexMode'],
+    ['the sound track', 'https://cdn.example/livedash/demo/live.livx?indexMode&type=audio'],
+    ['the picture track', 'https://cdn.example/livedash/demo/live.livx?type=video&indexMode'],
+    ['a request without an index', 'https://cdn.example/livedash/demo/live.livx?startTime=1'],
+    ['another kind of path', 'https://cdn.example/other/demo/live.livx?indexMode'],
+    ['not an address', 'live.livx?indexMode'],
+  ])('finds nothing in %s', (_what, url) => {
+    expect(normalizeStreamUrl(url)).toBeNull();
   });
 });
 

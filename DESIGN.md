@@ -424,6 +424,9 @@ are now. The site's keys rest meanwhile.
   up to 15 times a day), then the iptv-org directory for the same website.
 - **Bookmark**: run on a channel's own site while it plays, it sends the stream links that
   page loaded to the admin area (`#/admin?add=…`), for sites that hide them from the cloud.
+- **A player that asks for DASH** at a `live.livx` address is offered as HLS, which the same server
+  gives at an address made from it (`normalizeStreamUrl` in `shared/streamLinks.ts`), under the
+  network's lasting name rather than one numbered server of it. Both finders do this.
 - **Message to everyone**: one line, in Hebrew and optionally in English (shown in every language
   but Hebrew), for one of a few numbers of days (`MESSAGE` in `shared/limits.ts`). It stands under
   the header, above the player, until it ends, is taken down (asks twice) or the viewer closes it

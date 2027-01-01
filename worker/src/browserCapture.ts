@@ -1,4 +1,4 @@
-import { isStreamRequest, MAX_STREAM_LINKS } from '../../shared/streamLinks';
+import { MAX_STREAM_LINKS, normalizeStreamUrl } from '../../shared/streamLinks';
 
 /** A real browser tab, as far as capturing a player's requests needs one. */
 export interface CaptureSession {
@@ -45,8 +45,9 @@ export async function captureStreamRequests(
 
   try {
     await session.open(url, (requested) => {
-      if (found.size >= MAX_STREAM_LINKS || !isStreamRequest(requested)) return;
-      found.add(requested);
+      const link = normalizeStreamUrl(requested);
+      if (link === null || found.size >= MAX_STREAM_LINKS) return;
+      found.add(link);
       firstFoundAt ??= Date.now();
     });
 

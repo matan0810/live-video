@@ -41,6 +41,16 @@ describe('captureStreamRequests', () => {
     expect(session.closed).toBe(true);
   });
 
+  it('reports the HLS address of a player that asks for DASH, once', async () => {
+    const session = fakeSession((emit) => {
+      emit('https://cdn.example/livedash/demo/live.livx?indexMode&startTime=1');
+      emit('https://cdn.example/livedash/demo/live.livx?indexMode&startTime=2');
+      emit('https://cdn.example/livedash/demo/live.livx?indexMode&type=video');
+    });
+    const links = await captureStreamRequests(async () => session, 'https://site.example', FAST);
+    expect(links).toEqual(['https://cdn.example/livehls/demo/live.livx/playlist.m3u8']);
+  });
+
   it('nudges a player that waits for a click', async () => {
     const session = fakeSession(
       () => undefined,

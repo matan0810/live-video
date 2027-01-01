@@ -57,14 +57,40 @@ export function findIframes(html: string, baseUrl: string): string[] {
 
 const STREAM_REQUEST_PATTERN = /\.m3u8(?:[?#]|$)/i;
 
-/** Whether a URL a player requested is an HLS playlist worth reporting. */
-export function isStreamRequest(url: string): boolean {
+/** Whether a URL a player requested is an HLS playlist. */
+function isStreamRequest(url: string): boolean {
   if (!isHttpsUrl(url)) return false;
   try {
     return STREAM_REQUEST_PATTERN.test(new URL(url).pathname + new URL(url).search);
   } catch {
     return false;
   }
+}
+
+/** One numbered server of a delivery network: it may be gone tomorrow, its network's name stays. */
+const NUMBERED_EDGE = /^n-\d+-\d+\.il\.cdn-redge\.media$/i;
+
+function stableHost({ hostname, pathname }: URL) {
+  if (!NUMBERED_EDGE.test(hostname)) return hostname;
+  return pathname.includes('/oil/kancdn-live/') ? 'kancdn.medonecdn.net' : 'r.il.cdn-redge.media';
+}
+
+/**
+ * The HLS playlist behind an address a player requested, or null when there is none. Some
+ * players ask for DASH (`/livedash/…/live.livx?indexMode…`), which the site does not play;
+ * the same server offers the same stream as HLS at an address made from it.
+ */
+export function normalizeStreamUrl(url: string): string | null {
+  if (isStreamRequest(url)) return url;
+  if (!isHttpsUrl(url)) return null;
+  const address = new URL(url);
+  const query = address.searchParams;
+  const isIndex =
+    /^\/live(dash|hls)\/.*\/live\.livx$/.test(address.pathname) && query.has('indexMode');
+  // Those of one track carry its pieces, not the stream.
+  if (!isIndex || ['audio', 'video'].includes(query.get('type') ?? '')) return null;
+  const path = address.pathname.replace('/livedash/', '/livehls/');
+  return `https://${stableHost(address)}${path}/playlist.m3u8`;
 }
 
 const TOKEN_PARAMS =

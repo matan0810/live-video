@@ -10,6 +10,9 @@ breaking changes are major.
 ### Changed
 - Channels with no link are no longer listed. "Unavailable channels" in the settings brings them back.
 
+### Added
+- For the admin: the link finder and the bookmark also find the stream of players that ask for DASH at a `live.livx` address, and give its HLS link. A bookmark saved before this has to be dragged to the bar again.
+
 ### Removed
 - For the admin: links that start with `mako:` are no longer accepted, only https links.
 

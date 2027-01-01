@@ -25,6 +25,9 @@ describe('buildBookmarklet', () => {
           { name: 'https://cdn.example/live/master.m3u8' },
           { name: 'https://cdn.example/app.js' },
           { name: 'http://insecure.example/x.m3u8' },
+          { name: 'https://cdn.example/livedash/demo/live.livx?indexMode&startTime=1' },
+          { name: 'https://cdn.example/livedash/demo/live.livx?indexMode&startTime=2' },
+          { name: 'https://cdn.example/livedash/demo/live.livx?indexMode&type=audio' },
         ],
       },
       document: { title: 'ערוץ בדיקה', querySelectorAll: () => [] },
@@ -35,8 +38,12 @@ describe('buildBookmarklet', () => {
     const code = decodeURIComponent(buildBookmarklet(ADMIN).slice('javascript:'.length));
     new Function(...Object.keys(scope), code)(...Object.values(scope));
     expect(opened).toHaveLength(1);
+    expect(decodeURIComponent(opened[0] ?? '').match(/livedash/g)).toHaveLength(1);
     expect(readBookmarkletPayload(new URL(opened[0] ?? '').hash)).toEqual({
-      links: ['https://cdn.example/live/master.m3u8'],
+      links: [
+        'https://cdn.example/live/master.m3u8',
+        'https://cdn.example/livehls/demo/live.livx/playlist.m3u8',
+      ],
       title: 'ערוץ בדיקה',
       page: 'https://tv.example/live',
     });
