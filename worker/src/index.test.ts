@@ -86,6 +86,7 @@ beforeEach(() => {
     EXTRACT_LIMITER: createFakeLimiter(10),
     NOW_PLAYING_LIMITER: createFakeLimiter(2),
     USE_LIMITER: createFakeLimiter(30),
+    SOURCES_LIMITER: createFakeLimiter(20),
   };
 });
 
@@ -164,6 +165,7 @@ describe('a field the server does not know', () => {
       ['PUT', '/admin/channels', { channels: [channel], ...extra }],
       ['PUT', '/admin/channels', { channels: [{ ...channel, ...extra }] }],
       ['POST', '/admin/extract', { url: 'https://tv.example/live', ...extra }],
+      ['PUT', '/me/sources', { overrides: {}, ...extra }],
     ];
     for (const [method, path, body] of requests) {
       const response = await call(method, path, { body, token });

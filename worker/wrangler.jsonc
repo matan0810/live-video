@@ -28,6 +28,7 @@
       "simple": { "limit": 30, "period": 60 },
     },
     { "name": "USE_LIMITER", "namespace_id": "1005", "simple": { "limit": 30, "period": 60 } },
+    { "name": "SOURCES_LIMITER", "namespace_id": "1006", "simple": { "limit": 20, "period": 60 } },
   ],
   // Every ten minutes the Worker deletes what has had its time (src/cleanup.ts).
   "triggers": { "crons": ["*/10 * * * *"] },

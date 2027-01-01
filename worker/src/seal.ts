@@ -40,3 +40,30 @@ export async function unseal(env: Env, code: string, sealed: string): Promise<st
     return undefined;
   }
 }
+
+// What is kept sealed in the database may be sealed again with the same key, for the same
+// owner, so each time gets a nonce of its own, which goes in front of it.
+const NONCE_BYTES = 12;
+
+/** A text to keep in the database, which only this Worker can read, and only for its owner. */
+export async function sealFor(env: Env, owner: string, text: string): Promise<string> {
+  const iv = crypto.getRandomValues(new Uint8Array(NONCE_BYTES));
+  const key = await keyOf(env, `kept:${owner}`);
+  const plain = new TextEncoder().encode(text);
+  const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+  return base64url(new Uint8Array([...iv, ...new Uint8Array(sealed)]));
+}
+
+/** The kept text, or null when it was changed or is another's. */
+export async function unsealFor(env: Env, owner: string, kept: string): Promise<string | null> {
+  try {
+    const bytes = fromBase64url(kept);
+    const iv = bytes.slice(0, NONCE_BYTES);
+    const key = await keyOf(env, `kept:${owner}`);
+    const sealed = bytes.slice(NONCE_BYTES);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, sealed);
+    return new TextDecoder().decode(plain);
+  } catch {
+    return null;
+  }
+}

@@ -25,6 +25,7 @@ export function forgetUsers(sql: Sql, where: string, ...values: Value[]): Statem
   const picked = `SELECT id FROM users WHERE ${where}`;
   return [
     sql.prepare(`DELETE FROM sign_in_codes WHERE user IN (${picked})`).bind(...values),
+    sql.prepare(`DELETE FROM user_sources WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM sessions WHERE user IN (${picked})`).bind(...values),
     sql.prepare(`DELETE FROM users WHERE ${where}`).bind(...values),
   ];

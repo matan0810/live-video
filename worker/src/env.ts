@@ -33,6 +33,7 @@ export interface Env {
   EXTRACT_LIMITER: RateLimit;
   NOW_PLAYING_LIMITER: RateLimit;
   USE_LIMITER: RateLimit;
+  SOURCES_LIMITER: RateLimit;
 }
 
 export const KV_KEYS = {

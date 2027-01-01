@@ -25,7 +25,7 @@ export const CHANNEL_FIELDS = [
   'sources',
 ] as const satisfies readonly (keyof CatalogChannel)[];
 
-const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LOCAL_LOGO_PATTERN = /^logos\/[a-z0-9-]+\.(svg|png|jpg|webp)$/;
 
 function isNonEmptyString(value: unknown): value is string {

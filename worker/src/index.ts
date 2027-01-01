@@ -24,6 +24,7 @@ import {
 } from './reports';
 import { endSession, startSession } from './session';
 import { putMessage, readMessage, removeMessage } from './siteMessage';
+import { readSources, saveSources } from './sources';
 import { readSystem } from './system';
 import { countUse, readUses } from './uses';
 
@@ -99,6 +100,10 @@ function route(request: Request, env: Env): Promise<Response> {
         return readMe(request, env);
       case 'DELETE /me':
         return deleteMe(request, env);
+      case 'GET /me/sources':
+        return readSources(request, env);
+      case 'PUT /me/sources':
+        return saveSources(request, env);
       case 'PUT /admin/channels':
         return saveChannels(request, env);
       case 'GET /admin/reports':
