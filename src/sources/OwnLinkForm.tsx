@@ -27,7 +27,6 @@ export function OwnLinkForm({ channelId, onDone }: { channelId: string; onDone: 
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <p className={styles.intro}>{t.ownLinkIntro}</p>
       <label className={styles.field}>
         <span className={styles.label}>{t.ownLinkAddress}</span>
         <input
@@ -63,7 +62,6 @@ export function OwnLinkForm({ channelId, onDone }: { channelId: string; onDone: 
           </button>
         )}
       </div>
-      <p className={styles.note}>{t.savedInAccount}</p>
     </form>
   );
 }

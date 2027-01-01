@@ -91,3 +91,47 @@
   color: var(--color-text-muted);
   font-size: 0.8125rem;
 }
+
+.picker {
+  position: relative;
+}
+
+.picker select {
+  padding-inline-end: 40px;
+  appearance: none;
+}
+
+.picker svg {
+  position: absolute;
+  inset-block-start: 13px;
+  inset-inline-end: 12px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.links {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.link {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.links [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.fold {
+  padding: 4px 14px 14px;
+}

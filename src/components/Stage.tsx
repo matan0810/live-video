@@ -52,7 +52,7 @@ export function Stage({
   const { view } = multiView;
   useCounted('multi-view', view !== null && !isWaiting);
   const { isSignedIn, own } = useSources();
-  // Here, not by its buttons: the one in the player's message goes when it tries again.
+  // Here, not by its button, which goes with the player's message when it tries again.
   const [isLinkOpen, setIsLinkOpen] = useState(false);
   const channel = channels.find(({ id }) => id === activeChannelId);
 
@@ -104,7 +104,6 @@ export function Stage({
             canMultiView={!isRadio(channel)}
             isFavorite={favoriteIds.includes(channel.id)}
             onToggleFavorite={onToggleFavorite}
-            ownLink={ownLink}
             onStartMultiView={() => {
               start();
               multiView.start(channel.id);

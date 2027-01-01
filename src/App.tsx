@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { CatalogChannel, Channel } from './channels';
+import type { Channel } from './channels';
 import { shownChannels } from './channels/shownChannels';
 import { startPicks } from './channels/startPicks';
 import type { ChannelKind } from './channels/channelKinds';
@@ -26,13 +26,8 @@ import { usePersonalList } from './sources/usePersonalList';
 import { useCounted } from './usage/useCounted';
 import styles from './App.module.css';
 
-interface AppProps {
-  /** The site's channel list; never empty. */
-  catalogChannels: readonly CatalogChannel[];
-}
-
-export function App({ catalogChannels }: AppProps) {
-  const channels = usePersonalList(catalogChannels);
+export function App() {
+  const channels = usePersonalList();
   const { t, language } = useI18n();
   const [activeChannelId, selectChannel] = useActiveChannel();
   const { favoriteIds, toggleFavorite } = useFavorites();

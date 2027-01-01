@@ -1,18 +1,25 @@
-import { useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Dialog } from '../components/Dialog';
 import { CaretIcon } from '../components/icons';
-import { useI18n } from '../i18n/context';
 import { SettingName } from '../settings/SettingName';
 import settings from '../settings/Settings.module.css';
 import { useSources } from './context';
-import { ProviderForm } from './ProviderForm';
 import { SourcesLoading } from './SourcesLoading';
 
-/** In the settings of whoever is signed in: the way to the window of their own server. */
-export function ProviderRow({ onCloseAll }: { onCloseAll: () => void }) {
-  const { t } = useI18n();
+interface SourcesRowProps {
+  label: string;
+  hint: string;
+  /** Closes the settings under the window too. */
+  onCloseAll: () => void;
+  /** The window's body, once it is known what was set. */
+  children: ReactNode;
+}
+
+/** In the settings of whoever is signed in: the way to a window on sources of their own. */
+export function SourcesRow({ label, hint, onCloseAll, children }: SourcesRowProps) {
   const { saved } = useSources();
   const [isOpen, setIsOpen] = useState(false);
+  const id = useId();
   return (
     <>
       <button
@@ -21,7 +28,7 @@ export function ProviderRow({ onCloseAll }: { onCloseAll: () => void }) {
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
       >
-        <SettingName id="own-server" label={t.provider} hint={t.providerHint} />
+        <SettingName id={id} label={label} hint={hint} />
         <CaretIcon className={`${settings.end} ${settings.onward}`} />
       </button>
       <Dialog
@@ -31,9 +38,9 @@ export function ProviderRow({ onCloseAll }: { onCloseAll: () => void }) {
           onCloseAll();
         }}
         onBack={() => setIsOpen(false)}
-        title={t.provider}
+        title={label}
       >
-        {saved ? <ProviderForm /> : <SourcesLoading />}
+        {saved ? children : <SourcesLoading />}
       </Dialog>
     </>
   );

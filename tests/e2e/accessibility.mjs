@@ -98,7 +98,7 @@ const ANSWERS = {
 /** The report button's name, in each language of the test. */
 const REPORT_NAME = /^(דיווח|Report|Signaler|Сообщить)/;
 
-/** The button of a link of one's own, in the player's bar. */
+/** The button of a link of one's own, in the message that the channel is unavailable. */
 const OWN_LINK_NAME = /^(קישור משלי|My own link|Mon lien|Своя ссылка)$/;
 
 const MULTI_VIEW_NAME = /^(צפייה מרובה|Multi-|Несколько)/;
@@ -151,8 +151,7 @@ const SCREENS = {
   },
   'the window of a link of one’s own': async (page) => {
     await closeDialog(page);
-    // The message over the picture has one of that name too, which comes and goes.
-    await page.getByRole('button', { name: OWN_LINK_NAME }).last().click();
+    await page.getByRole('button', { name: OWN_LINK_NAME }).click();
     await dialog(page).locator('input').waitFor();
     await dialog(page).locator('input').fill('wrong');
     await page.keyboard.press('Enter');
@@ -164,8 +163,15 @@ const SCREENS = {
     await settingsRow(page).click();
     await dialog(page).waitFor();
   },
+  'the window of all links of one’s own': async (page) => {
+    await dialog(page).locator('button[aria-haspopup="dialog"]').first().click();
+    await dialog(page).locator('li button').click();
+    await dialog(page).locator('li input').waitFor();
+  },
   'the window of a personal server': async (page) => {
-    await dialog(page).locator('button[aria-haspopup="dialog"]').click();
+    await page.keyboard.press('Escape');
+    await dialog(page).nth(1).waitFor({ state: 'detached' });
+    await dialog(page).locator('button[aria-haspopup="dialog"]').last().click();
     await dialog(page).last().locator('[role="status"][data-state="ready"]').waitFor();
   },
   'the privacy text': async (page) => {

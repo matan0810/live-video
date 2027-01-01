@@ -8,8 +8,8 @@ export function Site() {
   const { channels, hasFailed, retry } = useCatalog();
   if (!channels) return <ListStatus hasFailed={hasFailed} onRetry={retry} />;
   return (
-    <SourcesProvider>
-      <App catalogChannels={channels} />
+    <SourcesProvider channels={channels}>
+      <App />
     </SourcesProvider>
   );
 }

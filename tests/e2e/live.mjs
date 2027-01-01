@@ -356,14 +356,12 @@ async function main() {
     'a guest is offered no link of their own': async (name) => {
       const { page, world, close } = await visit(name, { 'active-channel': 'one' });
       await openAndPlay(page);
-      await page.getByRole('button', { name: 'שיתוף הערוץ' }).waitFor();
-      assert.equal(await page.getByRole('button', { name: 'קישור משלי' }).count(), 0);
       world.isStreamDown = true;
       await hurry(page);
       await failed(page);
       assert.equal(await page.getByRole('button', { name: 'הוספת קישור משלי' }).count(), 0);
       await openSettings(page);
-      assert.equal(await page.getByRole('button', { name: 'שרת מקורות אישי' }).count(), 0);
+      assert.equal(await page.getByRole('button', { name: /אישי/ }).count(), 0);
       await close();
     },
     "a link of one's own plays first, and the site's when it does not": async (name) => {
@@ -371,10 +369,20 @@ async function main() {
       const { page, world, close } = await visit(name, stored);
       const link = page.getByLabel('כתובת (https)');
       const save = page.getByRole('button', { name: 'שמירה', exact: true });
-      const open = () => page.getByRole('button', { name: 'קישור משלי', exact: true }).click();
+      const openLinks = async () => {
+        await openSettings(page);
+        await page.getByRole('button', { name: 'קישורים אישיים לערוצים' }).click();
+      };
+      const pick = page.getByLabel('הוספת קישור לערוץ');
+      const listed = page.getByRole('dialog').getByRole('listitem').getByRole('button');
       const asked = (path) => waitUntil(() => world.streamPaths.includes(path));
       await openAndPlay(page);
-      await open();
+      const inPlayer = page.getByRole('region', { name: 'נגן' });
+      await inPlayer.getByRole('button', { name: 'שיתוף הערוץ' }).waitFor();
+      assert.equal(await inPlayer.getByRole('button', { name: /קישור/ }).count(), 0);
+      await openLinks();
+      assert.equal(await listed.count(), 0);
+      await pick.selectOption({ label: 'ערוץ ראשון' });
       await link.fill('http://stream.example/own/live.m3u8');
       await save.click();
       await page.getByRole('alert').getByText('https מלאה').waitFor();
@@ -382,6 +390,10 @@ async function main() {
       await save.click();
       await link.waitFor({ state: 'detached' });
       assert.deepEqual(world.sources.overrides, { one: ['https://stream.example/own/live.m3u8'] });
+      // It is listed there, and no longer among those to choose.
+      await listed.filter({ hasText: 'ערוץ ראשון' }).filter({ hasText: '/own/live' }).waitFor();
+      assert.equal(await pick.locator('option', { hasText: 'ערוץ ראשון' }).count(), 0);
+      assert.equal(await pick.locator('option', { hasText: 'תחנת רדיו' }).count(), 1);
       await asked('/own/live.m3u8');
       await isPlaying(page);
       const stored1 = await page.evaluate(() => JSON.stringify({ ...localStorage }));
@@ -397,11 +409,13 @@ async function main() {
         return at >= 0 && world.streamPaths.lastIndexOf(site) > at;
       });
       await isPlaying(page);
-      await open();
+      await openLinks();
+      await listed.first().click();
       assert.equal(await link.inputValue(), 'https://stream.example/own/live.m3u8');
       await page.getByRole('button', { name: 'הסרה', exact: true }).click();
       await link.waitFor({ state: 'detached' });
       assert.deepEqual(world.sources.overrides, {});
+      assert.equal(await listed.count(), 0);
       await close();
     },
     'the window of a link stays open while the player tries again': async (name) => {

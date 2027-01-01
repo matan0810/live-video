@@ -69,9 +69,9 @@ Quiet and made for watching: the video is the brightest thing on the page.
   control at the end: a switch for on or off, choices side by side for two or three, the device's
   own drop-down list for more. **Display:** language (each by its own name), look (auto, which
   follows the device / light / dark), the channel list (rows / logos), unavailable channels (off), TV mode. **Watching:** how
-  long a place in a broadcast is kept. **OnAir:** about and privacy. Last, small and grey, and only
+  long a place in a broadcast is kept, and for whoever is signed in links of their own (section 4). **OnAir:** about and privacy. Last, small and grey, and only
   for whoever is signed in: "Delete account". Settings are kept on the device.
-  About and privacy open over the settings, with an arrow back to them: the X (or the shade) closes
+  About, privacy and the windows of one's own links open over the settings, with an arrow back to them: the X (or the shade) closes
   both, and Escape or the phone's Back goes back one step.
 - **TV mode** (the "big screen" layout in the code). For a TV seen from across the room (the setting, or B): the channel list
   is hidden, the player is centred and sized so the TV / Radio tabs and a large channel
@@ -178,12 +178,15 @@ Quiet and made for watching: the video is the brightest thing on the page.
   address works too, but depends on that host.
 - **Links of one's own** are only for whoever is signed in, and kept in their account
   (`src/sources/`); a guest sees nothing of this. There are two kinds: a link they give a channel of
-  the list, from the link button under the player or from the message that a channel is
-  unavailable, and a server of theirs, set in the settings, that gives links to any number of
+  the list, and a server of theirs that gives links to any number of
   channels ([README](README.md), "A personal source server"). The order is the personal link, then the
   server's, then the site's: each is tried when the one before it does not play. A channel the site has no link
   for is listed once it has one of these. What is said of a channel that works only in part was
   said of the site's link, so it is not shown with another one first.
+- **Both are managed in the settings**, under "Watching" (the owner, 2027-01-01): they are needed rarely, so
+  the player's bar has no button for them. One window lists the channels that were given a link, each
+  opening in place to change it or take it off, with the other channels to choose from below. The one other way in is where it
+  helps: a button in the message that a channel is unavailable.
 - **The personal server** is asked by the browser itself as the site opens and by "refresh" in its
   window, never otherwise. Its links stay in memory until the time it gave and then go; no answer
   leaves those it gave before, and a refusal takes them back. Its window says what came and until

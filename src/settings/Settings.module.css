@@ -36,7 +36,8 @@
   text-decoration: none;
 }
 
-.row + .row {
+/* Not only the next one: a window opened from a row stands between it and the next. */
+.row ~ .row {
   border-block-start: 1px solid var(--color-border);
 }
 
