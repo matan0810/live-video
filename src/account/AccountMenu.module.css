@@ -16,7 +16,7 @@
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
   background: var(--color-surface-raised);
   font-size: 0.9375rem;
 }
@@ -109,7 +109,6 @@
   font-size: 0.9375rem;
   font-weight: 500;
   text-align: start;
-  text-decoration: none;
 }
 
 .row:hover {
@@ -117,9 +116,5 @@
 }
 
 .row svg {
-  color: var(--color-text-muted);
-}
-
-.row:disabled {
   color: var(--color-text-muted);
 }

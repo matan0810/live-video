@@ -36,7 +36,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
   tiles' own tint), changing with the channel: around the player on a computer, on the row
   under the picture on a phone. It never touches the picture. A black and white logo has no
   glow, and neither does multi-view. A radio station's card takes the same colour.
-- **Symbols before words** (the owner, 2027-01-02). A logo, a symbol or a coloured dot says it wherever it is understood by itself; words come where it is not, short and as people speak. Nothing explains what the screen can show. A symbol alone still has a name for screen readers.
+- **Symbols before words** (the owner, 2027-01-02). A logo, a symbol or a coloured dot says it wherever it is understood by itself; words come where it is not, short and as people speak. Nothing explains what the screen can show. A symbol alone still has a name for screen readers. **Text about a button shows the button's own symbol beside it**, the same one from `src/components/icons.tsx`, and never describes it ("the squares button under the player"): the tips in the about window are the model (the owner's standard, 2027-01-02).
 - **Start screen.** The site returns to the channel last watched, waiting to be played, so the empty
   player is seen on a first visit. It says what the site is, in the about window's words (Google
   asks this of the home page of a site that signs in with it), and offers four channels to start from, one tap away: the
@@ -62,10 +62,11 @@ Quiet and made for watching: the video is the brightest thing on the page.
 - **No page of how to use, and no first-visit guide** (the owner, 2026-12-30): the screens explain
   themselves, and the about window holds the few tips, each beside the symbol of its button, and the keyboard shortcuts.
 
-- **One button in the header.** Beside the site's name there is only a round button: the first
-  letter of whoever is signed in, or a figure. Its menu is short and quiet, every row alike: who
-  is signed in with the account's code (a press copies it), "מסך אדמין" (a shield, for an admin
-  alone), the settings, and signing in or out. A new entry must be as needed as these.
+- **A button for each thing in the header** (the owner, 2027-01-02, in place of one menu for all).
+  Beside the site's name, each one press away: the admin area (a shield, for an admin alone), the
+  settings (a gear), and last the account: the first letter of whoever is signed in, whose menu
+  has the account's code (a press copies it) and signing out, or a figure that signs in. What is
+  not one of these belongs inside one of them.
 - **Settings.** A window of framed groups, a line for each setting, its name at the start and its
   control at the end: a switch for on or off, choices side by side for two or three, the device's
   own drop-down list for more. **Display:** language (each by its own name), look (auto, which

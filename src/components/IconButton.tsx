@@ -10,6 +10,7 @@ interface IconButtonProps {
   isPressed?: boolean;
   /** Set for a button that shows and hides a part of the page. */
   isExpanded?: boolean;
+  isDisabled?: boolean;
   variant?: 'outlined' | 'ghost';
   className?: string;
 }
@@ -20,6 +21,7 @@ export function IconButton({
   children,
   isPressed,
   isExpanded,
+  isDisabled,
   variant = 'outlined',
   className,
 }: IconButtonProps) {
@@ -32,6 +34,7 @@ export function IconButton({
       aria-pressed={isPressed}
       aria-expanded={isExpanded}
       title={label}
+      disabled={isDisabled}
       onClick={onClick}
     >
       {children}

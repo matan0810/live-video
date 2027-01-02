@@ -114,8 +114,8 @@ const openMenu = async (page) => {
   await page.locator('header [role="group"]').waitFor();
 };
 
-/** In the menu of whoever is signed in: before the last row, which signs out. */
-const settingsRow = (page) => page.locator('header [role="group"] button').nth(-2);
+/** The last button of its own in the header: the account's has a menu around it. */
+const settingsButton = (page) => page.locator('header > button').last();
 
 /** What opens each screen, from the one before it. */
 const SCREENS = {
@@ -159,8 +159,7 @@ const SCREENS = {
   },
   'the settings': async (page) => {
     await closeDialog(page);
-    await openMenu(page);
-    await settingsRow(page).click();
+    await settingsButton(page).click();
     await dialog(page).waitFor();
   },
   'the window of one’s links': async (page) => {
@@ -210,7 +209,7 @@ const SCREENS = {
     await openMenu(page);
   },
   'deleting the account': async (page) => {
-    await settingsRow(page).click();
+    await settingsButton(page).click();
     await dialog(page).locator('button').last().click();
     await dialog(page).locator('input').waitFor();
   },
@@ -224,9 +223,8 @@ const SIGNED_OUT_SCREENS = {
     await page.goBack();
     await page.locator('nav li').first().waitFor();
   },
-  'the menu, signed out': openMenu,
   'signing in': async (page) => {
-    await page.locator('header [role="group"] button').first().click();
+    await page.locator('header > div > button').click();
     await dialog(page).waitFor();
   },
   'a screen that broke': async (page) => {

@@ -4,7 +4,16 @@ import { useIsAboutOpen } from '../hooks/useAddress';
 import { useI18n } from '../i18n/context';
 import { closeOver } from '../siteAddress';
 import { Dialog } from './Dialog';
-import { FlagIcon, GridIcon, MoreIcon, PersonIcon, SeekIcon, StarIcon, TvIcon } from './icons';
+import {
+  FlagIcon,
+  GridIcon,
+  MoreIcon,
+  PersonIcon,
+  SeekIcon,
+  ShareIcon,
+  StarIcon,
+  TvIcon,
+} from './icons';
 import styles from './AboutDialog.module.css';
 
 /** Each tip beside the symbol of the button it is about, so that the button is known by sight. */
@@ -53,6 +62,7 @@ export function AboutDialog({ onCloseSettings }: { onCloseSettings?: () => void 
       </ul>
       {showsInstall && (
         <div className={styles.install}>
+          {!install && <ShareIcon />}
           <span>{install ? t.installHint : t.installHintApple}</span>
           {install && (
             <button type="button" className={styles.installButton} onClick={install}>

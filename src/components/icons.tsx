@@ -300,14 +300,6 @@ export function BackIcon() {
   );
 }
 
-export function SignInIcon() {
-  return (
-    <Icon>
-      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l4 4-4 4M13 12H4" />
-    </Icon>
-  );
-}
-
 export function LinkIcon({ className }: { className?: string }) {
   return (
     <Icon className={className}>

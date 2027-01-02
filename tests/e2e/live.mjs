@@ -255,7 +255,6 @@ async function main() {
         document.querySelector('video').addEventListener(event, () => (window.__stops += 1));
     });
   const openSettings = async (page) => {
-    await page.locator('header button[aria-expanded]').click();
     await page.getByRole('button', { name: 'הגדרות', exact: true }).click();
   };
   /** Opens the site, which waits, and presses play. */
@@ -711,16 +710,14 @@ async function main() {
       await page.keyboard.press('Space');
       await isPlaying(page);
       // A button reached with the keyboard: Space presses it.
-      const menu = page.getByRole('button', { name: 'תפריט' });
+      const settings = page.getByRole('button', { name: 'הגדרות' });
       for (let tabs = 0; tabs < 12; tabs += 1) {
         await page.keyboard.press('Tab');
-        if (await menu.evaluate((button) => button === document.activeElement)) break;
+        if (await settings.evaluate((button) => button === document.activeElement)) break;
       }
       await page.keyboard.press('Space');
-      await page.getByRole('group', { name: 'תפריט' }).waitFor();
-      assert.equal(await isPaused(page), false, 'and leaves the player alone');
-      await page.getByRole('button', { name: 'הגדרות' }).click();
       await page.locator('dialog[open]').waitFor();
+      assert.equal(await isPaused(page), false, 'and leaves the player alone');
       await page.keyboard.press('Digit2');
       assert.equal(new URL(page.url()).searchParams.get('ch') ?? 'one', 'one');
       await close();
@@ -781,7 +778,7 @@ async function main() {
       await page.goto(url);
       await page.getByRole('button', { name: 'החשבון' }).click();
       await page.getByRole('button', { name: 'התנתקות' }).click();
-      const guest = page.getByRole('button', { name: 'תפריט' });
+      const guest = page.getByRole('button', { name: 'התחברות' });
       await guest.waitFor();
       const answered = page.waitForResponse((response) => response.url().endsWith('/me'));
       beforeAccount.open();
@@ -1160,7 +1157,6 @@ async function main() {
         await openAndPlay(page);
         await countStops(page);
         const about = page.getByRole('dialog', { name: 'ברוכים הבאים' });
-        await page.getByRole('button', { name: 'תפריט' }).click();
         await page.getByRole('button', { name: 'הגדרות' }).click();
         await page.getByRole('button', { name: 'אודות' }).click();
         await about.waitFor();
@@ -1179,7 +1175,6 @@ async function main() {
       await openAndPlay(page);
       await countStops(page);
       const history = await page.evaluate(() => window.history.length);
-      await page.getByRole('button', { name: 'החשבון' }).click();
       await page.getByRole('button', { name: 'מסך אדמין' }).click();
       const heading = adminNav(page);
       await heading.waitFor();
@@ -1218,7 +1213,6 @@ async function main() {
       assert.ok(back - at < 5 && back >= at, 'from where it stopped, never loaded again');
       // One the viewer paused stays paused. By the browser's own buttons too, with a window left open on the site.
       await pause(page);
-      await page.getByRole('button', { name: 'החשבון' }).click();
       await page.getByRole('button', { name: 'הגדרות' }).click();
       await page.goForward();
       await heading.waitFor();

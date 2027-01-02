@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { Channel } from '../channels';
 import { displayName } from '../channels/displayName';
+import { PlusIcon, SpeakerIcon } from '../components/icons';
 import { useI18n } from '../i18n/context';
 import type { PlayerStatus } from '../player/playerStatus';
 import { StartOverlay } from '../player/StartOverlay';
@@ -83,7 +84,16 @@ export function MultiViewGrid({
         )}
       </div>
       <div className={styles.bar}>
-        <p className={styles.hint}>{t.multiViewHint(maxChannels)}</p>
+        <ul className={styles.hints}>
+          <li>
+            <PlusIcon />
+            {t.multiViewHint(maxChannels)}
+          </li>
+          <li>
+            <SpeakerIcon />
+            {t.multiViewSoundHint}
+          </li>
+        </ul>
         <button type="button" className={styles.exit} onClick={onExit}>
           {t.multiViewExit}
         </button>

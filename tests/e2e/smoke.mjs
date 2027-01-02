@@ -12,9 +12,8 @@ import { readFile } from 'node:fs/promises';
 import { chromium, devices } from 'playwright';
 import { preview } from 'vite';
 
-/** The settings, from the one button of the header: a guest's menu, or the account's. */
-async function openSettings(page, menuName = /^(תפריט|החשבון שלי)$/, settingsName = 'הגדרות') {
-  await page.locator('header').getByRole('button', { name: menuName }).click();
+/** The settings, from their button in the header. */
+async function openSettings(page, settingsName = 'הגדרות') {
   await page.locator('header').getByRole('button', { name: settingsName }).click();
 }
 
@@ -564,7 +563,7 @@ async function main() {
   await desktop.getByText('Israel', { exact: true }).waitFor();
   await desktop.getByRole('button', { name: 'Kan 11', exact: true }).waitFor();
   await desktop.reload();
-  await openSettings(desktop, 'Menu', 'Settings');
+  await openSettings(desktop, 'Settings');
   await desktop
     .getByRole('dialog', { name: 'Settings' })
     .getByRole('combobox', { name: 'Language' })
@@ -649,8 +648,8 @@ async function main() {
   await desktop.locator('aside').waitFor();
   step('desktop: TV mode by key and setting, remembered, with its own TV / radio tabs');
 
-  // The account's menu; the way to the admin area is in it only for a signed-in admin.
-  const adminRow = desktop.locator('header').getByRole('button', { name: 'מסך אדמין' });
+  // The account's menu; the button of the admin area is there only for a signed-in admin.
+  const adminButton = desktop.locator('header').getByRole('button', { name: 'מסך אדמין' });
   const avatar = desktop.getByRole('button', { name: 'החשבון שלי' });
   const menu = desktop.getByRole('group', { name: 'החשבון שלי' });
   const signInAs = async (account) => {
@@ -666,16 +665,17 @@ async function main() {
   await signInAs({ isAdmin: false });
   await avatar.click();
   await menu.getByText('0123-4567-89ab').waitFor();
-  assert.equal(await adminRow.count(), 0, 'no way to the admin area for a viewer');
+  assert.equal(await adminButton.count(), 0, 'no way to the admin area for a viewer');
   await desktop.keyboard.press('Escape');
   await menu.waitFor({ state: 'detached' });
   await signInAs({ isAdmin: true });
+  await adminButton.waitFor();
   await avatar.click();
-  await adminRow.waitFor();
 
   // Deleting: Cancel has the focus, and the red button waits for the word.
-  assert.equal(await menu.getByRole('button').count(), 4, 'code, admin area, settings, sign out');
-  await menu.getByRole('button', { name: 'הגדרות' }).click();
+  assert.equal(await menu.getByRole('button').count(), 2, 'code, sign out');
+  await openSettings(desktop);
+  await menu.waitFor({ state: 'detached' });
   await settings.getByRole('button', { name: 'מחיקת החשבון' }).click();
   const deleting = desktop.getByRole('dialog', { name: 'מחיקת החשבון' });
   const deleteButton = deleting.getByRole('button', { name: 'מחיקת החשבון' });
@@ -891,18 +891,18 @@ async function main() {
   step('phone: Russian and French open in their language');
 
   // A narrow phone: in every language each choice stays inside its frame, on one line.
-  for (const [locale, menuName, settingsName] of [
-    ['he-IL', 'תפריט', 'הגדרות'],
-    ['en-US', 'Menu', 'Settings'],
-    ['ru-RU', 'Меню', 'Настройки'],
-    ['fr-FR', 'Menu', 'Réglages'],
+  for (const [locale, settingsName] of [
+    ['he-IL', 'הגדרות'],
+    ['en-US', 'Settings'],
+    ['ru-RU', 'Настройки'],
+    ['fr-FR', 'Réglages'],
   ]) {
     const narrow = await open(
       { ...devices['iPhone 13'], viewport: { width: 360, height: 740 }, locale },
       `narrow ${locale}`,
     );
     await narrow.goto(url);
-    await openSettings(narrow, menuName, settingsName);
+    await openSettings(narrow, settingsName);
     await narrow.getByRole('radio').first().waitFor();
     const misfits = await narrow.evaluate(() =>
       [...document.querySelectorAll('dialog[open] [role=radio]')]
@@ -928,7 +928,7 @@ async function main() {
   for (const target of [
     pressed.locator('nav li button').first(),
     pressed.getByRole('tab').last(),
-    pressed.getByRole('button', { name: 'תפריט' }),
+    pressed.getByRole('button', { name: 'הגדרות' }),
     pressed.locator('footer a').first(),
   ]) {
     await target.scrollIntoViewIfNeeded();
