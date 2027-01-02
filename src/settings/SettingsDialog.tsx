@@ -4,9 +4,7 @@ import { CaretIcon } from '../components/icons';
 import { PrivacyLink } from '../privacy/PrivacyLink';
 import type { useSettings } from '../hooks/useSettings';
 import { useI18n } from '../i18n/context';
-import { OwnLinks } from '../sources/OwnLinks';
-import { ProviderPanel } from '../sources/ProviderPanel';
-import { SourcesRow } from '../sources/SourcesRow';
+import { MyLinksRow } from '../sources/MyLinksRow';
 import { LANGUAGE_LABELS, LANGUAGES } from '../i18n/strings';
 import { LIST_LAYOUTS } from '../listLayout';
 import { RESUME_CHOICES } from '../player/resumeSetting';
@@ -77,16 +75,7 @@ export function SettingsDialog({ isOpen, onClose, settings }: SettingsDialogProp
           options={RESUME_CHOICES.map((id) => ({ id, label: t.resumeChoices[id] }))}
           onChange={settings.onResume}
         />
-        {account && (
-          <>
-            <SourcesRow label={t.ownLinks} hint={t.ownLinksHint} onCloseAll={onClose}>
-              <OwnLinks />
-            </SourcesRow>
-            <SourcesRow label={t.provider} hint={t.providerHint} onCloseAll={onClose}>
-              <ProviderPanel />
-            </SourcesRow>
-          </>
-        )}
+        {account && <MyLinksRow onCloseAll={onClose} />}
       </SettingsGroup>
       <SettingsGroup title={t.brand}>
         <button type="button" className={styles.row} onClick={() => openOver(ABOUT_HASH)}>

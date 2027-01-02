@@ -36,6 +36,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
   tiles' own tint), changing with the channel: around the player on a computer, on the row
   under the picture on a phone. It never touches the picture. A black and white logo has no
   glow, and neither does multi-view. A radio station's card takes the same colour.
+- **Symbols before words** (the owner, 2027-01-02). A logo, a symbol or a coloured dot says it wherever it is understood by itself; words come where it is not, short and as people speak. Nothing explains what the screen can show. A symbol alone still has a name for screen readers.
 - **Start screen.** The site returns to the channel last watched, waiting to be played, so the empty
   player is seen on a first visit. It says what the site is, in the about window's words (Google
   asks this of the home page of a site that signs in with it), and offers four channels to start from, one tap away: the
@@ -71,7 +72,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
   follows the device / light / dark), the channel list (rows / logos), unavailable channels (off), TV mode. **Watching:** how
   long a place in a broadcast is kept, and for whoever is signed in links of their own (section 4). **OnAir:** about and privacy. Last, small and grey, and only
   for whoever is signed in: "Delete account". Settings are kept on the device.
-  About, privacy and the windows of one's own links open over the settings, with an arrow back to them: the X (or the shade) closes
+  About, privacy and the window of one's own links open over the settings, with an arrow back to them: the X (or the shade) closes
   both, and Escape or the phone's Back goes back one step.
 - **TV mode** (the "big screen" layout in the code). For a TV seen from across the room (the setting, or B): the channel list
   is hidden, the player is centred and sized so the TV / Radio tabs and a large channel
@@ -183,13 +184,10 @@ Quiet and made for watching: the video is the brightest thing on the page.
   server's, then the site's: each is tried when the one before it does not play. A channel the site has no link
   for is listed once it has one of these. What is said of a channel that works only in part was
   said of the site's link, so it is not shown with another one first.
-- **Both are managed in the settings**, under "Watching" (the owner, 2027-01-01): they are needed rarely, so
-  the player's bar has no button for them. One window lists the channels that were given a link, each
-  opening in place to change it or take it off, with the other channels to choose from below. The one other way in is where it
-  helps: a button in the message that a channel is unavailable.
+- **One line in the settings, "My links"**, under "Watching" (the owner, 2027-01-02), with the logos of up to two channels that have such a link. Its window shows the difference rather than explain it: the server is a frame with its address, a dot (connected or not) and refresh, and inside it the channels it gives links to; each link put in by hand stands outside it, with a link symbol. Pressing either opens it in place to change it or, by a bin that asks first, take it off. "Add" offers a link or a server; there is one server at most. Words come only when something is wrong. The player's bar has no button for any of this; the one other way in is in the message that a channel is unavailable.
 - **The personal server** is asked by the browser itself as the site opens, by "refresh" in its
   window, and by itself (the owner, 2027-01-02): five minutes before its links end (sooner when they are short lived), and on coming back to the tab once they are over. While it does not answer it is asked after 1, 2, 5, 10 and then every 30 minutes, never more than once a minute; a key that was refused is not tried again by itself (`src/sources/renewal.ts`). Its links stay in memory until the time it gave and then go; no answer
-  leaves those it gave before, and a refusal takes them back. Its window opens with a card: connected or what went wrong, the channels it gave links to, until when, and refresh. The address and key are folded in a line under it, and the only red button, save, comes with them (the owner, 2027-01-02). Disconnecting is a quiet line at the end, and asks twice. The key is never shown again, and a new address on another host needs it typed anew.
+  leaves those it gave before, and a refusal takes them back. The key is never shown again, and a new address on another host needs it typed anew.
 - **What plays goes on** when other channels' links change: a channel starts over only when its own
   links did (`src/channels/keepLinks.ts`). Links that the personal server renewed, or that are over, do not stop it either: it plays on from the old one, and takes the new one when that stops (`src/player/isRenewal.ts`).
 - **Versions.** A change to the list needs none. A change to the site's behaviour that viewers
@@ -468,6 +466,7 @@ are now. The site's keys rest meanwhile.
   100 lines. A save gives a line for each channel it added, changed or removed and one for a new
   order; one that touches more than 30 is a single line with their number. Who did it is not
   recorded (SECURITY.md).
+- **No link** is a broken link symbol and "בלי קישור"; a channel the admin alone has a link for, of their own or from their server, is a person and "רק אצלך". It is told in their browser and sent nowhere.
 - **Status colours**, the same on every screen, always beside the words that say it:
   green works, amber works with something to know (a backup broken, no sound, a poor picture,
   HEVC only), red does not work or has no link, grey not checked. A channel's own tags

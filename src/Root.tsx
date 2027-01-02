@@ -4,6 +4,7 @@ import { useIsAdminOpen } from './hooks/useAddress';
 import { useQuietUnder } from './hooks/useQuietUnder';
 import { loadAdminPage } from './loadAdminPage';
 import { Site } from './Site';
+import { SourcesProvider } from './sources/SourcesProvider';
 
 const AdminPage = lazy(loadAdminPage);
 
@@ -25,7 +26,7 @@ export function Root() {
   }, [isAdmin]);
 
   return (
-    <>
+    <SourcesProvider>
       {hasSite && (
         <div ref={siteRef} hidden={isAdmin}>
           <Site />
@@ -39,6 +40,6 @@ export function Root() {
           </Suspense>
         </ErrorBoundary>
       )}
-    </>
+    </SourcesProvider>
   );
 }

@@ -8,7 +8,8 @@ breaking changes are major.
 ## [Unreleased]
 
 ### Changed
-- The window of a personal source server opens with how it is doing: connected or what is wrong, the channels it gave links to, until when, and refresh. Its address and key are folded under "Change", and disconnecting asks twice.
+- One's own links and the personal source server are one line in the settings, "My links", and one window: the server with the channels it gives, each link put in by hand, and "Add". Logos and symbols take the place of explanations, and removing asks first.
+- For the admin: a channel only they have a link for says so ("רק אצלך"), rather than that it has none.
 - A personal source server is asked for new links by itself, a little before its links end and on coming back to the site after they did, without stopping the channel that plays. While it does not answer it is tried again further and further apart.
 
 ## [2.29.2] - 2027-01-02

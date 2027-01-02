@@ -4,16 +4,6 @@
   gap: 14px;
 }
 
-.intro,
-.note,
-.error {
-  margin: 0;
-}
-
-.intro {
-  font-size: 0.9375rem;
-}
-
 .field {
   display: flex;
   flex-direction: column;
@@ -50,6 +40,7 @@
 }
 
 .error {
+  margin: 0;
   color: var(--color-accent);
   font-size: 0.875rem;
 }
@@ -60,34 +51,19 @@
   gap: 8px;
 }
 
-.primary,
-.secondary {
+.primary {
   height: 40px;
   padding: 0 20px;
   border-radius: var(--radius-pill);
   font-weight: 600;
-}
-
-.primary {
   border: none;
   background: var(--color-accent-fill);
   color: #fff;
 }
 
-.secondary {
-  border: 1px solid var(--color-border);
-  background: none;
-  color: var(--color-text);
-}
-
 .primary:disabled,
-.secondary:disabled {
+.remove:disabled {
   opacity: 0.6;
-}
-
-.note {
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
 }
 
 .picker {
@@ -114,45 +90,29 @@
   list-style: none;
 }
 
-.links li + li {
+.links li + li,
+.server ~ .links > li,
+.server ~ .fold {
   border-block-start: 1px solid var(--color-border);
-}
-
-.link {
-  justify-self: start;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.links [aria-expanded='true'] svg {
-  transform: rotate(180deg);
 }
 
 .fold {
   padding: 4px 14px 14px;
 }
 
-/* A server of one's own: how it is doing, in a frame of its own. */
 .server {
-  display: grid;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: var(--color-bg);
-}
-
-.serverTop {
   display: flex;
   align-items: center;
-  gap: 10px;
+  padding-inline-end: 6px;
 }
 
-.serverTitle {
-  flex: 1;
-  font-weight: 600;
+/* An English name reads from the left, yet stands at the start of its line. */
+.title {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dot {
@@ -171,98 +131,94 @@
   background: var(--color-text-muted);
 }
 
-.dot[data-state='expired'] {
-  background: var(--color-warning);
-}
-
-.small {
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--color-text);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.small:disabled,
-.disconnect:disabled {
-  opacity: 0.6;
-}
-
-.names {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.trouble {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.names li {
-  padding: 4px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  padding: 0 14px 12px;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
-.detailsRow {
+.tile {
+  width: 40px;
+  height: 40px;
+}
+
+.smallTile {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 0.625rem;
+}
+
+.logos {
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+
+/* The smallest phones have room for the name alone. */
+@media (width <= 360px) {
+  .logos {
+    display: none;
+  }
+}
+
+/* After the logos, not pushed away from them. */
+.near {
+  margin-inline-start: 0;
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.kind,
+.add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 10px;
   min-height: 52px;
-  padding: 6px 14px;
   border: 1px solid var(--color-border);
   border-radius: 14px;
   background: var(--color-bg);
   color: var(--color-text);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-align: start;
+  font-weight: 600;
 }
 
-.detailsRow:hover,
-.small:hover:not(:disabled) {
+.kind {
+  flex-direction: column;
+  min-height: 104px;
+}
+
+.kind svg {
+  width: 30px;
+  height: 30px;
+}
+
+.kind:hover,
+.add:hover {
   background: var(--color-surface-hover);
 }
 
-.details {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-
-.host {
-  /* An address reads from the left, yet stands at the start of its line. */
-  justify-self: start;
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.change {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-}
-
-.disconnect {
-  align-self: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border: none;
+.remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
   background: none;
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  color: var(--color-text);
+  font-weight: 600;
 }
 
-.disconnect[data-asking='true'] {
+.remove[data-asking='true'] {
+  padding: 0 14px;
+  border-color: var(--color-accent);
   color: var(--color-accent);
-  font-weight: 600;
 }

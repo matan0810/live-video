@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { displayName } from '../channels/displayName';
 import { CaretIcon } from '../components/icons';
 import { useI18n } from '../i18n/context';
+import { useList } from '../channels/listContext';
 import { useSources } from './context';
 import { channelsToLink } from './ownLinkLists';
 import styles from './Sources.module.css';
@@ -20,7 +21,8 @@ interface OwnLinkPickerProps {
 /** Which channel to give a link: the device's own list, of those that have none yet. */
 export function OwnLinkPicker({ channelId, onPick }: OwnLinkPickerProps) {
   const { t, language } = useI18n();
-  const { own, channels } = useSources();
+  const { own } = useSources();
+  const channels = useList();
   const id = useId();
   return (
     <div className={styles.field}>

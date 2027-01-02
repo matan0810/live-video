@@ -3,6 +3,7 @@ import { SOURCE_LIMITS } from '../../shared/limits';
 import { linksFor, parseSourceUrl } from '../../shared/userSources';
 import { useI18n } from '../i18n/context';
 import { useSources } from './context';
+import { RemoveButton } from './RemoveButton';
 import styles from './Sources.module.css';
 import { useSave } from './useSave';
 
@@ -52,14 +53,10 @@ export function OwnLinkForm({ channelId, onDone }: { channelId: string; onDone: 
           {isSaving ? t.saving : t.save}
         </button>
         {current && (
-          <button
-            type="button"
-            className={styles.secondary}
-            disabled={isSaving}
-            onClick={() => void save(() => saveLink(channelId, null), onDone)}
-          >
-            {t.remove}
-          </button>
+          <RemoveButton
+            isDisabled={isSaving}
+            onRemove={() => void save(() => saveLink(channelId, null), onDone)}
+          />
         )}
       </div>
     </form>

@@ -1,7 +1,8 @@
 import { CaretIcon } from '../components/icons';
 import type { Health } from './channelHealth';
-import type { DraftChannel } from './drafts';
+import { draftSources, type DraftChannel } from './drafts';
 import { DraftTile } from './DraftTile';
+import { NoLinkMark } from './NoLinkMark';
 import { StatusDot } from './StatusDot';
 import styles from './ChannelRow.module.css';
 
@@ -23,7 +24,8 @@ export function ChannelRow({ draft, health, isOpen, onOpen }: ChannelRowProps) {
         <span className={styles.name}>
           <bdi>{draft.name.trim() || 'ערוץ חדש'}</bdi>
         </span>
-        {health && (
+        {health && draftSources(draft).length === 0 && <NoLinkMark channelId={draft.id} />}
+        {health && draftSources(draft).length > 0 && (
           <span className={styles.meta}>
             <StatusDot tone={health.tone} />
             {health.text}

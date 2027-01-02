@@ -68,6 +68,12 @@ button.row:hover,
   font-size: 0.8125rem;
 }
 
+.noLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .meta i {
   margin-inline-end: 6px;
 }

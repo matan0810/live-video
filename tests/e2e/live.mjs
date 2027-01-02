@@ -384,7 +384,7 @@ async function main() {
       await failed(page);
       assert.equal(await page.getByRole('button', { name: 'הוספת קישור משלי' }).count(), 0);
       await openSettings(page);
-      assert.equal(await page.getByRole('button', { name: /אישי/ }).count(), 0);
+      assert.equal(await page.getByRole('button', { name: 'הקישורים שלי' }).count(), 0);
       await close();
     },
     "a link of one's own plays first, and the site's when it does not": async (name) => {
@@ -394,9 +394,9 @@ async function main() {
       const save = page.getByRole('button', { name: 'שמירה', exact: true });
       const openLinks = async () => {
         await openSettings(page);
-        await page.getByRole('button', { name: 'קישורים אישיים לערוצים' }).click();
+        await page.getByRole('button', { name: 'הקישורים שלי' }).click();
       };
-      const pick = page.getByLabel('הוספת קישור לערוץ');
+      const pick = page.getByLabel('קישור לערוץ');
       const listed = page.getByRole('dialog').getByRole('listitem').getByRole('button');
       const asked = (path) => waitUntil(() => world.streamPaths.includes(path));
       await openAndPlay(page);
@@ -405,6 +405,7 @@ async function main() {
       assert.equal(await inPlayer.getByRole('button', { name: /קישור/ }).count(), 0);
       await openLinks();
       assert.equal(await listed.count(), 0);
+      await page.getByRole('button', { name: 'קישור לערוץ' }).click();
       await pick.selectOption({ label: 'ערוץ ראשון' });
       await link.fill('http://stream.example/own/live.m3u8');
       await save.click();
@@ -414,7 +415,9 @@ async function main() {
       await link.waitFor({ state: 'detached' });
       assert.deepEqual(world.sources.overrides, { one: ['https://stream.example/own/live.m3u8'] });
       // It is listed there, and no longer among those to choose.
-      await listed.filter({ hasText: 'ערוץ ראשון' }).filter({ hasText: '/own/live' }).waitFor();
+      await listed.filter({ hasText: 'ערוץ ראשון' }).waitFor();
+      await page.getByRole('button', { name: 'הוספה', exact: true }).click();
+      await page.getByRole('button', { name: 'קישור לערוץ' }).click();
       assert.equal(await pick.locator('option', { hasText: 'ערוץ ראשון' }).count(), 0);
       assert.equal(await pick.locator('option', { hasText: 'תחנת רדיו' }).count(), 1);
       await asked('/own/live.m3u8');
@@ -435,7 +438,9 @@ async function main() {
       await openLinks();
       await listed.first().click();
       assert.equal(await link.inputValue(), 'https://stream.example/own/live.m3u8');
+      // The bin asks before it takes the link off.
       await page.getByRole('button', { name: 'הסרה', exact: true }).click();
+      await page.getByRole('button', { name: 'למחוק?' }).click();
       await link.waitFor({ state: 'detached' });
       assert.deepEqual(world.sources.overrides, {});
       assert.equal(await listed.count(), 0);
@@ -508,24 +513,22 @@ async function main() {
       await openAndPlay(page);
       await countStops(page);
       await openSettings(page);
-      await page.getByRole('button', { name: 'שרת מקורות אישי' }).click();
+      await page.getByRole('button', { name: 'הקישורים שלי' }).click();
+      await page.getByRole('button', { name: 'שרת', exact: true }).click();
       await page.getByLabel('כתובת השרת (https)').fill('https://own-server.example/tv/');
       await press('חיבור');
       await page.getByText('צריך להזין מפתח גישה').waitFor();
       await page.getByLabel('מפתח גישה').fill('a-key');
       await press('חיבור');
-      await page.getByText('השרת לא קיבל את מפתח הגישה').waitFor();
+      await page.getByText('המפתח לא התקבל').waitFor();
       assert.equal(world.sources.providerUrl, 'https://own-server.example/tv');
       world.provided = given(60);
       await press('רענון');
-      await page.getByText('התקבלו קישורים לערוץ אחד').waitFor();
+      await page.getByRole('img', { name: 'מחובר' }).waitFor();
       assert.deepEqual([...new Set(world.providerKeys)], ['Bearer a-key']);
-      await page
-        .getByRole('region', { name: 'שרת מקורות אישי' })
-        .getByText('ערוץ בלי קישור')
-        .waitFor();
+      await page.getByRole('region', { name: 'שרת' }).getByText('ערוץ בלי קישור').waitFor();
       assert.equal(await page.getByLabel('מפתח גישה').count(), 0, 'the fields are folded');
-      await page.getByRole('button', { name: /כתובת ומפתח/ }).click();
+      await page.getByRole('button', { name: /own-server\.example/ }).click();
       assert.equal(await page.getByLabel('מפתח גישה').inputValue(), '', 'the key is not shown');
       // To another server the kept key is not sent: it asks for a new one.
       await page.getByLabel('כתובת השרת (https)').fill('https://another.example');
@@ -533,7 +536,7 @@ async function main() {
       await page.getByText('צריך להזין מפתח גישה').waitFor();
       assert.equal(world.sources.providerUrl, 'https://own-server.example/tv');
       // The X closes the settings under it too.
-      const shut = page.getByRole('dialog', { name: 'שרת מקורות אישי' });
+      const shut = page.getByRole('dialog', { name: 'הקישורים שלי' });
       await shut.getByRole('button', { name: 'סגירה' }).click();
       await row.waitFor();
       assert.equal(await page.evaluate(() => window.__stops), 0, 'what played went on');
@@ -546,11 +549,12 @@ async function main() {
       // Taking it off asks twice.
       await page.goto(url);
       await openSettings(page);
-      await page.getByRole('button', { name: 'שרת מקורות אישי' }).click();
-      await press('ניתוק השרת');
+      await page.getByRole('button', { name: 'הקישורים שלי' }).click();
+      await page.getByRole('button', { name: /own-server\.example/ }).click();
+      await press('הסרה');
       assert.notEqual(world.sources.providerUrl, null);
-      await press('לנתק את השרת? לחצו שוב');
-      await page.getByRole('button', { name: 'חיבור', exact: true }).waitFor();
+      await press('למחוק?');
+      await page.getByRole('button', { name: 'שרת', exact: true }).waitFor();
       assert.equal(world.sources.providerUrl, null);
       world.sources = {
         ...world.sources,
@@ -1053,6 +1057,20 @@ async function main() {
       await page.waitForFunction(() => window.askedInFullScreen === false);
       await close();
     },
+    'admin: a channel only the admin has a link for says so': async (name) => {
+      const list = {
+        channels: ['mine', 'bare'].map((id) => ({ ...channel(id, `ערוץ ${id}`), sources: [] })),
+        savedAt: SAVED_AT,
+      };
+      const overrides = { mine: ['https://stream.example/own/live.m3u8'] };
+      const sources = { overrides, providerUrl: null, providerToken: null };
+      const { page, close } = await visit(name, { account: ACCOUNT }, { list, sources });
+      await page.goto(`${url}#/admin`);
+      const row = (id) => page.getByRole('main').getByRole('listitem').filter({ hasText: id });
+      await row('mine').getByText('רק אצלך').waitFor();
+      await row('bare').getByText('בלי קישור').waitFor();
+      await close();
+    },
     'admin: the channels do not wait for the reports': async (name) => {
       const beforeReports = gate();
       const { page, close } = await visit(name, { account: ACCOUNT }, { beforeReports });
@@ -1315,14 +1333,15 @@ async function main() {
       // The failure stays on the device: nothing may be sent to the server, or anywhere.
       const sent = [];
       page.on('request', (request) => {
+        if (!['GET', 'OPTIONS'].includes(request.method())) sent.push(request.method());
         const isOwnFile = new URL(request.url()).hostname === 'localhost';
         if (request.method() !== 'GET' || !isOwnFile) sent.push(new URL(request.url()).pathname);
       });
       await page.goto(`${url}#/admin`);
       await page.getByRole('heading', { name: 'משהו השתבש' }).waitFor();
       await page.waitForLoadState('networkidle');
-      // Asking who is signed in is what every visit does first.
-      assert.deepEqual([...new Set(sent)], ['/me'], 'no error report');
+      // Asking who is signed in, and what they set, is what every visit does first.
+      assert.deepEqual([...new Set(sent)].sort(), ['/me', '/me/sources'], 'no error report');
       isBlocked = false;
       await page.getByRole('button', { name: 'טעינה מחדש' }).click();
       await adminNav(page).waitFor();

@@ -1,11 +1,8 @@
 import { createContext, useContext } from 'react';
 import type { Overrides, UserSources } from '../../shared/userSources';
-import type { CatalogChannel } from '../channels';
 import type { ProviderState } from './useProvider';
 
 export interface SourcesState {
-  /** The site's channel list, without the person's links; never empty. */
-  channels: readonly CatalogChannel[];
   /** Nobody else can set any: what is set is kept in the account. */
   isSignedIn: boolean;
   /** What the person set; null until it is known. */

@@ -1,19 +1,15 @@
 import { useMemo, type ReactNode } from 'react';
 import { NO_SOURCES, withLink } from '../../shared/userSources';
 import { useAccount } from '../account/context';
-import type { CatalogChannel } from '../channels';
 import { SourcesContext, type SourcesState } from './context';
 import { useProvider } from './useProvider';
 import { useSavedSources } from './useSavedSources';
 
-interface SourcesProviderProps {
-  /** The site's channel list; never empty. */
-  channels: readonly CatalogChannel[];
-  children: ReactNode;
-}
-
-/** The links a signed-in person set for themselves, and those their own server gives. */
-export function SourcesProvider({ channels, children }: SourcesProviderProps) {
+/**
+ * The links a signed-in person set for themselves, and those their own server gives: once, for
+ * the site and for the admin area over it.
+ */
+export function SourcesProvider({ children }: { children: ReactNode }) {
   const { account } = useAccount();
   const { saved, hasFailed, reload, change } = useSavedSources(account?.token ?? null);
   const { provider, provided } = useProvider(
@@ -24,7 +20,6 @@ export function SourcesProvider({ channels, children }: SourcesProviderProps) {
 
   const value = useMemo<SourcesState>(
     () => ({
-      channels,
       isSignedIn,
       saved,
       hasFailed,
@@ -44,7 +39,7 @@ export function SourcesProvider({ channels, children }: SourcesProviderProps) {
       own: saved?.overrides ?? NO_SOURCES.overrides,
       provided,
     }),
-    [channels, isSignedIn, saved, hasFailed, reload, change, provider, provided],
+    [isSignedIn, saved, hasFailed, reload, change, provider, provided],
   );
   return <SourcesContext.Provider value={value}>{children}</SourcesContext.Provider>;
 }

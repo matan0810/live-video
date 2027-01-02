@@ -4,7 +4,6 @@ import { Dialog } from '../components/Dialog';
 import { useI18n } from '../i18n/context';
 import { useSources } from './context';
 import { OwnLinkForm } from './OwnLinkForm';
-import styles from './Sources.module.css';
 import { SourcesLoading } from './SourcesLoading';
 
 interface OwnLinkDialogProps {
@@ -24,15 +23,7 @@ export function OwnLinkDialog({ channel, isOpen, onClose }: OwnLinkDialogProps) 
       title={t.ownLinkTitle(displayName(channel, language))}
       isNarrow
     >
-      {saved ? (
-        <div className={styles.form}>
-          <p className={styles.intro}>{t.ownLinkIntro}</p>
-          <OwnLinkForm channelId={channel.id} onDone={onClose} />
-          <p className={styles.note}>{t.savedInAccount}</p>
-        </div>
-      ) : (
-        <SourcesLoading />
-      )}
+      {saved ? <OwnLinkForm channelId={channel.id} onDone={onClose} /> : <SourcesLoading />}
     </Dialog>
   );
 }

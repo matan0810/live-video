@@ -163,20 +163,21 @@ const SCREENS = {
     await settingsRow(page).click();
     await dialog(page).waitFor();
   },
-  'the window of all links of one’s own': async (page) => {
-    await dialog(page).locator('button[aria-haspopup="dialog"]').first().click();
-    await dialog(page).locator('li button').click();
-    await dialog(page).locator('li input').waitFor();
-  },
-  'the window of a personal server': async (page) => {
-    await page.keyboard.press('Escape');
-    await dialog(page).nth(1).waitFor({ state: 'detached' });
-    await dialog(page).locator('button[aria-haspopup="dialog"]').last().click();
+  'the window of one’s links': async (page) => {
+    await dialog(page).locator('button[aria-haspopup="dialog"]').click();
     await dialog(page).last().locator('[data-state="ready"]').waitFor();
   },
+  'a link of one’s own, to be changed': async (page) => {
+    await dialog(page).last().locator('li button').click();
+    await dialog(page).last().locator('li input').waitFor();
+  },
   'the address and key of a personal server': async (page) => {
-    await dialog(page).last().locator('button:has(bdi)').click();
-    await dialog(page).last().locator('input[type="url"]').waitFor();
+    await dialog(page).last().locator('section button').first().click();
+    await dialog(page).last().locator('input[type="password"]').waitFor();
+  },
+  'choosing a channel to give a link': async (page) => {
+    await dialog(page).last().locator(':scope > div > div > button').last().click();
+    await dialog(page).last().locator('select').waitFor();
   },
   'the privacy text': async (page) => {
     await page.keyboard.press('Escape');
