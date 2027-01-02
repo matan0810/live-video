@@ -2,10 +2,10 @@ import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useIsAdminOpen } from './hooks/useAddress';
 import { useQuietUnder } from './hooks/useQuietUnder';
+import { loadAdminPage } from './loadAdminPage';
 import { Site } from './Site';
 
-// The admin area is a separate chunk, so viewers never download it.
-const AdminPage = lazy(() => import('./admin/AdminPage'));
+const AdminPage = lazy(loadAdminPage);
 
 /**
  * The site, or the admin area over it when the address says so. A site that was open stays,

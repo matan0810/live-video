@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ADMIN_HASH } from '../adminHash';
 import { API_URL } from '../api/client';
 import { AdminIcon, GearIcon, PersonIcon, SignInIcon, SignOutIcon } from '../components/icons';
+import { loadAdminPage } from '../loadAdminPage';
 import { useIsAdminOpen } from '../hooks/useAddress';
 import { useDismiss } from '../hooks/useDismiss';
 import { useI18n } from '../i18n/context';
@@ -48,7 +49,11 @@ export function AccountMenu({ onSettings }: { onSettings?: () => void }) {
         aria-label={label}
         aria-expanded={isOpen}
         title={account?.name}
-        onClick={() => setIsOpen((current) => !current)}
+        onClick={() => {
+          setIsOpen((current) => !current);
+          // Likely the next press: on its way already. One that fails is asked for again then.
+          if (account?.isAdmin && !isInAdminArea) loadAdminPage().catch(() => undefined);
+        }}
       >
         {initial}
       </button>
