@@ -153,3 +153,16 @@ export function withSource(draft: DraftChannel, url: string, old: string | null)
     old === null ? [...others, url] : others.map((source) => (source === old ? url : source)),
   );
 }
+
+/**
+ * The list without one draft, whose links go to another after those it has: viewers of a channel
+ * that works see no change until the admin makes the new link the first.
+ */
+export function mergeDraft(drafts: readonly DraftChannel[], from: string, to: string) {
+  const given = drafts.filter(({ key }) => key === from).flatMap(draftSources);
+  return drafts
+    .filter(({ key }) => key !== from)
+    .map((draft) =>
+      draft.key === to ? withSources(draft, [...draftSources(draft), ...given]) : draft,
+    );
+}

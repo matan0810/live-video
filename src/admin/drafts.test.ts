@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   countChanges,
+  createEmptyDraft,
   draftsToChannels,
+  mergeDraft,
   placeDraft,
   toDraft,
   withoutSource,
@@ -131,5 +133,31 @@ describe('drafts', () => {
       const only = toDraft(channel('two', ['https://a.example/1']));
       expect(withoutSource(only, 'https://a.example/1').sourcesText).toBe('');
     });
+  });
+});
+
+describe('a new channel that is on the list after all', () => {
+  const LINK = 'https://new.example/live.m3u8';
+
+  it('gives its link to that one, after the links it has', () => {
+    const [one, bare] = [toDraft(channel('one')), toDraft(channel('bare', []))];
+    const added = createEmptyDraft(LINK);
+    const list = [added, one, bare];
+    const merged = (to: string) =>
+      mergeDraft(list, added.key, to).map(({ id, sourcesText }) => [id, sourcesText]);
+    expect(merged(one.key)).toEqual([
+      ['one', `https://a.example/one.m3u8\n${LINK}`],
+      ['bare', ''],
+    ]);
+    expect(merged(bare.key)).toEqual([
+      ['one', 'https://a.example/one.m3u8'],
+      ['bare', LINK],
+    ]);
+  });
+
+  it('adds nothing when the link is there already', () => {
+    const one = toDraft(channel('one'));
+    const added = createEmptyDraft(one.sourcesText);
+    expect(mergeDraft([added, one], added.key, one.key)).toEqual([one]);
   });
 });

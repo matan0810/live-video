@@ -12,7 +12,7 @@ import { ChannelEditor } from './ChannelEditor';
 import { ChannelsScreen } from './ChannelsScreen';
 import { CheckAllButton } from './CheckAllButton';
 import { ConflictBar } from './ConflictBar';
-import { createEmptyDraft, type DraftChannel } from './drafts';
+import { createEmptyDraft, mergeDraft, type DraftChannel } from './drafts';
 import { MoreScreens } from './MoreScreens';
 import { orderParts } from './orderParts';
 import { OrderScreen } from './OrderScreen';
@@ -156,12 +156,18 @@ export function AdminDashboard({
           <ChannelEditor
             key={opened.key}
             draft={opened}
+            drafts={drafts}
             heading={orderParts(drafts).find((part) => part.drafts.includes(opened))?.label ?? ''}
             daily={daily}
             checks={checks}
             startsReplacing={replacing === opened.key}
             onChange={change}
             onCheck={check}
+            onMerge={(key) => {
+              list.handleChange(mergeDraft(drafts, opened.key, key));
+              setReplacing(null);
+              openChannel(place, key, screen);
+            }}
             onRemove={() => {
               list.handleChange(drafts.filter(({ key }) => key !== opened.key));
               stepBack(place);

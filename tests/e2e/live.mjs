@@ -922,6 +922,7 @@ async function main() {
       await page.getByRole('button', { name: 'שינוי סדר הערוצים' }).click();
       const handle = (nth) => page.getByRole('button', { name: /שינוי מקום/ }).nth(nth);
       const names = () => page.locator('main ol').first().locator('li bdi').allTextContents();
+      await handle(1).waitFor();
       const before = await names();
       const wait = page.getByText('שינוי אחד שלא נשמר');
       const drag = async (from, to, end = () => page.mouse.up()) => {
@@ -1069,6 +1070,24 @@ async function main() {
       const row = (id) => page.getByRole('main').getByRole('listitem').filter({ hasText: id });
       await row('mine').getByText('רק אצלך').waitFor();
       await row('bare').getByText('בלי קישור').waitFor();
+      await close();
+    },
+    'admin: a new link can go to a channel that is there already': async (name) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT });
+      await page.goto(`${url}#/admin`);
+      await openTab(page, 'הוספה');
+      await page.getByLabel('קישור, אתר או שם').fill('https://stream.example/new/live.m3u8');
+      await page.keyboard.press('Enter');
+      const pick = page.getByRole('combobox', { name: 'ערוץ', exact: true });
+      await pick.selectOption({ label: 'ערוץ ראשון' });
+      await page.getByRole('heading', { name: 'ערוץ ראשון' }).waitFor();
+      await page.getByRole('listitem', { name: 'קישור גיבוי 1' }).getByText('/new/live').waitFor();
+      assert.equal(await pick.count(), 0, 'it is no longer a new channel');
+      await page.getByText('שינוי אחד שלא נשמר').waitFor();
+      await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+      await waitUntil(() => world.saves.length === 1);
+      assert.equal(world.saves[0].length, CHANNELS.length, 'no channel was added');
+      assert.equal(world.saves[0].find(({ id }) => id === 'one').sources.length, 2);
       await close();
     },
     'admin: the channels do not wait for the reports': async (name) => {
