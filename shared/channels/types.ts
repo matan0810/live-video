@@ -68,6 +68,11 @@ export interface Channel {
   /** How it works only in part, if it does; absent when it works fully. */
   limits?: ChannelLimit[];
   /**
+   * Those of its sources that a person's own server gave for a while, and will replace. Added in
+   * their browser alone: a list that holds it is refused.
+   */
+  given?: readonly string[];
+  /**
    * Where it is listed. Built-in channels always have one (see CatalogChannel); an own
    * channel has none (TV) or a radio group (a station of the viewer's own).
    */

@@ -41,7 +41,7 @@ export function usePlayback({
   onStep,
   resumeMaxAgeMs,
 }: PlaybackOptions): Playback {
-  const stream = useHlsPlayer(channel.sources, { keepsSound: true, isWaiting });
+  const stream = useHlsPlayer(channel, { keepsSound: true, isWaiting });
   const { videoRef, hlsRef, status, errorDetail, retryIn, reload, pause } = stream;
   useStartOnPlay(videoRef, isWaiting, onStart);
   const { isRetrying, retryWithFeedback } = useRetryFeedback(stream.retry);

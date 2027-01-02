@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useSecondPress } from '../hooks/useSecondPress';
 import styles from './Admin.module.css';
-
-const CONFIRM_MS = 5000;
 
 interface ConfirmButtonProps {
   label: string;
@@ -19,26 +17,12 @@ export function ConfirmButton({
   isDanger = false,
   onConfirm,
 }: ConfirmButtonProps) {
-  const [isConfirming, setIsConfirming] = useState(false);
-
-  useEffect(() => {
-    if (!isConfirming) return;
-    const timer = setTimeout(() => setIsConfirming(false), CONFIRM_MS);
-    return () => clearTimeout(timer);
-  }, [isConfirming]);
-
+  const { isConfirming, press } = useSecondPress(onConfirm);
   return (
     <button
       type="button"
       className={isDanger || isConfirming ? styles.dangerPlain : styles.secondary}
-      onClick={() => {
-        if (!isConfirming) {
-          setIsConfirming(true);
-          return;
-        }
-        setIsConfirming(false);
-        onConfirm();
-      }}
+      onClick={press}
     >
       {isConfirming ? confirmLabel : label}
     </button>

@@ -30,7 +30,7 @@ export function MultiViewTile({
   onStatusChange,
 }: MultiViewTileProps) {
   const { t, language } = useI18n();
-  const { videoRef, status, isAutoMuted, unmute } = useHlsPlayer(channel.sources, {
+  const { videoRef, status, isAutoMuted, unmute } = useHlsPlayer(channel, {
     isWaiting,
   });
   const name = displayName(channel, language);

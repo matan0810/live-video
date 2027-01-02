@@ -230,6 +230,12 @@ const he = {
   providerKeyKept: 'שמור. הקלידו רק כדי להחליף',
   providerKeyInvalid: 'צריך להזין מפתח גישה: אותיות באנגלית, ספרות וסימנים, בלי רווחים',
   providerRefresh: 'רענון',
+  providerConnect: 'חיבור',
+  providerTitles: { ready: 'מחובר', expired: 'פג התוקף', problem: 'יש תקלה' },
+  providerDetails: 'כתובת ומפתח',
+  providerChange: 'שינוי',
+  providerDisconnect: 'ניתוק השרת',
+  providerDisconnectSure: 'לנתק את השרת? לחצו שוב',
   providerGave: (count: number, until: string) =>
     count === 1
       ? `התקבלו קישורים לערוץ אחד, בתוקף עד ${until}`
@@ -520,6 +526,12 @@ const en: Strings = {
   providerKeyKept: 'Saved. Type only to replace it',
   providerKeyInvalid: 'Enter an access key: English letters, digits and signs, with no spaces',
   providerRefresh: 'Refresh',
+  providerConnect: 'Connect',
+  providerTitles: { ready: 'Connected', expired: 'Out of date', problem: 'Something is wrong' },
+  providerDetails: 'Address and key',
+  providerChange: 'Change',
+  providerDisconnect: 'Disconnect the server',
+  providerDisconnectSure: 'Disconnect? Press again',
   providerGave: (count, until) =>
     `Links to ${count} ${count === 1 ? 'channel' : 'channels'}, valid until ${until}`,
   providerStates: {

@@ -3,14 +3,22 @@ import { SOURCE_LIMITS } from '../../shared/limits';
 import { parseProviderToken, parseProviderUrl } from '../../shared/userSources';
 import { useI18n } from '../i18n/context';
 import { useSources } from './context';
-import { ProviderStatus } from './ProviderStatus';
 import styles from './Sources.module.css';
 import { useSave } from './useSave';
 
+/** A press asked for the fields, so they are ready to type in. */
+const focusOnce = (input: HTMLInputElement | null) => input?.focus();
+
+interface ProviderFormProps {
+  onSaved: () => void;
+  /** Given when there is a server already, to go back to. */
+  onCancel?: () => void;
+}
+
 /** The address of a server of one's own and the key it asks for. */
-export function ProviderForm() {
+export function ProviderForm({ onSaved, onCancel }: ProviderFormProps) {
   const { t } = useI18n();
-  const { saved, saveProvider, provider } = useSources();
+  const { saved, saveProvider } = useSources();
   const [address, setAddress] = useState(saved?.providerUrl ?? '');
   /** What is typed now: the key that is kept is never shown. */
   const [typedKey, setTypedKey] = useState('');
@@ -34,26 +42,17 @@ export function ProviderForm() {
     void save(
       () => saveProvider({ url, token }),
       () => {
-        setAddress(url);
         setTypedKey('');
+        onSaved();
       },
     );
   };
-  const remove = () =>
-    save(
-      () => saveProvider(null),
-      () => {
-        setAddress('');
-        setTypedKey('');
-      },
-    );
-
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <p className={styles.intro}>{t.providerHint}</p>
       <label className={styles.field}>
         <span className={styles.label}>{t.providerAddress}</span>
         <input
+          ref={onCancel ? focusOnce : undefined}
           className={styles.input}
           type="url"
           dir="ltr"
@@ -87,30 +86,14 @@ export function ProviderForm() {
       )}
       <div className={styles.buttons}>
         <button type="submit" className={styles.primary} disabled={isSaving}>
-          {isSaving ? t.saving : t.save}
+          {isSaving ? t.saving : onCancel ? t.save : t.providerConnect}
         </button>
-        {saved?.providerUrl && (
-          <>
-            <button
-              type="button"
-              className={styles.secondary}
-              disabled={isSaving || provider.status === 'loading'}
-              onClick={provider.refresh}
-            >
-              {t.providerRefresh}
-            </button>
-            <button
-              type="button"
-              className={styles.secondary}
-              disabled={isSaving}
-              onClick={() => void remove()}
-            >
-              {t.remove}
-            </button>
-          </>
+        {onCancel && (
+          <button type="button" className={styles.secondary} disabled={isSaving} onClick={onCancel}>
+            {t.cancel}
+          </button>
         )}
       </div>
-      <ProviderStatus provider={provider} />
     </form>
   );
 }

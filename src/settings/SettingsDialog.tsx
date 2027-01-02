@@ -5,7 +5,7 @@ import { PrivacyLink } from '../privacy/PrivacyLink';
 import type { useSettings } from '../hooks/useSettings';
 import { useI18n } from '../i18n/context';
 import { OwnLinks } from '../sources/OwnLinks';
-import { ProviderForm } from '../sources/ProviderForm';
+import { ProviderPanel } from '../sources/ProviderPanel';
 import { SourcesRow } from '../sources/SourcesRow';
 import { LANGUAGE_LABELS, LANGUAGES } from '../i18n/strings';
 import { LIST_LAYOUTS } from '../listLayout';
@@ -83,7 +83,7 @@ export function SettingsDialog({ isOpen, onClose, settings }: SettingsDialogProp
               <OwnLinks />
             </SourcesRow>
             <SourcesRow label={t.provider} hint={t.providerHint} onCloseAll={onClose}>
-              <ProviderForm />
+              <ProviderPanel />
             </SourcesRow>
           </>
         )}

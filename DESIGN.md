@@ -187,12 +187,11 @@ Quiet and made for watching: the video is the brightest thing on the page.
   the player's bar has no button for them. One window lists the channels that were given a link, each
   opening in place to change it or take it off, with the other channels to choose from below. The one other way in is where it
   helps: a button in the message that a channel is unavailable.
-- **The personal server** is asked by the browser itself as the site opens and by "refresh" in its
-  window, never otherwise. Its links stay in memory until the time it gave and then go; no answer
-  leaves those it gave before, and a refusal takes them back. Its window says what came and until
-  when, or what went wrong. The key is never shown again, and a new address on another host needs it typed anew.
+- **The personal server** is asked by the browser itself as the site opens, by "refresh" in its
+  window, and by itself (the owner, 2027-01-02): five minutes before its links end (sooner when they are short lived), and on coming back to the tab once they are over. While it does not answer it is asked after 1, 2, 5, 10 and then every 30 minutes, never more than once a minute; a key that was refused is not tried again by itself (`src/sources/renewal.ts`). Its links stay in memory until the time it gave and then go; no answer
+  leaves those it gave before, and a refusal takes them back. Its window opens with a card: connected or what went wrong, the channels it gave links to, until when, and refresh. The address and key are folded in a line under it, and the only red button, save, comes with them (the owner, 2027-01-02). Disconnecting is a quiet line at the end, and asks twice. The key is never shown again, and a new address on another host needs it typed anew.
 - **What plays goes on** when other channels' links change: a channel starts over only when its own
-  links did (`src/channels/keepLinks.ts`).
+  links did (`src/channels/keepLinks.ts`). Links that the personal server renewed, or that are over, do not stop it either: it plays on from the old one, and takes the new one when that stops (`src/player/isRenewal.ts`).
 - **Versions.** A change to the list needs none. A change to the site's behaviour that viewers
   notice is a minor version (CLAUDE.md, section 7).
 
@@ -324,7 +323,7 @@ their auto-hiding, gestures and translated labels.
   with the screen locked through Web Audio is not sure. Nothing to switch on or off.
 - **Leaving the site** while a picture plays opens picture in picture, as YouTube does:
   Chrome on a computer on switching tab (it asks the viewer once), Safari through the
-  video's `autopictureinpicture` attribute, Android from full screen (there it is the whole browser window made small; the button leaves full screen first and gets the picture alone). Radio just keeps
+  video's `autopictureinpicture` attribute, never Android from full screen: there it is the whole browser window made small, cut short and with its message on leaving full screen over it, so it is turned off (the owner, 2027-01-02). The player's button leaves full screen first and gets the picture alone. Radio just keeps
   playing. Closing the tab ends playback; no site can keep playing after that.
 - **Lock screen and media keys** show the channel and its logo; previous / next switch
   channel.

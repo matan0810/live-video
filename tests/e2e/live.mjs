@@ -97,6 +97,7 @@ async function main() {
       /** What the person's own server answers, and the keys it was asked with. */
       provided: null,
       providerKeys: [],
+      isProviderDown: false,
       list: { channels: CHANNELS, savedAt: SAVED_AT },
       beforeList: null,
       beforeAccount: null,
@@ -134,6 +135,7 @@ async function main() {
         const answer = (json, status = 200) => route.fulfill({ status, json, headers: CORS });
         if (target.host === 'own-server.example') {
           world.providerKeys.push(request.headers().authorization);
+          if (world.isProviderDown) return route.abort();
           return world.provided ? answer(world.provided) : answer({}, 401);
         }
         switch (target.pathname) {
@@ -508,16 +510,22 @@ async function main() {
       await openSettings(page);
       await page.getByRole('button', { name: 'שרת מקורות אישי' }).click();
       await page.getByLabel('כתובת השרת (https)').fill('https://own-server.example/tv/');
-      await press('שמירה');
+      await press('חיבור');
       await page.getByText('צריך להזין מפתח גישה').waitFor();
       await page.getByLabel('מפתח גישה').fill('a-key');
-      await press('שמירה');
+      await press('חיבור');
       await page.getByText('השרת לא קיבל את מפתח הגישה').waitFor();
       assert.equal(world.sources.providerUrl, 'https://own-server.example/tv');
       world.provided = given(60);
       await press('רענון');
       await page.getByText('התקבלו קישורים לערוץ אחד').waitFor();
       assert.deepEqual([...new Set(world.providerKeys)], ['Bearer a-key']);
+      await page
+        .getByRole('region', { name: 'שרת מקורות אישי' })
+        .getByText('ערוץ בלי קישור')
+        .waitFor();
+      assert.equal(await page.getByLabel('מפתח גישה').count(), 0, 'the fields are folded');
+      await page.getByRole('button', { name: /כתובת ומפתח/ }).click();
       assert.equal(await page.getByLabel('מפתח גישה').inputValue(), '', 'the key is not shown');
       // To another server the kept key is not sent: it asks for a new one.
       await page.getByLabel('כתובת השרת (https)').fill('https://another.example');
@@ -535,13 +543,86 @@ async function main() {
       const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
       assert.ok(!/a-key|own-server|given/.test(kept), 'nothing of it is kept in the browser');
 
-      // On the next visit it is asked by itself; a minute later its links are over.
+      // Taking it off asks twice.
+      await page.goto(url);
+      await openSettings(page);
+      await page.getByRole('button', { name: 'שרת מקורות אישי' }).click();
+      await press('ניתוק השרת');
+      assert.notEqual(world.sources.providerUrl, null);
+      await press('לנתק את השרת? לחצו שוב');
+      await page.getByRole('button', { name: 'חיבור', exact: true }).waitFor();
+      assert.equal(world.sources.providerUrl, null);
+      world.sources = {
+        ...world.sources,
+        providerUrl: 'https://own-server.example/tv',
+        providerToken: 'a-key',
+      };
+
+      // On the next visit it is asked by itself, and again a minute later, as its links end.
       world.provided = given(1);
       await page.evaluate(() => localStorage.setItem('live-video:active-channel', '"one"'));
       await page.addInitScript(() => (window.isHurried = true));
       await page.goto(url);
       await row.waitFor();
+      const asked = world.providerKeys.length;
+      world.isProviderDown = true;
       await row.waitFor({ state: 'detached' });
+      await waitUntil(() => world.providerKeys.length > asked);
+      world.provided = given(60);
+      world.isProviderDown = false;
+      await row.waitFor();
+      await close();
+    },
+    "a personal server's links are renewed on coming back, and what plays goes on": async (
+      name,
+    ) => {
+      const hidden = { ...channel('hidden', 'ערוץ בלי קישור'), sources: [] };
+      const given = (path, hours) => ({
+        expiresAt: new Date(Date.now() + hours * 3_600_000).toISOString(),
+        overrides: { hidden: [`https://stream.example/${path}/live.m3u8`] },
+      });
+      const { page, world, close } = await visit(
+        name,
+        { 'active-channel': 'hidden', account: ACCOUNT },
+        {
+          list: { channels: [...CHANNELS, hidden], savedAt: SAVED_AT },
+          sources: { overrides: {}, providerUrl: 'https://own-server.example', providerToken: 'k' },
+          provided: given('given', 6),
+        },
+      );
+      /** The phone was away for so long, its timers stopped. */
+      const comeBackAfter = (hours) =>
+        page.evaluate((ms) => {
+          window.__now ??= Date.now.bind(Date);
+          Date.now = () => window.__now() + ms;
+          document.dispatchEvent(new Event('visibilitychange'));
+        }, hours * 3_600_000);
+      const loads = (path) => world.streamPaths.filter((one) => one.startsWith(`/${path}/`)).length;
+      await openAndPlay(page);
+      await countStops(page);
+      await comeBackAfter(1);
+      assert.equal(world.providerKeys.length, 1, 'links that hold are not asked for again');
+
+      world.provided = given('renewed', 13);
+      await comeBackAfter(7);
+      await waitUntil(() => world.providerKeys.length === 2);
+      const before = loads('given');
+      await waitUntil(() => loads('given') > before + 1);
+      assert.equal(await page.evaluate(() => window.__stops), 0, 'what played went on');
+      assert.equal(loads('renewed'), 0);
+      world.downPath = '/given/live.m3u8';
+      await waitUntil(() => loads('renewed') > 0);
+      await isPlaying(page);
+
+      // It does not answer: it is asked again further apart, however often the viewer comes back.
+      world.isProviderDown = true;
+      await comeBackAfter(20);
+      await waitUntil(() => world.providerKeys.length === 3);
+      for (let count = 0; count < 3; count += 1) await comeBackAfter(20);
+      const later = loads('renewed');
+      await waitUntil(() => loads('renewed') > later);
+      assert.equal(world.providerKeys.length, 3);
+      assert.ok(!(await isPaused(page)), 'it plays on while it can');
       await close();
     },
     'a server that refuses is not asked again and again': async (name) => {
@@ -956,6 +1037,10 @@ async function main() {
     },
     'picture in picture from full screen leaves full screen first': async (name) => {
       const { page, close } = await visit(name, { 'active-channel': 'one' });
+      await page.addInitScript(() => {
+        const userAgent = `${navigator.userAgent} Android`;
+        Object.defineProperty(navigator, 'userAgent', { get: () => userAgent });
+      });
       await page.goto(url);
       await page.getByRole('button', { name: /^הפעלת/ }).waitFor();
       await page.keyboard.press('Space');
@@ -963,13 +1048,16 @@ async function main() {
       await page.evaluate(() => {
         HTMLVideoElement.prototype.requestPictureInPicture = function () {
           window.askedInFullScreen = document.fullscreenElement !== null;
+          window.wasOff = this.disablePictureInPicture;
           return Promise.reject(new Error('not here'));
         };
       });
       await page.keyboard.press('f');
-      await page.waitForFunction(() => document.fullscreenElement !== null);
+      // Android would open one by itself from full screen, of the whole browser window.
+      await page.waitForFunction(() => document.querySelector('video').disablePictureInPicture);
       await page.keyboard.press('p');
       await page.waitForFunction(() => window.askedInFullScreen === false);
+      assert.equal(await page.evaluate(() => window.wasOff), false, 'the button still can');
       await close();
     },
     'admin: the channels do not wait for the reports': async (name) => {

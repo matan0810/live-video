@@ -172,7 +172,11 @@ const SCREENS = {
     await page.keyboard.press('Escape');
     await dialog(page).nth(1).waitFor({ state: 'detached' });
     await dialog(page).locator('button[aria-haspopup="dialog"]').last().click();
-    await dialog(page).last().locator('[role="status"][data-state="ready"]').waitFor();
+    await dialog(page).last().locator('[data-state="ready"]').waitFor();
+  },
+  'the address and key of a personal server': async (page) => {
+    await dialog(page).last().locator('button:has(bdi)').click();
+    await dialog(page).last().locator('input[type="url"]').waitFor();
   },
   'the privacy text': async (page) => {
     await page.keyboard.press('Escape');

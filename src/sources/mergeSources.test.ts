@@ -17,6 +17,11 @@ describe('a list with links of one’s own', () => {
     expect(b).toBe(list[1]);
   });
 
+  it('tells apart the links that hold only for a while', () => {
+    const merged = createMerger()([channel('a'), channel('b')], { a: [OWN] }, { a: [OWN, GIVEN] });
+    expect(merged.map(({ given }) => given)).toEqual([[GIVEN], undefined]);
+  });
+
   it('gives a link to a channel that has none, and invents no channel', () => {
     const merged = createMerger()([channel('a', [])], {}, { a: [GIVEN], unknown: [GIVEN] });
     expect(merged.map(({ id, sources }) => [id, sources])).toEqual([['a', [GIVEN]]]);

@@ -204,6 +204,12 @@ export const fr: Strings = {
   providerKeyKept: 'Enregistrée. Saisir pour la remplacer',
   providerKeyInvalid: 'Entrez une clé d’accès : lettres latines, chiffres et signes, sans espace',
   providerRefresh: 'Actualiser',
+  providerConnect: 'Connecter',
+  providerTitles: { ready: 'Connecté', expired: 'Expiré', problem: 'Un problème' },
+  providerDetails: 'Adresse et clé',
+  providerChange: 'Modifier',
+  providerDisconnect: 'Déconnecter le serveur',
+  providerDisconnectSure: 'Déconnecter ? Appuyez encore',
   providerGave: (count, until) =>
     `Liens reçus pour ${count} ${count === 1 ? 'chaîne' : 'chaînes'}, valables jusqu’à ${until}`,
   providerStates: {

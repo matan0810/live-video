@@ -1,6 +1,7 @@
 import type Hls from 'hls.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlayerStatus } from './playerStatus';
+import { isRenewal, type Playable } from './isRenewal';
 import { playSources } from './playSources';
 import { SourceRounds } from './recovery';
 import { nativeLiveWindow, rangePairs, type LiveWindow } from './liveWindow';
@@ -24,13 +25,11 @@ export type { LiveWindow } from './liveWindow';
  * `keepsSound`: the main player follows the viewer's sound choice and records it. Multi-view
  * tiles do not: they are muted and unmuted by which one is heard, not by the viewer's choice.
  *
+ * Links that a person's server renews, or that are over, do not stop what plays (isRenewal.ts).
+ *
  * `isWaiting`: nothing is loaded until it turns false. A channel with no link says so at once.
  */
-export function useHlsPlayer(
-  sources: readonly string[],
-  { keepsSound = false, isWaiting = false } = {},
-) {
-  const waits = isWaiting && sources.length > 0;
+export function useHlsPlayer(channel: Playable, { keepsSound = false, isWaiting = false } = {}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   /** The source playing is a plain audio stream (radio), which keeps no past to rewind to. */
@@ -51,14 +50,28 @@ export function useHlsPlayer(
 
   // Reset the status during render when the channel changes, so the previous
   // channel's status is never shown for the new one.
-  const [activeSources, setActiveSources] = useState(sources);
-  if (activeSources !== sources) {
-    setActiveSources(sources);
+  const [active, setActive] = useState(channel);
+  const isKept = status === 'playing' && isRenewal(active, channel);
+  if (active.sources !== channel.sources && !isKept) {
+    setActive(channel);
     setStatus('loading');
     setErrorDetail(null);
     // The new channel starts with the viewer's own sound; muting for autoplay is decided anew.
     setIsAutoMuted(false);
   }
+
+  const { sources } = active;
+  const waits = isWaiting && sources.length > 0;
+  const lastRef = useRef(active);
+
+  useEffect(() => {
+    const last = lastRef.current;
+    lastRef.current = active;
+    // Paused, it stays so when its links take the place of others.
+    if (pausedSources.current === last.sources && isRenewal(last, active)) {
+      pausedSources.current = active.sources;
+    }
+  }, [active]);
 
   useEffect(() => {
     const video = videoRef.current;

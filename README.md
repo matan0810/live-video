@@ -104,7 +104,7 @@ blocked, is in [DESIGN.md](DESIGN.md), section 4.
 ### A personal source server
 
 Whoever is signed in can set, in the settings, the https address of a server of theirs and its access
-key. The browser asks it, as the site opens and when "refresh" is pressed:
+key. The browser asks it, as the site opens, when "refresh" is pressed, and by itself before `expiresAt`:
 
 ```
 GET <address>/overrides

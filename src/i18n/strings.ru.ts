@@ -214,6 +214,12 @@ export const ru: Strings = {
   providerKeyKept: 'Сохранён. Введите, чтобы заменить',
   providerKeyInvalid: 'Введите ключ доступа: латинские буквы, цифры и знаки, без пробелов',
   providerRefresh: 'Обновить',
+  providerConnect: 'Подключить',
+  providerTitles: { ready: 'Подключён', expired: 'Срок истёк', problem: 'Что-то не так' },
+  providerDetails: 'Адрес и ключ',
+  providerChange: 'Изменить',
+  providerDisconnect: 'Отключить сервер',
+  providerDisconnectSure: 'Отключить? Нажмите ещё раз',
   providerGave: (count, until) => `Получены ссылки, каналов: ${count}. Действуют до ${until}`,
   providerStates: {
     loading: 'Запрос к серверу…',

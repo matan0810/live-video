@@ -233,7 +233,9 @@ async function main() {
   step('desktop: the channel guide, by mouse and by remote, never covers the picture');
 
   await desktop.keyboard.press('KeyF');
-  await desktop.waitForFunction(() => document.fullscreenElement !== null);
+  await desktop.waitForFunction(() =>
+    document.fullscreenElement?.matches('[data-immersive="true"]'),
+  );
   await desktop.keyboard.press('KeyG');
   await guide.waitFor();
   await desktop.keyboard.press('KeyG');

@@ -15,8 +15,10 @@ function mergeSources(
     const theirs = [...linksFor(own, channel.id), ...linksFor(provided, channel.id)];
     if (theirs.length === 0) return channel;
     const sources = [...new Set([...theirs, ...channel.sources])];
+    const lasting = [...linksFor(own, channel.id), ...channel.sources];
+    const given = linksFor(provided, channel.id).filter((link) => !lasting.includes(link));
     // That it works only in part was said of the list's links.
-    return { ...channel, limits: undefined, sources };
+    return { ...channel, limits: undefined, sources, ...(given.length > 0 && { given }) };
   });
 }
 
