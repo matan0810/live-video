@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.30.0] - 2027-01-02
+
 ### Changed
 - One's own links and the personal source server are one line in the settings, "My links", and one window: the server with the channels it gives, each link put in by hand, and "Add". Logos and symbols take the place of explanations, and removing asks first.
 - The settings and, for the admin, the admin area have buttons of their own at the top of the site. The account's button is for the account alone, and for a guest it signs in at once.
