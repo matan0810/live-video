@@ -12,9 +12,11 @@ import { CheckAllButton } from './CheckAllButton';
 import { ConflictBar } from './ConflictBar';
 import { createEmptyDraft, type DraftChannel } from './drafts';
 import { MoreScreens } from './MoreScreens';
+import { OrderScreen } from './OrderScreen';
 import { SaveBar } from './SaveBar';
 import { useAdminPlace } from './useAdminPlace';
 import { useChannelDrafts } from './useChannelDrafts';
+import { useMoreLines } from './useMoreLines';
 import { useLinkStatus } from './useLinkStatus';
 import { useStreamChecks } from './useStreamChecks';
 import styles from './Admin.module.css';
@@ -40,11 +42,11 @@ export function AdminDashboard({
   const { results: checks, check } = useStreamChecks();
   const place = useAdminPlace();
   const screen = place.screen ?? (incoming ? 'add' : 'attention');
-  const [isSorting, setIsSorting] = useState(false);
+  const lines = useMoreLines(token, screen === 'more');
   /** The channel opened to have its link replaced, rather than looked at. */
   const [replacing, setReplacing] = useState<string | null>(null);
   const opened = drafts.find((draft) => draft.key === place.channel);
-  const attention = sortByAttention(drafts, list.reports, daily, checks);
+  const attention = sortByAttention(drafts, list.reports ?? [], daily, checks);
 
   // Closing a channel goes on from what opened it.
   const opener = useRef<Element | null>(null);
@@ -79,6 +81,7 @@ export function AdminDashboard({
         screen={screen}
         depth={place.depth}
         urgent={attention.urgent.length}
+        isResting={screen === 'order'}
         onOpen={open}
       />
       <main className={shell.main}>
@@ -91,10 +94,9 @@ export function AdminDashboard({
               <button
                 type="button"
                 className={styles.secondary}
-                aria-pressed={isSorting}
-                onClick={() => setIsSorting(!isSorting)}
+                onClick={() => enterScreen(place, 'order')}
               >
-                {isSorting ? 'סיום סידור' : 'סידור'}
+                סידור
               </button>
             )}
           </AdminHeader>
@@ -107,6 +109,7 @@ export function AdminDashboard({
                 <AttentionScreen
                   attention={attention}
                   daily={daily}
+                  hasReports={list.reports !== null}
                   checks={checks}
                   openKey={place.channel}
                   onOpen={edit}
@@ -121,11 +124,12 @@ export function AdminDashboard({
                   daily={daily}
                   checks={checks}
                   openKey={place.channel}
-                  isSorting={isSorting}
                   onOpen={edit}
-                  onChange={list.handleChange}
                 />
               </div>
+              {screen === 'order' && (
+                <OrderScreen drafts={list.drafts} onChange={list.handleChange} />
+              )}
               <div hidden={screen !== 'add'}>
                 <AddScreen
                   token={token}
@@ -136,7 +140,12 @@ export function AdminDashboard({
               </div>
             </>
           )}
-          <MoreScreens screen={screen} token={token} onOpen={(next) => enterScreen(place, next)} />
+          <MoreScreens
+            screen={screen}
+            token={token}
+            lines={lines}
+            onOpen={(next) => enterScreen(place, next)}
+          />
         </div>
         {opened && (
           <ChannelEditor

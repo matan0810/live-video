@@ -6,15 +6,25 @@ import { failuresText } from './systemText';
 
 export type MoreLines = Partial<Record<Screen, string>>;
 
-/** What each screen under "more" has to say, in a line. One that did not answer says nothing. */
-export function useMoreLines(token: string): MoreLines {
+/**
+ * What each screen under "more" has to say, in a line: asked as the admin area opens, so it is
+ * there by the time it is looked for, and again whenever "more" is opened, over what is known.
+ */
+export function useMoreLines(token: string, isShown: boolean): MoreLines {
   const [lines, setLines] = useState<MoreLines>({});
+  // Closing "more" is no reason to ask again.
+  const [visits, setVisits] = useState(0);
+  const [wasShown, setWasShown] = useState(isShown);
+  if (isShown !== wasShown) {
+    setWasShown(isShown);
+    if (isShown) setVisits(visits + 1);
+  }
   useEffect(() => {
     let isCurrent = true;
     const tell = (screen: Screen, line: Promise<string>) => {
       line
         .then((text) => isCurrent && setLines((known) => ({ ...known, [screen]: text })))
-        .catch(() => undefined);
+        .catch(() => isCurrent && setLines((known) => ({ [screen]: 'לא נטען', ...known })));
     };
     tell(
       'message',
@@ -41,6 +51,6 @@ export function useMoreLines(token: string): MoreLines {
     return () => {
       isCurrent = false;
     };
-  }, [token]);
+  }, [token, visits]);
   return lines;
 }

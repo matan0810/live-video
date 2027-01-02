@@ -100,6 +100,7 @@ async function main() {
       list: { channels: CHANNELS, savedAt: SAVED_AT },
       beforeList: null,
       beforeAccount: null,
+      beforeReports: null,
       beforeSave: null,
       saves: [],
       bases: [],
@@ -144,6 +145,7 @@ async function main() {
             if (request.method() === 'PUT') world.sources = request.postDataJSON();
             return answer(world.sources);
           case '/admin/reports':
+            await world.beforeReports?.opened;
             return answer({ reports: world.reports });
           case '/admin/reports/r1':
             world.reports = [];
@@ -818,6 +820,21 @@ async function main() {
         .getByRole('button', { name: /הזזה למטה/ })
         .first()
         .click();
+      // Nothing else is opened from the middle of it: not a channel, a tab or the menu.
+      const inMode = page.getByRole('main');
+      assert.equal(
+        await inMode.getByRole('button', { name: 'ערוץ ראשון', exact: true }).count(),
+        0,
+      );
+      assert.equal(await inMode.getByRole('link').count(), 0);
+      assert.equal(await inMode.locator('button[aria-expanded]').count(), 0);
+      assert.equal(await adminNav(page).evaluate((nav) => nav.inert), true);
+      // The phone's Back leaves it too, for the channels.
+      await page.goBack();
+      await page.getByRole('searchbox').waitFor();
+      await page.goForward();
+      await page.getByRole('button', { name: 'סיום', exact: true }).click();
+      await page.getByRole('searchbox').waitFor();
       await openTab(page, 'הוספה');
       await page
         .getByRole('textbox', { name: 'קישור לשידור' })
@@ -836,6 +853,20 @@ async function main() {
       await page.getByRole('button', { name: 'למחוק את הערוץ? לחצו שוב' }).click();
       await nameField(page).waitFor({ state: 'detached' });
       await page.getByText('שינוי אחד שלא נשמר').waitFor();
+      await close();
+    },
+    'admin: the channels do not wait for the reports': async (name) => {
+      const beforeReports = gate();
+      const { page, close } = await visit(name, { account: ACCOUNT }, { beforeReports });
+      await page.goto(`${url}#/admin`);
+      await openTab(page, 'ערוצים');
+      await page.getByRole('main').getByRole('listitem').first().waitFor();
+      await openTab(page, 'לטיפול');
+      await page.getByText('עוד לא הייתה בדיקה יומית').waitFor();
+      const isAllFine = page.getByText('אין דיווחים');
+      assert.equal(await isAllFine.count(), 0, 'nothing is promised before they are known');
+      beforeReports.open();
+      await isAllFine.waitFor();
       await close();
     },
     'admin: a save that works clears the error before it': async (name) => {

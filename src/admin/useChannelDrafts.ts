@@ -17,7 +17,8 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
   const [drafts, setDrafts] = useState<DraftChannel[] | null>(null);
   /** The list as last loaded or saved, and when: what "cancel changes" goes back to. */
   const [saved, setSaved] = useState<{ drafts: DraftChannel[]; base: string | null } | null>(null);
-  const [reports, setReports] = useState<Report[]>([]);
+  /** Null until they are known. */
+  const [reports, setReports] = useState<Report[] | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('clean');
   const [error, setError] = useState<string | null>(null);
   /** The last save was refused: the list was saved from somewhere else since it was loaded. */
@@ -31,10 +32,18 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
 
   useEffect(() => {
     let isCancelled = false;
-    Promise.all([fetchSavedList({ fresh: true }), fetchReports(token)])
-      .then(([{ channels, savedAt }, loadedReports]) => {
+    const failWith = (message: string) => (caught: unknown) => {
+      if (isCancelled) return;
+      if (caught instanceof ApiError && caught.status === 401) onSignOut();
+      else setError(message);
+    };
+    // Apart, so that the channels do not wait for the reports, which take longer.
+    fetchReports(token)
+      .then((loaded) => !isCancelled && setReports(loaded))
+      .catch(failWith('הדיווחים לא נטענו. רעננו את הדף.'));
+    fetchSavedList({ fresh: true })
+      .then(({ channels, savedAt }) => {
         if (isCancelled) return;
-        setReports(loadedReports);
         // Edits left when the session ended, or before a refresh, go on from where they were.
         const unsaved = readUnsavedDrafts();
         const loaded = channels.map(toDraft);
@@ -46,11 +55,7 @@ export function useChannelDrafts(token: string, onSignOut: () => void) {
         );
         if (unsaved) setSaveState('dirty');
       })
-      .catch((caught: unknown) => {
-        if (isCancelled) return;
-        if (caught instanceof ApiError && caught.status === 401) onSignOut();
-        else setError('טעינת הנתונים נכשלה. רעננו את הדף.');
-      });
+      .catch(failWith('טעינת הנתונים נכשלה. רעננו את הדף.'));
     return () => {
       isCancelled = true;
     };

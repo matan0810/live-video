@@ -122,6 +122,10 @@
   inset-inline: 0;
 }
 
+.nav[inert] {
+  opacity: 0.4;
+}
+
 @media (max-width: 959px) {
   .onWide.onWide {
     display: none;
@@ -129,11 +133,13 @@
 
   /* Under the channel, which covers them: out of reach, but keeping the place in the list. */
   .shell[data-editing='true'] .screen,
-  .shell[data-editing='true'] .nav {
+  .shell[data-editing='true'] .nav,
+  .nav[inert] {
     visibility: hidden;
   }
 
-  .shell[data-editing='true'] .bottom {
+  .shell[data-editing='true'] .bottom,
+  .nav[inert] ~ .bottom {
     inset-block-end: 0;
     padding-block-end: env(safe-area-inset-bottom);
     background: var(--color-surface-raised);

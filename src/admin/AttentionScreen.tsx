@@ -12,6 +12,8 @@ import rows from './ChannelRow.module.css';
 interface AttentionScreenProps {
   attention: Attention;
   daily: DailyCheck;
+  /** Whether the viewers' reports are known yet. */
+  hasReports: boolean;
   checks: ReadonlyMap<string, StreamCheckState>;
   openKey: string | null;
   onOpen: (key: string, isReplacing?: boolean) => void;
@@ -56,6 +58,7 @@ function CheckedLine({ daily, good, unchecked }: { daily: DailyCheck } & Attenti
 export function AttentionScreen({
   attention,
   daily,
+  hasReports,
   checks,
   openKey,
   onOpen,
@@ -67,7 +70,7 @@ export function AttentionScreen({
   return (
     <div className={styles.section}>
       <CheckedLine daily={daily} {...attention} />
-      {urgent.length === 0 && daily !== undefined && (
+      {urgent.length === 0 && hasReports && daily !== undefined && (
         <p className={styles.card}>אין מה לטפל. הכל עובד ואין דיווחים.</p>
       )}
       <ul className={styles.list}>

@@ -7,6 +7,10 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Changed
+- For the admin: putting the channels in order is a screen of its own. No channel, tab or menu opens until it is left, with "סיום" or Back.
+- For the admin: the area opens sooner. It starts to load when the menu opens, the channels no longer wait for the reports, and "עוד" keeps what it last showed while it asks again.
+
 ## [2.29.0] - 2027-01-02
 
 ### Changed

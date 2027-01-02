@@ -10,6 +10,8 @@ interface AdminNavProps {
   depth: number;
   /** How many channels need something done. */
   urgent: number;
+  /** Out of reach while the channels are put in order. */
+  isResting: boolean;
   onOpen: (screen: Screen) => void;
 }
 
@@ -20,7 +22,7 @@ const TABS: readonly { screen: Screen; icon: ReactNode }[] = [
 ];
 
 /** The tabs: at the bottom of a phone, with "more"; at the side of a wide screen, all of them. */
-export function AdminNav({ screen, depth, urgent, onOpen }: AdminNavProps) {
+export function AdminNav({ screen, depth, urgent, isResting, onOpen }: AdminNavProps) {
   const isUnderMore = MORE_SCREENS.includes(screen);
   const tab = (id: Screen, className: string | undefined, icon?: ReactNode) => (
     <button
@@ -36,7 +38,7 @@ export function AdminNav({ screen, depth, urgent, onOpen }: AdminNavProps) {
     </button>
   );
   return (
-    <nav className={styles.nav} aria-label="מסך אדמין">
+    <nav className={styles.nav} aria-label="מסך אדמין" inert={isResting}>
       <BackToSite depth={depth} className={styles.navTitle} text="מסך אדמין">
         <BackIcon />
       </BackToSite>

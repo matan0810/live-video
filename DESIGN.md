@@ -424,8 +424,8 @@ are now. The site's keys rest meanwhile.
   checked from Israel. Its findings go on top of the daily ones, everywhere, until the page is
   left; they are not saved and cannot tell sound or picture.
 - **Channels**: a line each (tile, name, group and how it is doing), with search and type chips
-  (all, TV, radio, problems). "סידור" shows the whole list with buttons that move a channel past
-  its neighbour in the same group, the order viewers see.
+  (all, TV, radio, problems). "סידור" is a screen of its own, a step in: the whole list with buttons that move a channel past
+  its neighbour in the same group, the order viewers see. Nothing else opens from it, not a channel, a tab or the menu: "סיום", or Back, leaves it first.
 - **A channel** has a screen of its own on a phone and stands beside the list on a wide one. Each
   link is a card, the first being the one viewers get: how it is doing, play it here, replace,
   check, make first, remove. A new link is checked at once, from the admin's own browser (a radio

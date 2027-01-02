@@ -1,10 +1,14 @@
 import { isRecord } from '../../shared/isRecord';
 import { goBack, pushOver, replaceOver } from '../siteAddress';
 
-/** The admin area's screens. The last four are under "more" on a phone. */
+/**
+ * The admin area's screens. The last four are under "more" on a phone. "order" is a step in from
+ * the channels that has to be left before anything else is opened.
+ */
 export const SCREENS = [
   'attention',
   'channels',
+  'order',
   'add',
   'more',
   'message',

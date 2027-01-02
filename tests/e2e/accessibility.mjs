@@ -261,7 +261,7 @@ const ADMIN_SCREENS = {
       .waitFor();
   },
   'the admin area, a channel open': async (page) => {
-    await page.getByRole('button', { name: 'סיום סידור' }).click();
+    await page.getByRole('button', { name: 'סיום', exact: true }).click();
     await page.getByRole('main').getByRole('listitem').first().getByRole('button').click();
     await page.getByText('עוד פרטים').click();
     await page.getByLabel('תווית קצרה').waitFor();

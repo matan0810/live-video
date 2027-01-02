@@ -42,6 +42,14 @@ describe('the place in the admin area', () => {
     expect(now()).toEqual({ screen: 'add', channel: null, depth: 0 });
   });
 
+  it('leaves putting in order for the channels, by Back or by its button', () => {
+    place.openScreen(now(), 'channels');
+    place.enterScreen(now(), 'order');
+    expect(now()).toEqual({ screen: 'order', channel: null, depth: 1 });
+    place.stepBack(now());
+    expect(now()).toEqual({ screen: 'channels', channel: null, depth: 0 });
+  });
+
   it('closes a channel by going back, also after moving to another beside the list', () => {
     place.openScreen(now(), 'channels');
     place.openChannel(now(), 'one');

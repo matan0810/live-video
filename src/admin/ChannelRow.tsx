@@ -7,15 +7,31 @@ import styles from './ChannelRow.module.css';
 
 interface ChannelRowProps {
   draft: DraftChannel;
-  health: Health;
+  health?: Health;
   /** Before how it is doing, e.g. its group. */
   detail?: string;
-  isOpen: boolean;
-  onOpen: () => void;
+  isOpen?: boolean;
+  /** Without it the line is only shown, not pressed. */
+  onOpen?: () => void;
 }
 
 /** One line per channel: its tile, name, and where it stands. Pressing it opens the editor. */
 export function ChannelRow({ draft, health, detail, isOpen, onOpen }: ChannelRowProps) {
+  const content = (
+    <>
+      <DraftTile draft={draft} />
+      <span className={styles.text}>
+        <span className={styles.name}>
+          <bdi>{draft.name.trim() || 'ערוץ חדש'}</bdi>
+        </span>
+        <span className={styles.meta}>
+          {health && <StatusDot tone={health.tone} />}
+          {[detail, health?.text].filter(Boolean).join(' · ')}
+        </span>
+      </span>
+    </>
+  );
+  if (!onOpen) return <div className={styles.row}>{content}</div>;
   return (
     <button
       type="button"
@@ -23,17 +39,7 @@ export function ChannelRow({ draft, health, detail, isOpen, onOpen }: ChannelRow
       aria-current={isOpen ? 'true' : undefined}
       onClick={onOpen}
     >
-      <DraftTile draft={draft} />
-      <span className={styles.text}>
-        <span className={styles.name}>
-          <bdi>{draft.name.trim() || 'ערוץ חדש'}</bdi>
-        </span>
-        <span className={styles.meta}>
-          <StatusDot tone={health.tone} />
-          {detail && `${detail} · `}
-          {health.text}
-        </span>
-      </span>
+      {content}
       <CaretIcon className={styles.onward} />
     </button>
   );
