@@ -22,6 +22,3 @@ const FIRE_TV = /\bAFT[A-Z0-9]+\b/;
 /** Whether the browser is a television's own, by the names televisions give themselves. */
 export const isTvBrowser = (userAgent: string) =>
   TV_BROWSERS.test(userAgent) || FIRE_TV.test(userAgent);
-
-/** Read when needed rather than kept, so that a test can say what the device is. */
-export const isAndroid = () => /Android/.test(navigator.userAgent);

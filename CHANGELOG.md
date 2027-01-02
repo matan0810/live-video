@@ -11,9 +11,6 @@ breaking changes are major.
 - The window of a personal source server opens with how it is doing: connected or what is wrong, the channels it gave links to, until when, and refresh. Its address and key are folded under "Change", and disconnecting asks twice.
 - A personal source server is asked for new links by itself, a little before its links end and on coming back to the site after they did, without stopping the channel that plays. While it does not answer it is tried again further and further apart.
 
-### Fixed
-- On Android, going to the home screen from full screen no longer opens a small window with a cut picture and the browser's message on leaving full screen. The player's picture in picture button opens a clean one.
-
 ## [2.29.2] - 2027-01-02
 
 ### Changed

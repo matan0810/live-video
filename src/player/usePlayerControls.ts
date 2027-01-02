@@ -12,8 +12,6 @@ function ignoreRejection(request: Promise<unknown>) {
  */
 async function openPicture(video: HTMLVideoElement) {
   if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
-  // It is off in full screen on Android (Player); asked for by the viewer, it is wanted.
-  video.disablePictureInPicture = false;
   await video.requestPictureInPicture();
 }
 

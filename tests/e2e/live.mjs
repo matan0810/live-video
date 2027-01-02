@@ -1037,10 +1037,6 @@ async function main() {
     },
     'picture in picture from full screen leaves full screen first': async (name) => {
       const { page, close } = await visit(name, { 'active-channel': 'one' });
-      await page.addInitScript(() => {
-        const userAgent = `${navigator.userAgent} Android`;
-        Object.defineProperty(navigator, 'userAgent', { get: () => userAgent });
-      });
       await page.goto(url);
       await page.getByRole('button', { name: /^הפעלת/ }).waitFor();
       await page.keyboard.press('Space');
@@ -1048,16 +1044,13 @@ async function main() {
       await page.evaluate(() => {
         HTMLVideoElement.prototype.requestPictureInPicture = function () {
           window.askedInFullScreen = document.fullscreenElement !== null;
-          window.wasOff = this.disablePictureInPicture;
           return Promise.reject(new Error('not here'));
         };
       });
       await page.keyboard.press('f');
-      // Android would open one by itself from full screen, of the whole browser window.
-      await page.waitForFunction(() => document.querySelector('video').disablePictureInPicture);
+      await page.waitForFunction(() => document.fullscreenElement !== null);
       await page.keyboard.press('p');
       await page.waitForFunction(() => window.askedInFullScreen === false);
-      assert.equal(await page.evaluate(() => window.wasOff), false, 'the button still can');
       await close();
     },
     'admin: the channels do not wait for the reports': async (name) => {

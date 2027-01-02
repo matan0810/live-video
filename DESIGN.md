@@ -323,7 +323,7 @@ their auto-hiding, gestures and translated labels.
   with the screen locked through Web Audio is not sure. Nothing to switch on or off.
 - **Leaving the site** while a picture plays opens picture in picture, as YouTube does:
   Chrome on a computer on switching tab (it asks the viewer once), Safari through the
-  video's `autopictureinpicture` attribute, never Android from full screen: there it is the whole browser window made small, cut short and with its message on leaving full screen over it, so it is turned off (the owner, 2027-01-02). The player's button leaves full screen first and gets the picture alone. Radio just keeps
+  video's `autopictureinpicture` attribute, Android from full screen (there it is the whole browser window made small, its message on leaving full screen included, and the owner keeps it, 2027-01-02; the button leaves full screen first and gets the picture alone). Radio just keeps
   playing. Closing the tab ends playback; no site can keep playing after that.
 - **Lock screen and media keys** show the channel and its logo; previous / next switch
   channel.

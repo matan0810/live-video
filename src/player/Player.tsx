@@ -1,4 +1,3 @@
-import { isAndroid } from '../device';
 import { Video } from '@videojs/react/video';
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 import type { Channel, ChannelGroup } from '../channels';
@@ -114,15 +113,7 @@ export function Player({
       >
         {/* Radio gets an element of its own: one routed through Web Audio for levelling
             (TV) must never play a stream from another site directly, or it would be silent. */}
-        <Video
-          key={radio ? 'radio' : 'tv'}
-          ref={videoRef}
-          className={styles.video}
-          playsInline
-          // Leaving full screen for the home screen, Android would shrink the whole browser
-          // window, its message on leaving full screen over a picture cut short.
-          disablePictureInPicture={fullscreen.isFullscreen && isAndroid()}
-        />
+        <Video key={radio ? 'radio' : 'tv'} ref={videoRef} className={styles.video} playsInline />
         {status === 'waiting' && (
           <ChannelStart {...{ channel, name, videoRef }} startsFocused={isListHidden} />
         )}
