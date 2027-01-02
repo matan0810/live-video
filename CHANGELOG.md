@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.29.2] - 2027-01-02
+
 ### Changed
 - For the admin: a channel is added from one field, which takes a link, a page or a name and tells by itself which it is.
 - For the admin: each result of a search by name says its country, whether it is blocked by region or not on air all day, and whether it is on the list already.
