@@ -87,7 +87,6 @@ export function AddScreen({
             <PlusIcon />
             <span className={rows.text}>
               <span className={rows.name}>ערוץ בלי קישור</span>
-              <span className={rows.meta}>לא יוצג לצופים עד שיהיה לו קישור</span>
             </span>
           </button>
         </div>

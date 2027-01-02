@@ -1,5 +1,5 @@
 import { CHANNEL_GROUPS } from '../channels';
-import { draftSources, type DraftChannel } from './drafts';
+import type { DraftChannel } from './drafts';
 import { groupLabel } from './groupLabel';
 import { LanguageField } from './LanguageField';
 import { PlaceField } from './PlaceField';
@@ -13,7 +13,10 @@ interface WhereFieldsProps {
   onChange: (changes: Partial<DraftChannel>) => void;
 }
 
-/** Where viewers find the channel: its group, and what decides its place under it. */
+/**
+ * Where viewers find the channel: its group, and what decides its place under it. The heading is
+ * told only when it is not the group itself.
+ */
 export function WhereFields({ draft, heading, onChange }: WhereFieldsProps) {
   return (
     <fieldset className={`${styles.card} ${styles.where}`}>
@@ -45,13 +48,11 @@ export function WhereFields({ draft, heading, onChange }: WhereFieldsProps) {
           onChange={(language) => onChange({ language })}
         />
       )}
-      <p className={styles.muted}>
-        {draftSources(draft).length === 0
-          ? 'כשיהיה לו קישור, הצופים יראו אותו תחת '
-          : 'הצופים רואים אותו תחת '}
-        <strong>{heading}</strong>
-        {isListedByLanguage(draft.group) && '. שפה עם שלושה ערוצים ומעלה מקבלת כותרת משלה.'}
-      </p>
+      {heading !== groupLabel(draft.group) && (
+        <p className={styles.muted}>
+          תחת <strong>{heading}</strong>
+        </p>
+      )}
     </fieldset>
   );
 }

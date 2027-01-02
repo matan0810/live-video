@@ -1,3 +1,12 @@
+import { IconButton } from '../components/IconButton';
+import {
+  EditIcon,
+  MakeFirstIcon,
+  PlayIcon,
+  RefreshIcon,
+  StopIcon,
+  TrashIcon,
+} from '../components/icons';
 import type { LinkHealth } from './channelHealth';
 import { LinkInput } from './LinkInput';
 import { LinkPreview } from './LinkPreview';
@@ -42,14 +51,11 @@ export function ChannelLink({
             <StatusDot tone={link.tone} /> {link.text}
           </span>
         </span>
-        <button
-          type="button"
-          className={styles.secondary}
-          aria-pressed={isPlaying}
-          onClick={() => onPlaying(!isPlaying)}
-        >
-          {isPlaying ? 'עצירה' : 'ניגון'}
-        </button>
+        <span className={layout.tools}>
+          <IconButton label={isPlaying ? 'עצירה' : 'ניגון'} onClick={() => onPlaying(!isPlaying)}>
+            {isPlaying ? <StopIcon /> : <PlayIcon />}
+          </IconButton>
+        </span>
       </div>
       {isPlaying && <LinkPreview url={link.url} />}
       <p className={styles.url} dir="ltr">
@@ -64,21 +70,21 @@ export function ChannelLink({
           onCancel={() => onReplacing(false)}
         />
       ) : (
-        <div className={styles.actions}>
-          <button type="button" className={styles.secondary} onClick={() => onReplacing(true)}>
-            החלפה
-          </button>
-          <button type="button" className={styles.secondary} onClick={onCheck}>
-            בדיקה
-          </button>
+        <div className={layout.tools}>
+          <IconButton label="החלפה" onClick={() => onReplacing(true)}>
+            <EditIcon />
+          </IconButton>
+          <IconButton label="בדיקה" onClick={onCheck}>
+            <RefreshIcon />
+          </IconButton>
           {index > 0 && (
-            <button type="button" className={styles.secondary} onClick={onMakePrimary}>
-              הפיכה לראשי
-            </button>
+            <IconButton label="הפיכה לראשי" onClick={onMakePrimary}>
+              <MakeFirstIcon />
+            </IconButton>
           )}
-          <button type="button" className={styles.dangerPlain} onClick={onRemove}>
-            הסרה
-          </button>
+          <IconButton label="הסרה" className={layout.last} onClick={onRemove}>
+            <TrashIcon />
+          </IconButton>
         </div>
       )}
     </li>

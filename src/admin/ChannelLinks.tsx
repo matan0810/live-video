@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { PlusIcon } from '../components/icons';
 import { linkStates, type DailyCheck } from './channelHealth';
 import { ChannelLink } from './ChannelLink';
 import { withoutSource, withPrimarySource, withSource, type DraftChannel } from './drafts';
 import { LinkInput } from './LinkInput';
+import { NoLinkMark } from './NoLinkMark';
 import type { StreamCheckState } from './useStreamChecks';
 import styles from './Admin.module.css';
+import layout from './ChannelEditor.module.css';
 
 interface ChannelLinksProps {
   draft: DraftChannel;
@@ -43,7 +46,7 @@ export function ChannelLinks({
   return (
     <section className={styles.section}>
       <h2 className={styles.smallHeading}>קישורים</h2>
-      {isEmpty && <p className={styles.muted}>בלי קישור. הצופים רואים שהערוץ לא זמין.</p>}
+      {isEmpty && draft.id && <NoLinkMark channelId={draft.id} />}
       <ul className={styles.list}>
         {links.map((link, index) => (
           <ChannelLink
@@ -71,8 +74,13 @@ export function ChannelLinks({
         />
       ) : (
         <div className={styles.actions}>
-          <button type="button" className={styles.secondary} onClick={() => setIsAdding(true)}>
-            הוספת קישור גיבוי
+          <button
+            type="button"
+            className={`${styles.secondary} ${layout.add}`}
+            aria-label="הוספת קישור גיבוי"
+            onClick={() => setIsAdding(true)}
+          >
+            <PlusIcon /> גיבוי
           </button>
         </div>
       )}

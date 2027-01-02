@@ -12,7 +12,6 @@ interface OrderScreenProps {
 export function OrderScreen({ drafts, onChange }: OrderScreenProps) {
   return (
     <div className={styles.section}>
-      <p className={styles.muted}>גוררים ערוץ מהידית למקום שלו. זה הסדר שהצופים רואים.</p>
       {orderParts(drafts).map((part) => (
         <OrderGroup
           key={part.id}

@@ -350,3 +350,35 @@ export function TrashIcon() {
     </Icon>
   );
 }
+
+export function PlayIcon() {
+  return (
+    <Icon isFilled>
+      <path d="M7 4.5v15l12-7.5z" />
+    </Icon>
+  );
+}
+
+export function StopIcon() {
+  return (
+    <Icon isFilled>
+      <rect x="6" y="6" width="12" height="12" rx="1" />
+    </Icon>
+  );
+}
+
+export function EditIcon() {
+  return (
+    <Icon>
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4zM13 20h8" />
+    </Icon>
+  );
+}
+
+export function MakeFirstIcon() {
+  return (
+    <Icon>
+      <path d="M5 4h14M12 20V9M7 14l5-5 5 5" />
+    </Icon>
+  );
+}

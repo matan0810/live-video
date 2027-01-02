@@ -31,7 +31,7 @@ export async function checkStream(url: string): Promise<StreamCheck> {
     ];
     return { isWorking: true, detail: parts.filter(Boolean).join(' · ') };
   } catch {
-    return { isWorking: false, detail: 'לא נגיש (חסום, לא קיים או בלי CORS)' };
+    return { isWorking: false, detail: 'לא נגיש מכאן' };
   }
 }
 

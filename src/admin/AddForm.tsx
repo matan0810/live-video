@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { readAddEntry, type AddEntry } from './addEntry';
 import styles from './Admin.module.css';
 import layout from './AddScreen.module.css';
@@ -10,7 +10,6 @@ const ERRORS = {
 
 /** One field for all there is to start from; what it is, the site tells by itself. */
 export function AddForm({ onEntry }: { onEntry: (entry: AddEntry) => void }) {
-  const hintId = useId();
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const handleSubmit = (event: FormEvent) => {
@@ -26,9 +25,6 @@ export function AddForm({ onEntry }: { onEntry: (entry: AddEntry) => void }) {
   };
   return (
     <form className={styles.section} noValidate onSubmit={handleSubmit}>
-      <p id={hintId} className={styles.muted}>
-        קישור לשידור, כתובת של אתר, או שם של ערוץ באנגלית. הזיהוי אוטומטי.
-      </p>
       <input
         className={`${styles.input} ${layout.entry}`}
         dir={text ? 'auto' : undefined}
@@ -36,9 +32,8 @@ export function AddForm({ onEntry }: { onEntry: (entry: AddEntry) => void }) {
         autoCapitalize="off"
         spellCheck={false}
         enterKeyHint="go"
-        placeholder="הדביקו או כתבו כאן"
+        placeholder="קישור, אתר או שם באנגלית"
         aria-label="קישור, אתר או שם"
-        aria-describedby={hintId}
         aria-invalid={Boolean(error)}
         value={text}
         onChange={(event) => {

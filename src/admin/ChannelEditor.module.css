@@ -36,6 +36,24 @@
   gap: 12px;
 }
 
+.tools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+/* Round and wide enough for a finger. */
+.tools button {
+  width: 44px;
+  height: 44px;
+}
+
+/* Removing stands apart from the rest. */
+.tools .last {
+  margin-inline-start: auto;
+  color: var(--color-accent);
+}
+
 .linkText {
   display: flex;
   flex-direction: column;
@@ -81,4 +99,10 @@
   flex-direction: column;
   gap: 14px;
   padding-block: 4px 14px;
+}
+
+.add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
