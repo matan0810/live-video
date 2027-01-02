@@ -7,6 +7,9 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Fixed
+- For the admin: the order of the channels is changed within the headings viewers see, each area of regional radio and each large language apart. Moving a channel past one of another area or language changed nothing on the site.
+
 ## [2.29.1] - 2027-01-02
 
 ### Changed

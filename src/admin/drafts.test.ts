@@ -53,20 +53,18 @@ describe('drafts', () => {
     const drafts = ['a', 'b', 'c'].map((id) => toDraft(channel(id)));
     const ids = (list: typeof drafts) => list.map((draft) => draft.id);
     const [first, , last] = drafts;
-    expect(ids(placeDraft(drafts, first?.key ?? '', 1))).toEqual(['b', 'a', 'c']);
-    expect(ids(placeDraft(drafts, first?.key ?? '', -1))).toEqual(['a', 'b', 'c']);
-    expect(ids(placeDraft(drafts, last?.key ?? '', 3))).toEqual(['a', 'b', 'c']);
+    expect(ids(placeDraft(drafts, drafts, first?.key ?? '', 1))).toEqual(['b', 'a', 'c']);
+    expect(ids(placeDraft(drafts, drafts, first?.key ?? '', -1))).toEqual(['a', 'b', 'c']);
+    expect(ids(placeDraft(drafts, drafts, last?.key ?? '', 3))).toEqual(['a', 'b', 'c']);
   });
 
-  it('moves a draft past the others of its group, not past a group viewers see apart', () => {
-    const drafts = [
-      toDraft(channel('a')),
-      toDraft({ ...channel('radio'), group: 'radio-national' }),
-      toDraft(channel('b')),
-    ];
-    const moved = placeDraft(drafts, drafts[0]?.key ?? '', 1);
-    expect(moved.map((draft) => draft.id)).toEqual(['b', 'radio', 'a']);
-    expect(placeDraft(drafts, drafts[1]?.key ?? '', 1)).toEqual(drafts);
+  it('moves a draft within its part, and leaves the places of all others', () => {
+    const drafts = ['a', 'other', 'b'].map((id) => toDraft(channel(id)));
+    const part = drafts.filter(({ id }) => id !== 'other');
+    const [first, other] = drafts;
+    const moved = placeDraft(drafts, part, first?.key ?? '', 1);
+    expect(moved.map((draft) => draft.id)).toEqual(['b', 'other', 'a']);
+    expect(placeDraft(drafts, part, other?.key ?? '', 1)).toEqual(drafts);
   });
 
   describe('countChanges', () => {
@@ -90,7 +88,7 @@ describe('drafts', () => {
     });
 
     it('counts a changed order as one change', () => {
-      expect(countChanges(saved, placeDraft(saved, first.key, 1))).toBe(1);
+      expect(countChanges(saved, placeDraft(saved, saved, first.key, 1))).toBe(1);
     });
 
     it('is zero again once an edit is put back', () => {

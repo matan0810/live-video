@@ -101,15 +101,21 @@ export const withPrimarySource = (draft: DraftChannel, url: string) =>
   withSources(draft, [url, ...draftSources(draft)]);
 
 /**
- * The list with one channel at another place of its own group, counted from 0. The rest keep
- * their order, and the other groups their places in the list: viewers see each group apart.
+ * The list with one channel at another place of the part of it that viewers see together,
+ * counted from 0. The rest of the part keep their order, and all others their places.
  */
-export function placeDraft(drafts: readonly DraftChannel[], key: string, place: number) {
-  const moved = drafts.find((draft) => draft.key === key);
+export function placeDraft(
+  drafts: readonly DraftChannel[],
+  part: readonly DraftChannel[],
+  key: string,
+  place: number,
+) {
+  const moved = part.find((draft) => draft.key === key);
   if (!moved) return [...drafts];
-  const group = drafts.filter((draft) => draft.group === moved.group && draft !== moved);
-  group.splice(Math.max(0, place), 0, moved);
-  return drafts.map((draft) => (draft.group === moved.group ? (group.shift() ?? draft) : draft));
+  const keys = new Set(part.map((draft) => draft.key));
+  const ordered = part.filter((draft) => draft !== moved);
+  ordered.splice(Math.max(0, place), 0, moved);
+  return drafts.map((draft) => (keys.has(draft.key) ? (ordered.shift() ?? draft) : draft));
 }
 
 /**

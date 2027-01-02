@@ -424,9 +424,7 @@ are now. The site's keys rest meanwhile.
   checked from Israel. Its findings go on top of the daily ones, everywhere, until the page is
   left; they are not saved and cannot tell sound or picture.
 - **Channels**: a line each (tile, name, group and how it is doing), with search and type chips
-  (all, TV, radio, problems). The button with lines and arrows opens the order, a screen of its own and a step in: each
-  group under its name, its channels numbered, and each dragged by its handle to its place in the group, the
-  order viewers see (the owner chose this over arrows, 2027-01-02). Near the edge the page scrolls along. The arrow keys on a handle do the same. Nothing else opens from it, not a channel, a tab or the menu: "סיום", or Back, leaves it first.
+  (all, TV, radio, problems). The button with lines and arrows opens the order, a screen of its own and a step in: each heading viewers see (an area of regional radio and a language with a section of its own too, `src/admin/orderParts.ts`), its channels numbered, and each dragged by its handle to its place there, the order viewers see (the owner chose this over arrows, 2027-01-02). Near the edge the page scrolls along. The arrow keys on a handle do the same. Nothing else opens from it, not a channel, a tab or the menu: "סיום", or Back, leaves it first.
 - **A channel** has a screen of its own on a phone and stands beside the list on a wide one. Each
   link is a card, the first being the one viewers get: how it is doing, play it here, replace,
   check, make first, remove. A new link is checked at once, from the admin's own browser (a radio
