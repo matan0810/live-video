@@ -60,7 +60,7 @@ Quiet and made for watching: the video is the brightest thing on the page.
   little (darkens in the light look), by finger and by mouse alike; a logo that is a button by itself
   dims. No movement. The player's large buttons shrink a little instead, over the picture.
 - **No page of how to use, and no first-visit guide** (the owner, 2026-12-30): the screens explain
-  themselves, and the about window holds the few tips and the keyboard shortcuts.
+  themselves, and the about window holds the few tips, each beside the symbol of its button, and the keyboard shortcuts.
 
 - **One button in the header.** Beside the site's name there is only a round button: the first
   letter of whoever is signed in, or a figure. Its menu is short and quiet, every row alike: who

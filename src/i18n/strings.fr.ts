@@ -247,15 +247,17 @@ export const fr: Strings = {
   aboutTitle: 'Bienvenue sur OnAir',
   aboutIntro:
     'Toutes les chaînes d’info et les radios en direct sur une seule page. Sans inscription, sans publicité, sans chercher sur dix sites\u00A0: choisissez une chaîne, elle joue déjà.',
-  aboutTips: [
-    'L’étoile à côté d’une chaîne la place en haut de la liste.',
-    'On peut revenir en arrière sur les chaînes qui gardent leurs dernières minutes, et le site retient où vous vous êtes arrêté.',
-    'Le menu ⋮ du lecteur : sous-titres, vitesse, qualité et minuterie de veille.',
-    'Le bouton aux carrés sous le lecteur affiche jusqu’à quatre chaînes à la fois.',
-    'Une chaîne ne marche pas ? Le drapeau sous le lecteur envoie un signalement.',
-    'Les favoris et les chaînes ajoutées restent uniquement sur votre appareil.',
-    'Sur un téléviseur, la télécommande fonctionne : les flèches changent de chaîne, OK ouvre le guide, Retour le ferme.',
-  ],
+  aboutTips: {
+    star: 'Place la chaîne en haut de la liste.',
+    rewind:
+      'Revenir en arrière sur les chaînes qui gardent leurs dernières minutes. Le site retient où vous vous êtes arrêté.',
+    menu: 'Sous-titres, vitesse, qualité et minuterie de veille.',
+    grid: 'Jusqu’à quatre chaînes à la fois.',
+    flag: 'Une chaîne ne marche pas\u00A0? Signalez-la ici.',
+    device: 'Les favoris et les chaînes ajoutées restent uniquement sur votre appareil.',
+    remote:
+      'Sur un téléviseur, avec la télécommande\u00A0: les flèches changent de chaîne, OK ouvre le guide.',
+  },
   installHint:
     'Vous pouvez installer le site comme une application : il s’ouvre en plein écran depuis l’écran d’accueil.',
   installHintApple: 'Pour l’installer comme une application : Partager → Sur l’écran d’accueil.',

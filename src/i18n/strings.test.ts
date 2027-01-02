@@ -29,7 +29,7 @@ describe('STRINGS', () => {
   it.each(LANGUAGES)('has every text in %s, as many tips and shortcuts', (language) => {
     const strings = STRINGS[language];
     expect(Object.keys(strings).sort()).toEqual(Object.keys(STRINGS.he).sort());
-    expect(strings.aboutTips).toHaveLength(STRINGS.he.aboutTips.length);
+    expect(Object.keys(strings.aboutTips)).toEqual(Object.keys(STRINGS.he.aboutTips));
     expect(strings.shortcuts).toHaveLength(STRINGS.he.shortcuts.length);
   });
 

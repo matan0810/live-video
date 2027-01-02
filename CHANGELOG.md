@@ -9,6 +9,8 @@ breaking changes are major.
 
 ### Changed
 - One's own links and the personal source server are one line in the settings, "My links", and one window: the server with the channels it gives, each link put in by hand, and "Add". Logos and symbols take the place of explanations, and removing asks first.
+- The tips in the about window are shorter, each beside the symbol of the button it is about.
+- For the admin: with nothing to attend to, the first screen no longer says that everything works, which it cannot know of channels not checked yet.
 - For the admin: a link opened as a new channel can be given to a channel that is on the list already.
 - For the admin: what is done to a link is a symbol, and the add, order and channel screens lost the sentences that explained what they show. A channel with no link no longer says that viewers see it as unavailable: they do not see it.
 - For the admin: a channel only they have a link for says so ("רק אצלך"), rather than that it has none.

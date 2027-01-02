@@ -71,7 +71,7 @@ export function AttentionScreen({
     <div className={styles.section}>
       <CheckedLine daily={daily} {...attention} />
       {urgent.length === 0 && hasReports && daily !== undefined && (
-        <p className={styles.card}>אין מה לטפל. הכל עובד ואין דיווחים.</p>
+        <p className={styles.card}>אין מה לטפל.</p>
       )}
       <ul className={styles.list}>
         {urgent.map((item) => (

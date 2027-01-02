@@ -1098,7 +1098,7 @@ async function main() {
       await page.getByRole('main').getByRole('listitem').first().waitFor();
       await openTab(page, 'לטיפול');
       await page.getByText('עוד לא הייתה בדיקה יומית').waitFor();
-      const isAllFine = page.getByText('אין דיווחים');
+      const isAllFine = page.getByText('אין מה לטפל');
       assert.equal(await isAllFine.count(), 0, 'nothing is promised before they are known');
       beforeReports.open();
       await isAllFine.waitFor();

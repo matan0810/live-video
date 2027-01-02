@@ -23,11 +23,8 @@ export function MessageForm({ isBusy, onShow }: MessageFormProps) {
         onShow({ he, en: en.trim() || null, days });
       }}
     >
-      <p className={styles.muted}>
-        שורה אחת בראש האתר, עד {MESSAGE.chars} תווים. כל מבקר יכול לסגור אותה אצלו.
-      </p>
       <label className={styles.field}>
-        <span className={styles.label}>בעברית</span>
+        <span className={styles.label}>בעברית{he && ` · ${he.length}/${MESSAGE.chars}`}</span>
         <input
           className={styles.input}
           dir="auto"
@@ -38,7 +35,9 @@ export function MessageForm({ isBusy, onShow }: MessageFormProps) {
         />
       </label>
       <label className={styles.field}>
-        <span className={styles.label}>באנגלית, לשאר השפות (לא חובה)</span>
+        <span className={styles.label}>
+          באנגלית, לשאר השפות (לא חובה){en && ` · ${en.length}/${MESSAGE.chars}`}
+        </span>
         <input
           className={styles.input}
           lang="en"

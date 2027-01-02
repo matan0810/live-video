@@ -4,7 +4,19 @@ import { useIsAboutOpen } from '../hooks/useAddress';
 import { useI18n } from '../i18n/context';
 import { closeOver } from '../siteAddress';
 import { Dialog } from './Dialog';
+import { FlagIcon, GridIcon, MoreIcon, PersonIcon, SeekIcon, StarIcon, TvIcon } from './icons';
 import styles from './AboutDialog.module.css';
+
+/** Each tip beside the symbol of the button it is about, so that the button is known by sight. */
+const TIPS = [
+  ['star', <StarIcon key="star" isFilled={false} />],
+  ['rewind', <SeekIcon key="rewind" direction="back" seconds={10} />],
+  ['menu', <MoreIcon key="menu" />],
+  ['grid', <GridIcon key="grid" />],
+  ['flag', <FlagIcon key="flag" />],
+  ['device', <PersonIcon key="device" />],
+  ['remote', <TvIcon key="remote" />],
+] as const;
 
 /**
  * A short welcome: what the site is, a few tips and the keyboard shortcuts. Opened from the
@@ -32,8 +44,11 @@ export function AboutDialog({ onCloseSettings }: { onCloseSettings?: () => void 
     >
       <p className={styles.intro}>{t.aboutIntro}</p>
       <ul className={styles.tips}>
-        {t.aboutTips.map((tip) => (
-          <li key={tip}>{tip}</li>
+        {TIPS.map(([tip, symbol]) => (
+          <li key={tip}>
+            {symbol}
+            {t.aboutTips[tip]}
+          </li>
         ))}
       </ul>
       {showsInstall && (
