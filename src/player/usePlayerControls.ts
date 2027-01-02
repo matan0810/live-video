@@ -6,15 +6,22 @@ function ignoreRejection(request: Promise<unknown>) {
   request.catch(() => undefined);
 }
 
+/**
+ * Full screen is left first. Otherwise Android shrinks the whole browser window as it is, its own
+ * message on leaving full screen included, rather than show the picture alone.
+ */
+async function openPicture(video: HTMLVideoElement) {
+  if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+  await video.requestPictureInPicture();
+}
+
 export function usePlayerControls(videoRef: RefObject<HTMLVideoElement | null>) {
   return useMemo(() => {
     const togglePictureInPicture = () => {
       const video = videoRef.current;
       if (!video) return;
       ignoreRejection(
-        document.pictureInPictureElement
-          ? document.exitPictureInPicture()
-          : video.requestPictureInPicture(),
+        document.pictureInPictureElement ? document.exitPictureInPicture() : openPicture(video),
       );
     };
     const toggleMute = () => {

@@ -7,6 +7,8 @@ import { BookmarkletPanel } from './BookmarkletPanel';
 import type { DraftChannel } from './drafts';
 import { IncomingLinks } from './IncomingLinks';
 import { LinkFinder } from './LinkFinder';
+import { PastedNote } from './PastedNote';
+import { newChannels, type PastedResult } from './pastedChannels';
 import { StreamSearch } from './StreamSearch';
 import styles from './Admin.module.css';
 import rows from './ChannelRow.module.css';
@@ -18,6 +20,8 @@ interface AddScreenProps {
   onDismissIncoming: () => void;
   /** Starts a new channel, with what is known of it, and opens it. */
   onCreate: (url?: string, name?: string) => void;
+  /** Adds whole channels to the list, to be saved with the other changes. */
+  onAdd: (added: readonly DraftChannel[]) => void;
 }
 
 /** A new channel from whatever there is: a link, a page or a name, all in one field. */
@@ -27,10 +31,20 @@ export function AddScreen({
   incoming,
   onDismissIncoming,
   onCreate,
+  onAdd,
 }: AddScreenProps) {
   /** What is being looked for, numbered so that asking again looks again. */
   const [search, setSearch] = useState<{ entry: AddEntry; count: number } | null>(null);
+  const [pasted, setPasted] = useState<PastedResult | null>(null);
   const handleEntry = (entry: AddEntry) => {
+    setPasted(null);
+    if (entry.kind === 'channels') {
+      setSearch(null);
+      const result = newChannels(drafts, entry.channels);
+      setPasted(result);
+      if (result.added.length > 0) onAdd(result.added);
+      return;
+    }
     if (entry.kind === 'stream') {
       setSearch(null);
       onCreate(entry.url);
@@ -49,6 +63,7 @@ export function AddScreen({
         />
       )}
       <AddForm onEntry={handleEntry} />
+      {pasted && <PastedNote {...pasted} />}
       {search?.entry.kind === 'page' && (
         <LinkFinder
           key={search.count}

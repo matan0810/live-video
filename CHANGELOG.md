@@ -14,9 +14,11 @@ breaking changes are major.
 - For the admin: a channel's group, and the area or language that decides its heading, are together in "איפה הוא מופיע", with the heading itself.
 
 ### Added
+- For the admin: whole channels, with all their details, can be added by pasting them as one text. One the list has already is left as it is.
 - Logos for Al Hadath, Al Jazeera Mubasher, Syria TV, Al Araby and CBC News.
 
 ### Fixed
+- Picture in picture from full screen, by its button, leaves full screen first, so that on Android the small window shows the picture alone.
 - For the admin: the order of the channels is changed within the headings viewers see, each area of regional radio and each large language apart. Moving a channel past one of another area or language changed nothing on the site.
 
 ## [2.29.1] - 2027-01-02

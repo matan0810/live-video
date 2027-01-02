@@ -31,4 +31,25 @@ describe('what was entered to add a channel', () => {
     expect(kindOf('http://a.example/x.m3u8')).toBe('insecure');
     expect(readAddEntry('  ')).toBeNull();
   });
+
+  it('is whole channels when written as the list is, one or several', () => {
+    const channel = {
+      id: 'a-tv',
+      name: 'A TV',
+      short: 'A',
+      group: 'arabic',
+      sources: ['https://a.example/x.m3u8'],
+    };
+    expect(readAddEntry(JSON.stringify([channel]))).toEqual({
+      kind: 'channels',
+      channels: [channel],
+    });
+    expect(kindOf(JSON.stringify(channel))).toBe('channels');
+  });
+
+  it('takes nothing of channels that are not right', () => {
+    const insecure =
+      '[{"id":"a","name":"A","short":"A","group":"arabic","sources":["http://a.example"]}]';
+    for (const text of [insecure, '[]', '{"id":', '[1]']) expect(kindOf(text)).toBe('broken');
+  });
 });

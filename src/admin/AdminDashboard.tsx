@@ -140,6 +140,7 @@ export function AdminDashboard({
                   incoming={incoming}
                   onDismissIncoming={onDismissIncoming}
                   onCreate={create}
+                  onAdd={(added) => list.handleChange([...drafts, ...added])}
                 />
               </div>
             </>

@@ -927,6 +927,51 @@ async function main() {
       await page.getByRole('heading', { name: 'רדיו · אזוריות · חיפה' }).waitFor();
       await close();
     },
+    'admin: whole channels are added by one paste, and saved only by the save button': async (
+      name,
+    ) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT });
+      await page.goto(`${url}#/admin`);
+      await openTab(page, 'הוספה');
+      const entry = page.getByRole('textbox', { name: 'קישור, אתר או שם' });
+      const pasted = ['new-a', 'new-b', CHANNELS[0].id].map((id) => ({
+        id,
+        name: `Pasted ${id}`,
+        short: 'P',
+        group: 'arabic',
+        sources: ['https://stream.example/pasted.m3u8'],
+      }));
+      await entry.fill('[{"id":"x"}]');
+      await entry.press('Enter');
+      await page.getByRole('alert').getByText('לא נוסף דבר').waitFor();
+      await entry.fill(JSON.stringify(pasted));
+      await entry.press('Enter');
+      await page.getByText('נוספו 2 ערוצים').waitFor();
+      await page.getByText(`כבר ברשימה, ולכן לא נוספו: Pasted ${CHANNELS[0].id}`).waitFor();
+      assert.equal(world.saves.length, 0);
+      await page.getByText('2 שינויים שלא נשמרו').waitFor();
+      await page.getByRole('button', { name: 'שמירה', exact: true }).click();
+      await waitUntil(() => world.saves.length === 1);
+      await close();
+    },
+    'picture in picture from full screen leaves full screen first': async (name) => {
+      const { page, close } = await visit(name, { 'active-channel': 'one' });
+      await page.goto(url);
+      await page.getByRole('button', { name: /^הפעלת/ }).waitFor();
+      await page.keyboard.press('Space');
+      await isPlaying(page);
+      await page.evaluate(() => {
+        HTMLVideoElement.prototype.requestPictureInPicture = function () {
+          window.askedInFullScreen = document.fullscreenElement !== null;
+          return Promise.reject(new Error('not here'));
+        };
+      });
+      await page.keyboard.press('f');
+      await page.waitForFunction(() => document.fullscreenElement !== null);
+      await page.keyboard.press('p');
+      await page.waitForFunction(() => window.askedInFullScreen === false);
+      await close();
+    },
     'admin: the channels do not wait for the reports': async (name) => {
       const beforeReports = gate();
       const { page, close } = await visit(name, { account: ACCOUNT }, { beforeReports });

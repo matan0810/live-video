@@ -3,18 +3,25 @@ import { readAddEntry, type AddEntry } from './addEntry';
 import styles from './Admin.module.css';
 import layout from './AddScreen.module.css';
 
+const ERRORS = {
+  insecure: 'הכתובת צריכה להתחיל ב-https://',
+  broken: 'הטקסט של הערוצים לא תקין, ולכן לא נוסף דבר.',
+};
+
 /** One field for all there is to start from; what it is, the site tells by itself. */
 export function AddForm({ onEntry }: { onEntry: (entry: AddEntry) => void }) {
   const hintId = useId();
   const [text, setText] = useState('');
-  const [isInsecure, setIsInsecure] = useState(false);
+  const [error, setError] = useState('');
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const entry = readAddEntry(text);
     if (!entry) return;
-    setIsInsecure(entry.kind === 'insecure');
-    if (entry.kind === 'insecure') return;
-    if (entry.kind === 'stream') setText('');
+    if (entry.kind === 'insecure' || entry.kind === 'broken') {
+      setError(ERRORS[entry.kind]);
+      return;
+    }
+    if (entry.kind === 'stream' || entry.kind === 'channels') setText('');
     onEntry(entry);
   };
   return (
@@ -32,16 +39,16 @@ export function AddForm({ onEntry }: { onEntry: (entry: AddEntry) => void }) {
         placeholder="הדביקו או כתבו כאן"
         aria-label="קישור, אתר או שם"
         aria-describedby={hintId}
-        aria-invalid={isInsecure}
+        aria-invalid={Boolean(error)}
         value={text}
         onChange={(event) => {
           setText(event.target.value);
-          setIsInsecure(false);
+          setError('');
         }}
       />
-      {isInsecure && (
+      {error && (
         <p className={styles.error} role="alert">
-          הכתובת צריכה להתחיל ב-https://
+          {error}
         </p>
       )}
       <button

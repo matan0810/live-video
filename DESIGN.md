@@ -324,7 +324,7 @@ their auto-hiding, gestures and translated labels.
   with the screen locked through Web Audio is not sure. Nothing to switch on or off.
 - **Leaving the site** while a picture plays opens picture in picture, as YouTube does:
   Chrome on a computer on switching tab (it asks the viewer once), Safari through the
-  video's `autopictureinpicture` attribute, Android from full screen. Radio just keeps
+  video's `autopictureinpicture` attribute, Android from full screen (there it is the whole browser window made small; the button leaves full screen first and gets the picture alone). Radio just keeps
   playing. Closing the tab ends playback; no site can keep playing after that.
 - **Lock screen and media keys** show the channel and its logo; previous / next switch
   channel.
@@ -431,7 +431,7 @@ are now. The site's keys rest meanwhile.
   station's audio by starting to play it, silently), and counts as soon as its field is left.
   Then its name, and where viewers find it: the group, the area (regional radio) or the language (other languages) that decides its heading, and that heading in words. The rest (English name, short label, id, logo and its preview,
   tags, and the place and language where they decide nothing) is under "עוד פרטים", open for a new channel, which needs some of it. Delete asks twice.
-- **Add**: one field for a link, a page or a name, with no step between (the owner, 2027-01-02). What it is, the site tells by itself (`src/admin/addEntry.ts`): a link opens a new channel, a page goes to the link finder (below), a name to the iptv-org directory, whose results say the country, a known limit (those with one come last) and whether the link or the channel is on the list already. A page's results can also be taken as a link after all. Under it, a channel with no link, and the bookmark.
+- **Add**: one field for a link, a page or a name, with no step between (the owner, 2027-01-02). What it is, the site tells by itself (`src/admin/addEntry.ts`): a link opens a new channel, a page goes to the link finder (below), a name to the iptv-org directory, whose results say the country, a known limit (those with one come last) and whether the link or the channel is on the list already. A page's results can also be taken as a link after all. A text that starts as a list does (`[` or `{`) is whole channels, held to the same rules as the list (`parseChannels`): the new ones join its end, to be saved like any change, and one whose id is there already is passed over. Under it, a channel with no link, and the bookmark.
 - **Save bar**: at the bottom of every screen while there is something to say.
 - **Unsaved changes.** The save button counts them ("שמירת 3 שינויים"; an edit put back
   counts for nothing). "ביטול שינויים" goes back to the list as last loaded or saved, and
