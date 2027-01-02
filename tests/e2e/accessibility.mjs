@@ -278,7 +278,7 @@ const ADMIN_SCREENS = {
   'the admin area, adding a channel': async (page) => {
     await page.goBack();
     await openTab(page, 'הוספה');
-    await page.getByRole('textbox', { name: 'קישור לשידור' }).waitFor();
+    await page.getByRole('textbox', { name: 'קישור, אתר או שם' }).waitFor();
   },
   'the admin area, the log': async (page) => {
     await openMore(page, 'יומן פעולות');

@@ -1,65 +1,51 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckBadge } from './CheckBadge';
 import { fetchDirectory, searchDirectory, type DirectoryStream } from './streamDirectory';
 import { useStreamChecks } from './useStreamChecks';
 import styles from './Admin.module.css';
 
-type SearchState = 'idle' | 'loading' | 'failed' | 'done';
+interface StreamSearchProps {
+  query: string;
+  onCreateChannel: (url: string, name: string) => void;
+}
 
-/** Finds replacement links for a channel in the public iptv-org directory. */
-export function StreamSearch({ onCreateChannel }: { onCreateChannel: (url: string) => void }) {
-  const [query, setQuery] = useState('');
-  const [directory, setDirectory] = useState<DirectoryStream[] | null>(null);
-  const [matches, setMatches] = useState<DirectoryStream[]>([]);
-  const [state, setState] = useState<SearchState>('idle');
+/** Links for a channel by its name, in the public iptv-org directory. */
+export function StreamSearch({ query, onCreateChannel }: StreamSearchProps) {
+  const [matches, setMatches] = useState<DirectoryStream[] | 'loading' | 'failed'>('loading');
   const { results, check } = useStreamChecks();
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    setState('loading');
-    try {
-      // The directory is large, so it is downloaded once, on the first search.
-      const streams = directory ?? (await fetchDirectory());
-      setDirectory(streams);
-      setMatches(searchDirectory(streams, query));
-      setState('done');
-    } catch {
-      setState('failed');
-    }
-  };
+  useEffect(() => {
+    let isCurrent = true;
+    fetchDirectory()
+      .then((streams) => isCurrent && setMatches(searchDirectory(streams, query)))
+      .catch(() => isCurrent && setMatches('failed'));
+    return () => {
+      isCurrent = false;
+    };
+  }, [query]);
+  const found = typeof matches === 'string' ? [] : matches;
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.subheading}>חיפוש לפי שם</h2>
-      <p className={styles.muted}>
-        חיפוש במאגר הקהילתי iptv-org לפי שם הערוץ באנגלית. בדקו קישור לפני שמעתיקים אותו לערוץ.
-      </p>
-      <form className={styles.searchForm} onSubmit={(event) => void handleSubmit(event)}>
-        <input
-          className={styles.input}
-          dir="ltr"
-          placeholder="Kan 11"
-          aria-label="שם הערוץ באנגלית"
-          required
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        <button type="submit" className={styles.secondary} disabled={state === 'loading'}>
-          {state === 'loading' ? 'מחפש…' : 'חיפוש'}
-        </button>
-      </form>
-
-      {state === 'failed' && (
+      <h2 className={styles.subheading}>
+        תוצאות עבור <bdi>{query}</bdi>
+      </h2>
+      {matches === 'loading' && (
+        <p className={styles.muted} role="status">
+          מחפש במאגר הקהילתי iptv-org…
+        </p>
+      )}
+      {matches === 'failed' && (
         <p className={styles.error} role="alert">
           לא הצלחתי לטעון את המאגר.
         </p>
       )}
-      {state === 'done' && matches.length === 0 && (
-        <p className={styles.muted}>לא נמצאו קישורים.</p>
+      {typeof matches !== 'string' && found.length === 0 && (
+        <p className={styles.muted}>לא נמצאו קישורים. השמות במאגר הם באנגלית, למשל Kan 11.</p>
       )}
 
       <ul className={styles.list}>
-        {matches.map((stream) => (
+        {found.map((stream) => (
           <li key={stream.url} className={styles.card}>
             <div className={styles.reportTitle} dir="ltr">
               <strong>{stream.title || stream.channel}</strong>
@@ -90,7 +76,7 @@ export function StreamSearch({ onCreateChannel }: { onCreateChannel: (url: strin
               <button
                 type="button"
                 className={styles.secondary}
-                onClick={() => onCreateChannel(stream.url)}
+                onClick={() => onCreateChannel(stream.url, stream.title)}
               >
                 ערוץ חדש מהקישור
               </button>

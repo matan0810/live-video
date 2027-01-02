@@ -1,0 +1,19 @@
+.entry {
+  min-height: 52px;
+  padding-inline: 16px;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+}
+
+.submit {
+  justify-content: center;
+  height: 48px;
+  font-size: 1rem;
+}
+
+@media (min-width: 960px) {
+  .submit {
+    align-self: start;
+    min-width: 180px;
+  }
+}

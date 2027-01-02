@@ -369,3 +369,15 @@ textarea.input {
 .facts dd {
   margin: 0;
 }
+
+.where {
+  min-width: 0;
+}
+
+.where legend {
+  padding: 0 6px;
+}
+
+.where strong {
+  color: var(--color-text);
+}

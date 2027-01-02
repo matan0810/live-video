@@ -14,6 +14,7 @@ import { CheckAllButton } from './CheckAllButton';
 import { ConflictBar } from './ConflictBar';
 import { createEmptyDraft, type DraftChannel } from './drafts';
 import { MoreScreens } from './MoreScreens';
+import { orderParts } from './orderParts';
 import { OrderScreen } from './OrderScreen';
 import { SaveBar } from './SaveBar';
 import { useAdminPlace } from './useAdminPlace';
@@ -153,6 +154,7 @@ export function AdminDashboard({
           <ChannelEditor
             key={opened.key}
             draft={opened}
+            heading={orderParts(drafts).find((part) => part.drafts.includes(opened))?.label ?? ''}
             daily={daily}
             checks={checks}
             startsReplacing={replacing === opened.key}

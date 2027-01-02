@@ -103,6 +103,8 @@ async function main() {
       beforeReports: null,
       beforeSave: null,
       saves: [],
+      /** The pages the link finder was asked about. */
+      extracted: [],
       bases: [],
       uses: [],
       message: null,
@@ -179,6 +181,18 @@ async function main() {
                 'Retry-After': String(world.retryAfter),
               },
             });
+          case '/admin/extract':
+            world.extracted.push(request.postDataJSON().url);
+            return answer({
+              links: [{ url: 'https://stream.example/found.m3u8', source: 'page' }],
+              browser: 'used',
+              pagesScanned: 1,
+            });
+          // The public directory of streams.
+          case '/api/streams.json':
+            return answer([
+              { channel: 'Demo.il', title: 'Demo TV', url: 'https://stream.example/demo.m3u8' },
+            ]);
           case '/admin/link-status':
             return answer({ status: null });
           default:
@@ -817,7 +831,7 @@ async function main() {
       await openTab(page, 'ערוצים');
       await page.getByRole('button', { name: 'שינוי סדר הערוצים' }).click();
       const handle = (nth) => page.getByRole('button', { name: /שינוי מקום/ }).nth(nth);
-      const names = () => page.locator('main section').first().locator('li bdi').allTextContents();
+      const names = () => page.locator('main ol').first().locator('li bdi').allTextContents();
       const before = await names();
       const wait = page.getByText('שינוי אחד שלא נשמר');
       const drag = async (from, to, end = () => page.mouse.up()) => {
@@ -860,9 +874,9 @@ async function main() {
       await page.getByRole('searchbox').waitFor();
       await openTab(page, 'הוספה');
       await page
-        .getByRole('textbox', { name: 'קישור לשידור' })
+        .getByRole('textbox', { name: 'קישור, אתר או שם' })
         .fill('https://stream.example/n.m3u8');
-      await page.getByRole('button', { name: 'ערוץ חדש', exact: true }).click();
+      await page.getByRole('button', { name: 'המשך', exact: true }).click();
       await nameField(page).fill('ערוץ נוסף');
       await page.getByLabel('תווית קצרה').fill('נוסף');
       await page.getByLabel(/^מזהה/).fill('extra');
@@ -876,6 +890,34 @@ async function main() {
       await page.getByRole('button', { name: 'למחוק את הערוץ? לחצו שוב' }).click();
       await nameField(page).waitFor({ state: 'detached' });
       await page.getByText('שינוי אחד שלא נשמר').waitFor();
+      await close();
+    },
+    'admin: one field takes a page or a name, and a channel says where it is listed': async (
+      name,
+    ) => {
+      const { page, world, close } = await visit(name, { account: ACCOUNT });
+      await page.goto(`${url}#/admin`);
+      await openTab(page, 'הוספה');
+      const entry = page.getByRole('textbox', { name: 'קישור, אתר או שם' });
+      const create = page.getByRole('button', { name: 'ערוץ חדש מהקישור' });
+      await entry.fill('http://insecure.example/x.m3u8');
+      await entry.press('Enter');
+      await page.getByRole('alert').getByText('https://').waitFor();
+      await entry.fill('www.station.example/live');
+      await entry.press('Enter');
+      await page.getByText('https://stream.example/found.m3u8').waitFor();
+      assert.ok(world.extracted.includes('https://www.station.example/live'));
+      await entry.fill('demo');
+      await entry.press('Enter');
+      await page.getByText('https://stream.example/demo.m3u8').waitFor();
+      await create.click();
+      const where = page.getByRole('group', { name: 'איפה הוא מופיע' });
+      await where.getByRole('combobox').first().selectOption('radio-regional');
+      await where.getByText('רדיו · אזוריות · תחנות נוספות').waitFor();
+      await where.getByRole('combobox').nth(1).selectOption('haifa');
+      await where.getByText('רדיו · אזוריות · חיפה').waitFor();
+      await openTab(page, 'ערוצים');
+      await page.getByRole('heading', { name: 'רדיו · אזוריות · חיפה' }).waitFor();
       await close();
     },
     'admin: the channels do not wait for the reports': async (name) => {

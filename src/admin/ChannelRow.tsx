@@ -7,16 +7,15 @@ import styles from './ChannelRow.module.css';
 
 interface ChannelRowProps {
   draft: DraftChannel;
+  /** How it is doing, when there is something to say. */
   health?: Health;
-  /** Before how it is doing, e.g. its group. */
-  detail?: string;
   isOpen?: boolean;
   /** Without it the line is only shown, not pressed. */
   onOpen?: () => void;
 }
 
 /** One line per channel: its tile, name, and where it stands. Pressing it opens the editor. */
-export function ChannelRow({ draft, health, detail, isOpen, onOpen }: ChannelRowProps) {
+export function ChannelRow({ draft, health, isOpen, onOpen }: ChannelRowProps) {
   const content = (
     <>
       <DraftTile draft={draft} />
@@ -24,10 +23,12 @@ export function ChannelRow({ draft, health, detail, isOpen, onOpen }: ChannelRow
         <span className={styles.name}>
           <bdi>{draft.name.trim() || 'ערוץ חדש'}</bdi>
         </span>
-        <span className={styles.meta}>
-          {health && <StatusDot tone={health.tone} />}
-          {[detail, health?.text].filter(Boolean).join(' · ')}
-        </span>
+        {health && (
+          <span className={styles.meta}>
+            <StatusDot tone={health.tone} />
+            {health.text}
+          </span>
+        )}
       </span>
     </>
   );

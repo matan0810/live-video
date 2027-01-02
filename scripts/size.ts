@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
  * Each limit is what was measured on 2026-12-26 (admin: 2027-01-02) and about a tenth more. Going over makes the
  * site slower for everyone, so raising one is a decision, said in the commit.
  */
-const LIMITS = { firstJs: 170, firstCss: 15, player: 197, admin: 19, allJs: 451 };
+const LIMITS = { firstJs: 170, firstCss: 15, player: 197, admin: 21, allJs: 451 };
 
 const dist = new URL('../dist/', import.meta.url);
 const page = readFileSync(new URL('index.html', dist), 'utf8');

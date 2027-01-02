@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { CHANNEL_GROUPS } from '../channels';
 import { IconButton } from '../components/IconButton';
 import { BackIcon, CloseIcon } from '../components/icons';
 import type { DailyCheck } from './channelHealth';
@@ -7,14 +6,16 @@ import { ChannelLinks } from './ChannelLinks';
 import { ChannelMoreDetails } from './ChannelMoreDetails';
 import { ConfirmButton } from './ConfirmButton';
 import type { DraftChannel } from './drafts';
-import { groupLabel } from './groupLabel';
 import type { StreamCheckState } from './useStreamChecks';
+import { WhereFields } from './WhereFields';
 import styles from './Admin.module.css';
 import shell from './AdminShell.module.css';
 import layout from './ChannelEditor.module.css';
 
 interface ChannelEditorProps {
   draft: DraftChannel;
+  /** The heading viewers find it under. */
+  heading: string;
   daily: DailyCheck;
   checks: ReadonlyMap<string, StreamCheckState>;
   startsReplacing: boolean;
@@ -27,6 +28,7 @@ interface ChannelEditorProps {
 /** One channel: a screen of its own on a phone, beside the list on a wide screen. */
 export function ChannelEditor({
   draft,
+  heading,
   daily,
   checks,
   startsReplacing,
@@ -77,23 +79,7 @@ export function ChannelEditor({
           onChange={(event) => update({ name: event.target.value })}
         />
       </label>
-      <label className={styles.field}>
-        <span className={styles.label}>קבוצה</span>
-        <select
-          className={styles.input}
-          value={draft.group}
-          onChange={(event) => {
-            const group = CHANNEL_GROUPS.find((known) => known === event.target.value);
-            if (group) update({ group });
-          }}
-        >
-          {CHANNEL_GROUPS.map((group) => (
-            <option key={group} value={group}>
-              {groupLabel(group)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <WhereFields draft={draft} heading={heading} onChange={update} />
       <ChannelMoreDetails draft={draft} onChange={update} />
       <div className={styles.actions}>
         <ConfirmButton

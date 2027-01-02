@@ -33,8 +33,18 @@ export function searchDirectory(streams: readonly DirectoryStream[], query: stri
     .slice(0, MAX_RESULTS);
 }
 
-export async function fetchDirectory(): Promise<DirectoryStream[]> {
-  const response = await fetch(DIRECTORY_URL);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return parseDirectory(await response.json());
+let loading: Promise<DirectoryStream[]> | null = null;
+
+/** The directory is large, so it is downloaded once per visit, on the first search. */
+export function fetchDirectory(): Promise<DirectoryStream[]> {
+  loading ??= fetch(DIRECTORY_URL)
+    .then(async (response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return parseDirectory(await response.json());
+    })
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
+  return loading;
 }

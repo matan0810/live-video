@@ -7,6 +7,11 @@ breaking changes are major.
 
 ## [Unreleased]
 
+### Changed
+- For the admin: a channel is added from one field, which takes a link, a page or a name and tells by itself which it is.
+- For the admin: the channels are listed under the headings viewers see, and a line says how a channel is doing only when something is wrong.
+- For the admin: a channel's group, and the area or language that decides its heading, are together in "איפה הוא מופיע", with the heading itself.
+
 ### Fixed
 - For the admin: the order of the channels is changed within the headings viewers see, each area of regional radio and each large language apart. Moving a channel past one of another area or language changed nothing on the site.
 

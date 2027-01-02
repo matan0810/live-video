@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CHANNEL_LANGUAGES } from '../../shared/channels/types';
-import { LANGUAGE_NAMES } from './languageNames';
+import { LanguageField } from './LanguageField';
 import { LimitsField } from './LimitsField';
+import { isListedByArea, isListedByLanguage } from './listedBy';
 import { LogoPreview } from './LogoPreview';
 import { PlaceField } from './PlaceField';
 import type { DraftChannel } from './drafts';
@@ -47,26 +47,17 @@ export function ChannelMoreDetails({ draft, onChange }: ChannelMoreDetailsProps)
             onChange={(event) => onChange({ id: event.target.value })}
           />
         </label>
-        <label className={styles.field}>
-          <span className={styles.label}>שפה</span>
-          <select
-            className={styles.input}
-            value={draft.language}
-            onChange={(event) => {
-              const { value } = event.target;
-              const language = CHANNEL_LANGUAGES.find((known) => known === value);
-              if (language || value === '') onChange({ language: language ?? '' });
-            }}
-          >
-            <option value="">לפי הקבוצה</option>
-            {CHANNEL_LANGUAGES.map((language) => (
-              <option key={language} value={language}>
-                {LANGUAGE_NAMES[language]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <PlaceField place={draft.place} onChange={(place) => onChange({ place })} />
+        {/* Those that decide where it is listed are with the group (WhereFields). */}
+        {!isListedByLanguage(draft.group) && (
+          <LanguageField
+            language={draft.language}
+            noneLabel="לפי הקבוצה"
+            onChange={(language) => onChange({ language })}
+          />
+        )}
+        {!isListedByArea(draft.group) && (
+          <PlaceField place={draft.place} onChange={(place) => onChange({ place })} />
+        )}
         <label className={styles.field}>
           <span className={styles.label}>קישור ללוגו (לא חובה)</span>
           <input

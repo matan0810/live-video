@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import type { FoundLink } from '../../shared/streamLinks';
 import { ApiError, extractStreamLinks, type BrowserOutcome } from '../api/client';
 import { FoundLinkList } from './FoundLinkList';
@@ -8,12 +8,12 @@ import styles from './Admin.module.css';
 
 interface LinkFinderProps {
   token: string;
+  pageUrl: string;
   /** Starts a new channel in the editor with this link as its source. */
   onCreateChannel: (url: string) => void;
 }
 
 type FinderState =
-  | { kind: 'idle' }
   | { kind: 'searching' }
   | { kind: 'failed'; message: string }
   | { kind: 'done'; links: FoundLink[]; browser: BrowserOutcome };
@@ -38,55 +38,40 @@ function describeError(error: unknown) {
 }
 
 /** Finds the stream links for a channel's web page: page, players, real browser, directory. */
-export function LinkFinder({ token, onCreateChannel }: LinkFinderProps) {
-  const [pageUrl, setPageUrl] = useState('');
-  const [state, setState] = useState<FinderState>({ kind: 'idle' });
+export function LinkFinder({ token, pageUrl, onCreateChannel }: LinkFinderProps) {
+  const [state, setState] = useState<FinderState>({ kind: 'searching' });
   const { results, check } = useStreamChecks();
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    setState({ kind: 'searching' });
-    try {
-      const url = pageUrl.trim();
-      const found = await extractStreamLinks(token, url);
-      let links = found.links;
-      if (links.length === 0) {
+  useEffect(() => {
+    let isCurrent = true;
+    const find = async (): Promise<FinderState> => {
+      try {
+        const found = await extractStreamLinks(token, pageUrl);
+        if (found.links.length > 0) return { kind: 'done', ...found };
         // Last resort: streams the community directory lists for the same website.
-        const listed = await findStreamsForSite(url).catch(() => []);
-        links = [...new Set(listed.map((stream) => stream.url))].map((link) => ({
-          url: link,
+        const listed = await findStreamsForSite(pageUrl).catch(() => []);
+        const links = [...new Set(listed.map((stream) => stream.url))].map((url) => ({
+          url,
           source: 'directory' as const,
         }));
+        return { kind: 'done', links, browser: found.browser };
+      } catch (error) {
+        return { kind: 'failed', message: describeError(error) };
       }
-      setState({ kind: 'done', links, browser: found.browser });
-      check(links.map((link) => link.url));
-    } catch (error) {
-      setState({ kind: 'failed', message: describeError(error) });
-    }
-  };
+    };
+    void find().then((found) => {
+      if (!isCurrent) return;
+      setState(found);
+      if (found.kind === 'done') check(found.links.map((link) => link.url));
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [token, pageUrl, check]);
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.subheading}>חילוץ קישור מאתר</h2>
-      <p className={styles.muted}>
-        הדביקו כתובת של דף שידור חי. הקישור לשידור יימצא וייבדק לבד, לרוב תוך שניות.
-      </p>
-      <form className={styles.searchForm} onSubmit={(event) => void handleSubmit(event)}>
-        <input
-          className={styles.input}
-          type="url"
-          dir="ltr"
-          required
-          placeholder="https://"
-          aria-label="כתובת הדף"
-          value={pageUrl}
-          onChange={(event) => setPageUrl(event.target.value)}
-        />
-        <button type="submit" className={styles.secondary} disabled={state.kind === 'searching'}>
-          {state.kind === 'searching' ? 'מחפש…' : 'חילוץ'}
-        </button>
-      </form>
-
+      <h2 className={styles.subheading}>קישורים מהאתר</h2>
       {state.kind === 'searching' && (
         <p className={styles.muted} role="status">
           סורק… אם הדף מסתיר את הקישור, פתיחה בדפדפן בענן לוקחת עד חצי דקה.
@@ -124,6 +109,12 @@ export function LinkFinder({ token, onCreateChannel }: LinkFinderProps) {
           onCreateChannel={onCreateChannel}
         />
       )}
+      {/* Some broadcasts' addresses look like a page's. */}
+      <div className={styles.actions}>
+        <button type="button" className={styles.secondary} onClick={() => onCreateChannel(pageUrl)}>
+          זה בעצם קישור לשידור
+        </button>
+      </div>
     </section>
   );
 }

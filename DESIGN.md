@@ -423,15 +423,15 @@ are now. The site's keys rest meanwhile.
   "Check all" checks every link from this browser, eight at a time, so what refuses abroad is
   checked from Israel. Its findings go on top of the daily ones, everywhere, until the page is
   left; they are not saved and cannot tell sound or picture.
-- **Channels**: a line each (tile, name, group and how it is doing), with search and type chips
-  (all, TV, radio, problems). The button with lines and arrows opens the order, a screen of its own and a step in: each heading viewers see (an area of regional radio and a language with a section of its own too, `src/admin/orderParts.ts`), its channels numbered, and each dragged by its handle to its place there, the order viewers see (the owner chose this over arrows, 2027-01-02). Near the edge the page scrolls along. The arrow keys on a handle do the same. Nothing else opens from it, not a channel, a tab or the menu: "סיום", or Back, leaves it first.
+- **Channels**: under the headings viewers see, each with its number of channels; a line each (tile and name, and how it is doing only when that is not fine), with search and type chips
+  (all, TV, radio, problems). One button, beside the title, with lines and arrows opens the order, a screen of its own and a step in: each heading viewers see (an area of regional radio and a language with a section of its own too, `src/admin/orderParts.ts`), its channels numbered, and each dragged by its handle to its place there, the order viewers see (the owner chose this over arrows, 2027-01-02). Near the edge the page scrolls along. The arrow keys on a handle do the same. Nothing else opens from it, not a channel, a tab or the menu: "סיום", or Back, leaves it first.
 - **A channel** has a screen of its own on a phone and stands beside the list on a wide one. Each
   link is a card, the first being the one viewers get: how it is doing, play it here, replace,
   check, make first, remove. A new link is checked at once, from the admin's own browser (a radio
   station's audio by starting to play it, silently), and counts as soon as its field is left.
-  Then name and group; the rest (English name, short label, id, language, logo and its preview,
-  tags) is under "עוד פרטים", open for a new channel, which needs some of it. Delete asks twice.
-- **Add**: a link at hand first, then the ways to find one (below).
+  Then its name, and where viewers find it: the group, the area (regional radio) or the language (other languages) that decides its heading, and that heading in words. The rest (English name, short label, id, logo and its preview,
+  tags, and the place and language where they decide nothing) is under "עוד פרטים", open for a new channel, which needs some of it. Delete asks twice.
+- **Add**: one field for a link, a page or a name, with no step between (the owner, 2027-01-02). What it is, the site tells by itself (`src/admin/addEntry.ts`): a link opens a new channel, a page goes to the link finder (below), a name to the iptv-org directory. A page's results can also be taken as a link after all. Under it, a channel with no link, and the bookmark.
 - **Save bar**: at the bottom of every screen while there is something to say.
 - **Unsaved changes.** The save button counts them ("שמירת 3 שינויים"; an edit put back
   counts for nothing). "ביטול שינויים" goes back to the list as last loaded or saved, and
