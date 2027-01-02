@@ -4,8 +4,8 @@ import { useEffect, type RefObject } from 'react';
  * Opens picture in picture when the viewer leaves the site while a picture plays, as
  * YouTube does: Chrome does it on switching tab (once the viewer allows it, through the
  * media session's "enterpictureinpicture" action); Safari through the video's
- * `autopictureinpicture` attribute; Android Chrome by itself from full screen. Radio has no
- * picture, so it only keeps playing.
+ * `autopictureinpicture` attribute. Not from full screen on Android, where the whole browser
+ * window would be made small (Player). Radio has no picture, so it only keeps playing.
  */
 export function useAutoPictureInPicture(
   videoRef: RefObject<HTMLVideoElement | null>,
