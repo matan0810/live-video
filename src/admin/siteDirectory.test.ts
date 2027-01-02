@@ -8,8 +8,20 @@ const channels = parseDirectoryChannels([
   'garbage',
 ]);
 const streams = [
-  { channel: 'Kan11.il', title: 'Kan 11', quality: '1080p', url: 'https://a.example/kan.m3u8' },
-  { channel: 'Other.il', title: 'Other', quality: '', url: 'https://a.example/other.m3u8' },
+  {
+    channel: 'Kan11.il',
+    title: 'Kan 11',
+    quality: '1080p',
+    url: 'https://a.example/kan.m3u8',
+    limits: [],
+  },
+  {
+    channel: 'Other.il',
+    title: 'Other',
+    quality: '',
+    url: 'https://a.example/other.m3u8',
+    limits: [],
+  },
 ];
 
 describe('parseDirectoryChannels', () => {

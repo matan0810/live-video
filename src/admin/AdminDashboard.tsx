@@ -136,6 +136,7 @@ export function AdminDashboard({
               <div hidden={screen !== 'add'}>
                 <AddScreen
                   token={token}
+                  drafts={list.drafts}
                   incoming={incoming}
                   onDismissIncoming={onDismissIncoming}
                   onCreate={create}

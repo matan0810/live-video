@@ -4,6 +4,7 @@ import type { AddEntry } from './addEntry';
 import { AddForm } from './AddForm';
 import type { BookmarkletPayload } from './bookmarklet';
 import { BookmarkletPanel } from './BookmarkletPanel';
+import type { DraftChannel } from './drafts';
 import { IncomingLinks } from './IncomingLinks';
 import { LinkFinder } from './LinkFinder';
 import { StreamSearch } from './StreamSearch';
@@ -12,6 +13,7 @@ import rows from './ChannelRow.module.css';
 
 interface AddScreenProps {
   token: string;
+  drafts: readonly DraftChannel[];
   incoming: BookmarkletPayload | null;
   onDismissIncoming: () => void;
   /** Starts a new channel, with what is known of it, and opens it. */
@@ -19,7 +21,13 @@ interface AddScreenProps {
 }
 
 /** A new channel from whatever there is: a link, a page or a name, all in one field. */
-export function AddScreen({ token, incoming, onDismissIncoming, onCreate }: AddScreenProps) {
+export function AddScreen({
+  token,
+  drafts,
+  incoming,
+  onDismissIncoming,
+  onCreate,
+}: AddScreenProps) {
   /** What is being looked for, numbered so that asking again looks again. */
   const [search, setSearch] = useState<{ entry: AddEntry; count: number } | null>(null);
   const handleEntry = (entry: AddEntry) => {
@@ -53,6 +61,7 @@ export function AddScreen({ token, incoming, onDismissIncoming, onCreate }: AddS
         <StreamSearch
           key={search.count}
           query={search.entry.name}
+          drafts={drafts}
           onCreateChannel={(url, name) => onCreate(url, name)}
         />
       )}

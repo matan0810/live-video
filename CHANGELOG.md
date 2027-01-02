@@ -9,6 +9,7 @@ breaking changes are major.
 
 ### Changed
 - For the admin: a channel is added from one field, which takes a link, a page or a name and tells by itself which it is.
+- For the admin: each result of a search by name says its country, whether it is blocked by region or not on air all day, and whether it is on the list already.
 - For the admin: the channels are listed under the headings viewers see, and a line says how a channel is doing only when something is wrong.
 - For the admin: a channel's group, and the area or language that decides its heading, are together in "איפה הוא מופיע", with the heading itself.
 

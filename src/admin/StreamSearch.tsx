@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react';
-import { CheckBadge } from './CheckBadge';
+import { useEffect, useMemo, useState } from 'react';
+import { DirectoryResult } from './DirectoryResult';
+import type { DraftChannel } from './drafts';
+import { listedStreams } from './listedStreams';
 import { fetchDirectory, searchDirectory, type DirectoryStream } from './streamDirectory';
 import { useStreamChecks } from './useStreamChecks';
 import styles from './Admin.module.css';
 
 interface StreamSearchProps {
   query: string;
+  /** The list as it is now, to say what is on it already. */
+  drafts: readonly DraftChannel[];
   onCreateChannel: (url: string, name: string) => void;
 }
 
 /** Links for a channel by its name, in the public iptv-org directory. */
-export function StreamSearch({ query, onCreateChannel }: StreamSearchProps) {
+export function StreamSearch({ query, drafts, onCreateChannel }: StreamSearchProps) {
   const [matches, setMatches] = useState<DirectoryStream[] | 'loading' | 'failed'>('loading');
   const { results, check } = useStreamChecks();
 
@@ -23,6 +27,10 @@ export function StreamSearch({ query, onCreateChannel }: StreamSearchProps) {
       isCurrent = false;
     };
   }, [query]);
+  const listedAs = useMemo(
+    () => listedStreams(drafts, typeof matches === 'string' ? [] : matches),
+    [drafts, matches],
+  );
   const found = typeof matches === 'string' ? [] : matches;
 
   return (
@@ -46,42 +54,14 @@ export function StreamSearch({ query, onCreateChannel }: StreamSearchProps) {
 
       <ul className={styles.list}>
         {found.map((stream) => (
-          <li key={stream.url} className={styles.card}>
-            <div className={styles.reportTitle} dir="ltr">
-              <strong>{stream.title || stream.channel}</strong>
-              <span className={styles.muted}>
-                {[stream.channel, stream.quality].filter(Boolean).join(' · ')}
-              </span>
-            </div>
-            <p className={styles.url} dir="ltr">
-              {stream.url} <CheckBadge state={results.get(stream.url)} />
-            </p>
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => check([stream.url])}
-              >
-                בדיקה
-              </button>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() =>
-                  void navigator.clipboard.writeText(stream.url).catch(() => undefined)
-                }
-              >
-                העתקה
-              </button>
-              <button
-                type="button"
-                className={styles.secondary}
-                onClick={() => onCreateChannel(stream.url, stream.title)}
-              >
-                ערוץ חדש מהקישור
-              </button>
-            </div>
-          </li>
+          <DirectoryResult
+            key={stream.url}
+            stream={stream}
+            listed={listedAs(stream)}
+            check={results.get(stream.url)}
+            onCheck={() => check([stream.url])}
+            onCreate={() => onCreateChannel(stream.url, stream.title)}
+          />
         ))}
       </ul>
     </section>

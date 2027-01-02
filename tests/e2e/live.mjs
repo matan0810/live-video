@@ -191,7 +191,12 @@ async function main() {
           // The public directory of streams.
           case '/api/streams.json':
             return answer([
-              { channel: 'Demo.il', title: 'Demo TV', url: 'https://stream.example/demo.m3u8' },
+              {
+                channel: 'Demo.il',
+                title: 'Demo TV',
+                url: 'https://stream.example/demo.m3u8',
+                labels: ['Geo-blocked'],
+              },
             ]);
           case '/admin/link-status':
             return answer({ status: null });
@@ -910,6 +915,8 @@ async function main() {
       await entry.fill('demo');
       await entry.press('Enter');
       await page.getByText('https://stream.example/demo.m3u8').waitFor();
+      await page.getByText('חסום אזורית').waitFor();
+      await page.getByText('ישראל', { exact: true }).first().waitFor();
       await create.click();
       const where = page.getByRole('group', { name: 'איפה הוא מופיע' });
       await where.getByRole('combobox').first().selectOption('radio-regional');
