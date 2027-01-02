@@ -252,7 +252,12 @@ const ADMIN_SCREENS = {
     await page.goto(`${page.url().split('#')[0]}#/admin`);
     await page.getByText('נתקע אחרי דקה').waitFor();
   },
+  'the admin area, the settings': async (page) => {
+    await settingsButton(page).click();
+    await dialog(page).waitFor();
+  },
   'the admin area, the channels': async (page) => {
+    await closeDialog(page);
     await openTab(page, 'ערוצים');
     await page.getByRole('searchbox').waitFor();
   },

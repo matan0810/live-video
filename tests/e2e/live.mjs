@@ -837,7 +837,7 @@ async function main() {
       );
       await page.goto(`${url}#/admin`);
       const main = page.getByRole('main');
-      await main.getByRole('heading', { name: 'לטיפול' }).waitFor();
+      await page.getByRole('heading', { name: 'לטיפול' }).waitFor();
       await main.getByText('נתקע', { exact: true }).waitFor();
       await main.getByText('3 לא נבדקו').or(main.getByText('2 לא נבדקו')).waitFor();
       await main.getByRole('button', { name: 'בדיקת הכל' }).click();
@@ -946,7 +946,7 @@ async function main() {
       await wait.waitFor();
       assert.deepEqual(await names(), swapped);
       // Nothing else is opened from the middle of it: not a channel, a tab or the menu.
-      const inMode = page.getByRole('main');
+      const inMode = page.locator('[data-editing]');
       assert.equal(
         await inMode.getByRole('button', { name: 'ערוץ ראשון', exact: true }).count(),
         0,
@@ -1216,16 +1216,20 @@ async function main() {
       await page.getByRole('button', { name: 'הגדרות' }).click();
       await page.goForward();
       await heading.waitFor();
-      await page.getByRole('button', { name: 'החשבון' }).click();
-      assert.equal(
-        await page.getByRole('button', { name: 'הגדרות' }).count(),
-        0,
-        'none of its own',
-      );
+      // The same settings, without what opens over the site.
+      await page.getByRole('button', { name: 'הגדרות' }).click();
+      const settings = page.getByRole('dialog', { name: 'הגדרות' });
+      await settings.getByRole('radio', { name: 'בהיר' }).click();
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light');
+      assert.equal(await settings.getByRole('button', { name: 'אודות' }).count(), 0);
+      await settings.getByRole('button', { name: 'סגירה' }).click();
       await page.goBack();
       await heading.waitFor({ state: 'detached' });
       assert.equal(await page.locator('dialog[open]').count(), 0);
       assert.equal(await isPaused(page), true);
+      // Chosen there, it is what the site's own window shows too.
+      await page.getByRole('button', { name: 'הגדרות' }).click();
+      await settings.getByRole('radio', { name: 'בהיר', checked: true }).waitFor();
       // The area itself and the channel opened in it; the way back undid both at once.
       assert.equal(await page.evaluate(() => window.history.length), history + 2);
       await close();

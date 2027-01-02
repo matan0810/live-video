@@ -3,14 +3,14 @@ import { AccountMenu } from '../account/AccountMenu';
 import { AdminButton } from '../account/AdminButton';
 import { useAccount } from '../account/context';
 import { useI18n } from '../i18n/context';
-import { SettingsDialog, type SettingsValues } from '../settings/SettingsDialog';
+import { SettingsDialog } from '../settings/SettingsDialog';
 import { AboutDialog } from './AboutDialog';
 import { IconButton } from './IconButton';
 import { GearIcon } from './icons';
 import styles from './AppHeader.module.css';
 
 /** The site's name, and a button for each thing that is not watching: admin, settings, account. */
-export function AppHeader({ settings }: { settings: SettingsValues }) {
+export function AppHeader() {
   const { t } = useI18n();
   const { account } = useAccount();
   const [isInSettings, setIsInSettings] = useState(false);
@@ -23,11 +23,7 @@ export function AppHeader({ settings }: { settings: SettingsValues }) {
         <GearIcon />
       </IconButton>
       <AccountMenu />
-      <SettingsDialog
-        isOpen={isInSettings}
-        onClose={() => setIsInSettings(false)}
-        settings={settings}
-      />
+      <SettingsDialog isOpen={isInSettings} onClose={() => setIsInSettings(false)} />
       {/* Over the settings when opened from them, with a way back. */}
       <AboutDialog onCloseSettings={isInSettings ? () => setIsInSettings(false) : undefined} />
     </header>

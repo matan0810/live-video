@@ -2,7 +2,7 @@ import { useAccount } from '../account/context';
 import { Dialog } from '../components/Dialog';
 import { CaretIcon } from '../components/icons';
 import { PrivacyLink } from '../privacy/PrivacyLink';
-import type { useSettings } from '../hooks/useSettings';
+import { useIsAdminOpen } from '../hooks/useAddress';
 import { useI18n } from '../i18n/context';
 import { MyLinksRow } from '../sources/MyLinksRow';
 import { LANGUAGE_LABELS, LANGUAGES } from '../i18n/strings';
@@ -10,23 +10,26 @@ import { LIST_LAYOUTS } from '../listLayout';
 import { RESUME_CHOICES } from '../player/resumeSetting';
 import { ABOUT_HASH, openOver } from '../siteAddress';
 import { THEMES } from '../theme';
+import { useSharedSettings } from './context';
 import { SettingChoice } from './SettingChoice';
 import styles from './Settings.module.css';
 import { SettingSelect } from './SettingSelect';
 import { SettingsGroup } from './SettingsGroup';
 import { SettingSwitch } from './SettingSwitch';
 
-export type SettingsValues = ReturnType<typeof useSettings>;
-
 interface SettingsDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  settings: SettingsValues;
 }
 
-/** The site's few settings, about and privacy, and last, quietly, deleting the account. */
-export function SettingsDialog({ isOpen, onClose, settings }: SettingsDialogProps) {
+/**
+ * The site's few settings, about and privacy, and last, quietly, deleting the account. Over the
+ * admin area only the settings themselves: the rest opens over the site.
+ */
+export function SettingsDialog({ isOpen, onClose }: SettingsDialogProps) {
   const { t, language, setLanguage } = useI18n();
+  const settings = useSharedSettings();
+  const isInAdminArea = useIsAdminOpen();
   const { account, askToDelete } = useAccount();
   /** This window gives way to the next; about and privacy open over it instead. */
   const goTo = (open: () => void) => () => {
@@ -75,18 +78,20 @@ export function SettingsDialog({ isOpen, onClose, settings }: SettingsDialogProp
           options={RESUME_CHOICES.map((id) => ({ id, label: t.resumeChoices[id] }))}
           onChange={settings.onResume}
         />
-        {account && <MyLinksRow onCloseAll={onClose} />}
+        {account && !isInAdminArea && <MyLinksRow onCloseAll={onClose} />}
       </SettingsGroup>
-      <SettingsGroup title={t.brand}>
-        <button type="button" className={styles.row} onClick={() => openOver(ABOUT_HASH)}>
-          {t.about}
-          <CaretIcon className={`${styles.end} ${styles.onward}`} />
-        </button>
-        <PrivacyLink className={styles.row} onCloseAll={onClose}>
-          <CaretIcon className={`${styles.end} ${styles.onward}`} />
-        </PrivacyLink>
-      </SettingsGroup>
-      {account && (
+      {!isInAdminArea && (
+        <SettingsGroup title={t.brand}>
+          <button type="button" className={styles.row} onClick={() => openOver(ABOUT_HASH)}>
+            {t.about}
+            <CaretIcon className={`${styles.end} ${styles.onward}`} />
+          </button>
+          <PrivacyLink className={styles.row} onCloseAll={onClose}>
+            <CaretIcon className={`${styles.end} ${styles.onward}`} />
+          </PrivacyLink>
+        </SettingsGroup>
+      )}
+      {account && !isInAdminArea && (
         <button type="button" className={styles.delete} onClick={goTo(askToDelete)}>
           {t.deleteAccount}
         </button>

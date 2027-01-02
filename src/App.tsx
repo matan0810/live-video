@@ -13,7 +13,6 @@ import { useActiveChannel } from './hooks/useActiveChannel';
 import { useChannelChoice } from './hooks/useChannelChoice';
 import { useChannelLists } from './hooks/useChannelLists';
 import { useChannelShortcuts } from './hooks/useChannelShortcuts';
-import { useSettings } from './hooks/useSettings';
 import { resumeMaxAgeMs } from './player/resumeSetting';
 import { useCustomChannels } from './hooks/useCustomChannels';
 import { useFavorites } from './hooks/useFavorites';
@@ -25,6 +24,7 @@ import { SiteMessageBar } from './message/SiteMessageBar';
 import { usePersonalList } from './sources/usePersonalList';
 import { useCounted } from './usage/useCounted';
 import styles from './App.module.css';
+import { useSharedSettings } from './settings/context';
 
 export function App() {
   const channels = usePersonalList();
@@ -33,7 +33,7 @@ export function App() {
   const { favoriteIds, toggleFavorite } = useFavorites();
   const { customChannels, addCustomChannel, removeCustomChannel } = useCustomChannels();
   const [isTheaterMode, setIsTheaterMode] = useState(false);
-  const settings = useSettings();
+  const settings = useSharedSettings();
   const { isBigScreen, showsUnavailable } = settings;
   useCounted('visit', true);
   useCounted('big-screen', isBigScreen);
@@ -89,7 +89,7 @@ export function App() {
       data-big-screen={isBigScreen}
       data-watching={activeChannel !== null}
     >
-      <AppHeader settings={settings} />
+      <AppHeader />
       <SiteMessageBar />
 
       <main className={styles.main} data-theater={isTheaterMode}>

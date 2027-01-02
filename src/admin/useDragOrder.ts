@@ -17,7 +17,8 @@ export interface Drag {
   from: number;
   to: number;
   shift: number;
-  height: number;
+  /** From one row's top to the next one's: what the others move aside by. */
+  step: number;
 }
 
 /**
@@ -36,7 +37,12 @@ export function useDragOrder(
     if (!held.current) return;
     const { from, rows, startY, pointerY } = held.current;
     const shift = keepInGroup(rows, from, pointerY + window.scrollY - startY);
-    setDrag({ from, shift, to: dropPlace(rows, from, shift), height: rows[from]?.height ?? 0 });
+    setDrag({
+      from,
+      shift,
+      to: dropPlace(rows, from, shift),
+      step: (rows[1]?.top ?? 0) - (rows[0]?.top ?? 0),
+    });
   };
   const letGo = () => {
     held.current = null;

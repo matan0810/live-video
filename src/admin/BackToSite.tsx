@@ -8,20 +8,17 @@ interface BackToSiteProps {
   className?: string;
   /** An icon in place of the words, which then name it. */
   children?: ReactNode;
-  /** Words shown beside the icon, which its name must then hold too. */
-  text?: string;
 }
 
 const LABEL = 'חזרה לאתר';
 
 /** Back to the site as it was left, still playing; a new tab opens it anew. */
-export function BackToSite({ depth = 0, className, children, text }: BackToSiteProps) {
-  const name = text ? `${text}: ${LABEL}` : LABEL;
+export function BackToSite({ depth = 0, className, children }: BackToSiteProps) {
   return (
     <a
       className={className}
       href={import.meta.env.BASE_URL}
-      aria-label={children ? name : undefined}
+      aria-label={children ? LABEL : undefined}
       title={children ? LABEL : undefined}
       onClick={(event) => {
         if (!isPlainClick(event)) return;
@@ -30,7 +27,6 @@ export function BackToSite({ depth = 0, className, children, text }: BackToSiteP
       }}
     >
       {children ?? LABEL}
-      {text}
     </a>
   );
 }

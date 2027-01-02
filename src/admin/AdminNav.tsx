@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
-import { AlertIcon, BackIcon, ListIcon, MoreIcon, PlusIcon } from '../components/icons';
+import { AlertIcon, ListIcon, MoreIcon, PlusIcon } from '../components/icons';
 import { MORE_SCREENS, type Screen } from './adminPlace';
-import { BackToSite } from './BackToSite';
 import { SCREEN_TITLE } from './screenTitle';
 import styles from './AdminShell.module.css';
 
 interface AdminNavProps {
   screen: Screen;
-  depth: number;
   /** How many channels need something done. */
   urgent: number;
   /** Out of reach while the channels are put in order. */
@@ -22,7 +20,7 @@ const TABS: readonly { screen: Screen; icon: ReactNode }[] = [
 ];
 
 /** The tabs: at the bottom of a phone, with "more"; at the side of a wide screen, all of them. */
-export function AdminNav({ screen, depth, urgent, isResting, onOpen }: AdminNavProps) {
+export function AdminNav({ screen, urgent, isResting, onOpen }: AdminNavProps) {
   const isUnderMore = MORE_SCREENS.includes(screen);
   const tab = (id: Screen, className: string | undefined, icon?: ReactNode) => (
     <button
@@ -39,9 +37,6 @@ export function AdminNav({ screen, depth, urgent, isResting, onOpen }: AdminNavP
   );
   return (
     <nav className={styles.nav} aria-label="מסך אדמין" inert={isResting}>
-      <BackToSite depth={depth} className={styles.navTitle} text="מסך אדמין">
-        <BackIcon />
-      </BackToSite>
       {TABS.map(({ screen: id, icon }) => tab(id, undefined, icon))}
       {tab('more', styles.onPhone, <MoreIcon />)}
       {MORE_SCREENS.map((id) => tab(id, styles.onWide))}

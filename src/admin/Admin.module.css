@@ -25,6 +25,17 @@
   gap: 12px;
 }
 
+.checked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checked > button {
+  flex: none;
+}
+
 .heading {
   margin: 0;
   font-size: 1.5rem;

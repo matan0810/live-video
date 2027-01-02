@@ -4,12 +4,14 @@ import { AttentionCard } from './AttentionCard';
 import { isStale, type Attention } from './attention';
 import type { DailyCheck } from './channelHealth';
 import { ChannelRow } from './ChannelRow';
+import { CheckAllButton } from './CheckAllButton';
 import type { DraftChannel } from './drafts';
 import type { StreamCheckState } from './useStreamChecks';
 import styles from './Admin.module.css';
 import rows from './ChannelRow.module.css';
 
 interface AttentionScreenProps {
+  drafts: readonly DraftChannel[];
   attention: Attention;
   daily: DailyCheck;
   /** Whether the viewers' reports are known yet. */
@@ -56,6 +58,7 @@ function CheckedLine({ daily, good, unchecked }: { daily: DailyCheck } & Attenti
 
 /** Where the admin area opens: each channel that needs something once, with what to do about it. */
 export function AttentionScreen({
+  drafts,
   attention,
   daily,
   hasReports,
@@ -69,7 +72,10 @@ export function AttentionScreen({
   const { urgent, notable } = attention;
   return (
     <div className={styles.section}>
-      <CheckedLine daily={daily} {...attention} />
+      <div className={styles.checked}>
+        <CheckedLine daily={daily} {...attention} />
+        <CheckAllButton drafts={drafts} checks={checks} onCheck={onCheck} />
+      </div>
       {urgent.length === 0 && hasReports && daily !== undefined && (
         <p className={styles.card}>אין מה לטפל.</p>
       )}

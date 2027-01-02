@@ -2,7 +2,9 @@ import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useIsAdminOpen } from './hooks/useAddress';
 import { useQuietUnder } from './hooks/useQuietUnder';
+import { useSettings } from './hooks/useSettings';
 import { loadAdminPage } from './loadAdminPage';
+import { SettingsContext } from './settings/context';
 import { Site } from './Site';
 import { SourcesProvider } from './sources/SourcesProvider';
 
@@ -15,6 +17,7 @@ const AdminPage = lazy(loadAdminPage);
  */
 export function Root() {
   const isAdmin = useIsAdminOpen();
+  const settings = useSettings();
   const [hasSite, setHasSite] = useState(!isAdmin);
   if (!isAdmin && !hasSite) setHasSite(true);
   const siteRef = useRef<HTMLDivElement>(null);
@@ -26,20 +29,22 @@ export function Root() {
   }, [isAdmin]);
 
   return (
-    <SourcesProvider>
-      {hasSite && (
-        <div ref={siteRef} hidden={isAdmin}>
-          <Site />
-        </div>
-      )}
-      {isAdmin && (
-        // Its own, so that what breaks here does not take the site under it along.
-        <ErrorBoundary>
-          <Suspense fallback={null}>
-            <AdminPage />
-          </Suspense>
-        </ErrorBoundary>
-      )}
-    </SourcesProvider>
+    <SettingsContext value={settings}>
+      <SourcesProvider>
+        {hasSite && (
+          <div ref={siteRef} hidden={isAdmin}>
+            <Site />
+          </div>
+        )}
+        {isAdmin && (
+          // Its own, so that what breaks here does not take the site under it along.
+          <ErrorBoundary>
+            <Suspense fallback={null}>
+              <AdminPage />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+      </SourcesProvider>
+    </SettingsContext>
   );
 }

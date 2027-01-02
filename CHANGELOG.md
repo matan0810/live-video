@@ -10,6 +10,7 @@ breaking changes are major.
 ### Changed
 - One's own links and the personal source server are one line in the settings, "My links", and one window: the server with the channels it gives, each link put in by hand, and "Add". Logos and symbols take the place of explanations, and removing asks first.
 - The settings and, for the admin, the admin area have buttons of their own at the top of the site. The account's button is for the account alone, and for a guest it signs in at once.
+- For the admin: the admin area looks like the rest of the site: its header, with an arrow back, its settings, and its cards. The tabs stay at the bottom of a phone.
 - The help under several channels at once is two short lines, each beside its symbol.
 - The tips in the about window are shorter, each beside the symbol of the button it is about.
 - For the admin: with nothing to attend to, the first screen no longer says that everything works, which it cannot know of channels not checked yet.

@@ -1,10 +1,14 @@
+import { IconButton } from '../components/IconButton';
+import { ReorderIcon } from '../components/icons';
 import type { ChannelFilter, KindFilter } from './channelFilter';
+import search from '../components/ChannelSearch.module.css';
 import styles from './ChannelFilters.module.css';
 
 interface ChannelFiltersProps {
   filter: ChannelFilter;
   problems: number;
   onChange: (filter: ChannelFilter) => void;
+  onReorder: () => void;
 }
 
 const KINDS: readonly { id: KindFilter; label: string }[] = [
@@ -14,18 +18,23 @@ const KINDS: readonly { id: KindFilter; label: string }[] = [
   { id: 'problems', label: 'בעיות' },
 ];
 
-/** Search and type chips above the list. */
-export function ChannelFilters({ filter, problems, onChange }: ChannelFiltersProps) {
+/** Search, the way to the order, and type chips above the list. */
+export function ChannelFilters({ filter, problems, onChange, onReorder }: ChannelFiltersProps) {
   return (
     <div className={styles.filters}>
-      <input
-        type="search"
-        className={styles.search}
-        placeholder="חיפוש ערוץ…"
-        aria-label="חיפוש ערוץ"
-        value={filter.query}
-        onChange={(event) => onChange({ ...filter, query: event.target.value })}
-      />
+      <div className={styles.searchRow}>
+        <input
+          type="search"
+          className={search.search}
+          placeholder="חיפוש ערוץ"
+          aria-label="חיפוש ערוץ"
+          value={filter.query}
+          onChange={(event) => onChange({ ...filter, query: event.target.value })}
+        />
+        <IconButton label="שינוי סדר הערוצים" variant="ghost" onClick={onReorder}>
+          <ReorderIcon />
+        </IconButton>
+      </div>
       <div className={styles.chips} role="group" aria-label="סוג">
         {KINDS.map(({ id, label }) => (
           <button

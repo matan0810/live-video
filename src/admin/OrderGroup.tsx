@@ -41,8 +41,7 @@ export function OrderGroup({ label, drafts, onPlace }: OrderGroupProps) {
   };
   const moveOf = (index: number) => {
     if (!drag) return undefined;
-    const shift =
-      index === drag.from ? drag.shift : roomFor(index, drag.from, drag.to) * drag.height;
+    const shift = index === drag.from ? drag.shift : roomFor(index, drag.from, drag.to) * drag.step;
     return { transform: `translateY(${shift}px)` };
   };
   const placeOf = (index: number) => {

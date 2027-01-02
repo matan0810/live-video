@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconButton } from '../components/IconButton';
-import { ReorderIcon } from '../components/icons';
 import type { BookmarkletPayload } from './bookmarklet';
 import { AddScreen } from './AddScreen';
 import { AdminHeader } from './AdminHeader';
@@ -10,7 +8,6 @@ import { AttentionScreen } from './AttentionScreen';
 import { sortByAttention } from './attention';
 import { ChannelEditor } from './ChannelEditor';
 import { ChannelsScreen } from './ChannelsScreen';
-import { CheckAllButton } from './CheckAllButton';
 import { ConflictBar } from './ConflictBar';
 import { createEmptyDraft, mergeDraft, type DraftChannel } from './drafts';
 import { MoreScreens } from './MoreScreens';
@@ -80,29 +77,15 @@ export function AdminDashboard({
 
   return (
     <div className={shell.shell} data-editing={isEditing}>
+      <AdminHeader screen={screen} place={place} />
       <AdminNav
         screen={screen}
-        depth={place.depth}
         urgent={attention.urgent.length}
         isResting={screen === 'order'}
         onOpen={open}
       />
       <main className={shell.main}>
         <div className={shell.screen}>
-          <AdminHeader screen={screen} place={place}>
-            {screen === 'attention' && (
-              <CheckAllButton drafts={drafts} checks={checks} onCheck={check} />
-            )}
-            {screen === 'channels' && (
-              <IconButton
-                label="שינוי סדר הערוצים"
-                className={shell.action}
-                onClick={() => enterScreen(place, 'order')}
-              >
-                <ReorderIcon />
-              </IconButton>
-            )}
-          </AdminHeader>
           {list.drafts === null ? (
             <p className={styles.muted}>{list.error ?? 'טוען…'}</p>
           ) : (
@@ -110,6 +93,7 @@ export function AdminDashboard({
               {/* These three stay as they were left: a search, links that were found. */}
               <div hidden={screen !== 'attention'}>
                 <AttentionScreen
+                  drafts={drafts}
                   attention={attention}
                   daily={daily}
                   hasReports={list.reports !== null}
@@ -128,6 +112,7 @@ export function AdminDashboard({
                   checks={checks}
                   openKey={place.channel}
                   onOpen={edit}
+                  onReorder={() => enterScreen(place, 'order')}
                 />
               </div>
               {screen === 'order' && (

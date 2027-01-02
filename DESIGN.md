@@ -393,7 +393,7 @@ are now. The site's keys rest meanwhile.
   no passwords. The method is the one of all the owner's sites (`SERVER.md` in
   [project-template](https://github.com/matan0810/project-template), "Sign-in"). The one
   difference: where to return to is kept in the browser, since the bookmark's links are too long
-  for an address. The admin area has the same button and menu, without the settings. Signing in gives a viewer
+  for an address. The admin area has the same button. Signing in gives a viewer
   links of their own (section 4), and the whole site works without it.
 - **Deleting the account** follows the owner's one procedure for all their sites
   ([project-template#5](https://github.com/matan0810/project-template/issues/5)): from the last line of the settings, a window says
@@ -404,12 +404,16 @@ are now. The site's keys rest meanwhile.
   Hebrew on the Hebrew site and in English elsewhere, without the page's own links around it. The
   page stays at its address, for a new tab and for Google.
 - **Admins** are accounts whose code is in the repository's variable `ADMIN_USERS`. Only they get
-  "מסך אדמין" in the account's menu. It is a shortcut: the Worker checks
+  the shield in the header. It is a shortcut: the Worker checks
   on every request. Another account at `#/admin` sees its own code, to give the owner.
+- **A part of the site, not another one** (the owner, 2027-01-02): the site's own header, where an arrow
+  back to the site and "אדמין" stand in place of its name and the shield, with the same settings
+  (without what opens over the site) and account; the same cards, search field and red for what is
+  chosen. No screen repeats its tab's name in a title, and what a screen does is in the screen.
 - **Screens**, one at a time, so that nothing is buried under the channels: needs attention (where
   it opens), channels, add, and what is wanted now and then: the message, use, the system and the
   log. On a phone the first three are tabs at the bottom and the rest are under "עוד", each with a
-  line on where it stands; from 960px all are at the side. A tab takes the place of the one
+  line on where it stands, its name in the header and the arrow leading back to "עוד" (the owner prefers the tabs at the bottom to the top, near the thumb); from 960px all are at the side. A tab takes the place of the one
   before it, while a channel or a screen under "עוד" is a step that the phone's Back undoes
   (`src/admin/adminPlace.ts`). Search, found links and scrolling stay as they were left.
 - **Needs attention** (`src/admin/attention.ts`): one card per channel, the daily check's findings
@@ -422,7 +426,7 @@ are now. The site's keys rest meanwhile.
   checked from Israel. Its findings go on top of the daily ones, everywhere, until the page is
   left; they are not saved and cannot tell sound or picture.
 - **Channels**: under the headings viewers see, each with its number of channels; a line each (tile and name, and how it is doing only when that is not fine), with search and type chips
-  (all, TV, radio, problems). One button, beside the title, with lines and arrows opens the order, a screen of its own and a step in: each heading viewers see (an area of regional radio and a language with a section of its own too, `src/admin/orderParts.ts`), its channels numbered, and each dragged by its handle to its place there, the order viewers see (the owner chose this over arrows, 2027-01-02). Near the edge the page scrolls along. The arrow keys on a handle do the same. Nothing else opens from it, not a channel, a tab or the menu: "סיום", or Back, leaves it first.
+  (all, TV, radio, problems). One button, beside the search, with lines and arrows opens the order, a screen of its own and a step in: each heading viewers see (an area of regional radio and a language with a section of its own too, `src/admin/orderParts.ts`), its channels numbered, and each dragged by its handle to its place there, the order viewers see (the owner chose this over arrows, 2027-01-02). Near the edge the page scrolls along. The arrow keys on a handle do the same. Nothing else opens from it, not a channel, a tab or the menu: "סיום", or Back, leaves it first.
 - **A channel** has a screen of its own on a phone and stands beside the list on a wide one. Each
   link is a card, the first being the one viewers get: how it is doing, play it here, replace,
   check, make first, remove, each a round symbol with a name for screen readers, and removing in red apart from the rest (the owner, 2027-01-02). A new link is checked at once, from the admin's own browser (a radio

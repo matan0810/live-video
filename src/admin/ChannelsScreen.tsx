@@ -16,12 +16,20 @@ interface ChannelsScreenProps {
   checks: ReadonlyMap<string, StreamCheckState>;
   openKey: string | null;
   onOpen: (key: string) => void;
+  onReorder: () => void;
 }
 
 const SHOW_ALL: ChannelFilter = { query: '', kind: 'all' };
 const NOT_CHECKED: Health = { tone: 'unknown', text: 'לא נבדק' };
 
-export function ChannelsScreen({ drafts, daily, checks, openKey, onOpen }: ChannelsScreenProps) {
+export function ChannelsScreen({
+  drafts,
+  daily,
+  checks,
+  openKey,
+  onOpen,
+  onReorder,
+}: ChannelsScreenProps) {
   const [filter, setFilter] = useState<ChannelFilter>(SHOW_ALL);
   const healthByKey = useMemo(
     () => new Map(drafts.map((draft) => [draft.key, healthOf(draft, daily, checks)])),
@@ -41,6 +49,7 @@ export function ChannelsScreen({ drafts, daily, checks, openKey, onOpen }: Chann
         filter={filter}
         problems={drafts.filter(isBroken).length}
         onChange={setFilter}
+        onReorder={onReorder}
       />
       {parts.length === 0 && <p className={styles.muted}>לא נמצא ערוץ.</p>}
       {parts.map((part) => (

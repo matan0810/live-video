@@ -1,18 +1,23 @@
-/* A channel in any of the admin's lists: the same tile, name and line everywhere. */
+/* A channel in any of the admin's lists: a card each, as on the site (ChannelCard). */
 .list {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
   list-style: none;
-  overflow: hidden;
 }
 
-.list > li + li {
-  border-block-start: 1px solid var(--color-border);
+.list > * {
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+/* The one that is open beside the list, as the one that plays on the site. */
+.list > :has([aria-current='true']) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
 .item {
@@ -30,13 +35,13 @@
   min-height: 60px;
   padding: 9px 12px;
   border: none;
+  border-radius: inherit;
   background: none;
   color: var(--color-text);
   text-align: start;
 }
 
-button.row:hover,
-.row[aria-current='true'] {
+button.row:not([aria-current='true']):hover {
   background: var(--color-surface-hover);
 }
 
@@ -58,7 +63,7 @@ button.row:hover,
 
 .name {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

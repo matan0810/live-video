@@ -5,19 +5,10 @@
   gap: 10px;
 }
 
-.search {
-  height: 44px;
-  padding: 0 18px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.search:focus-visible {
-  outline: none;
-  border-color: var(--color-text);
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .chips {
