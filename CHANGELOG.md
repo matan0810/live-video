@@ -7,6 +7,8 @@ breaking changes are major.
 
 ## [Unreleased]
 
+## [2.29.0] - 2027-01-02
+
 ### Changed
 - Channels with no link are no longer listed. "Unavailable channels" in the settings brings them back.
 - A channel whose server refuses it is tried again after 1, 5 and 15 minutes and then only when asked, instead of every 15 seconds, and says so.
