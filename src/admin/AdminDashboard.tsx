@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { IconButton } from '../components/IconButton';
+import { ReorderIcon } from '../components/icons';
 import type { BookmarkletPayload } from './bookmarklet';
 import { AddScreen } from './AddScreen';
 import { AdminHeader } from './AdminHeader';
@@ -91,13 +93,13 @@ export function AdminDashboard({
               <CheckAllButton drafts={drafts} checks={checks} onCheck={check} />
             )}
             {screen === 'channels' && (
-              <button
-                type="button"
-                className={styles.secondary}
+              <IconButton
+                label="שינוי סדר הערוצים"
+                className={shell.action}
                 onClick={() => enterScreen(place, 'order')}
               >
-                סידור
-              </button>
+                <ReorderIcon />
+              </IconButton>
             )}
           </AdminHeader>
           {list.drafts === null ? (

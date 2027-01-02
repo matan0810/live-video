@@ -55,8 +55,14 @@
   transform: scaleX(-1);
 }
 
-.up {
-  transform: rotate(180deg);
+.action {
+  width: 40px;
+  height: 40px;
+}
+
+.action svg {
+  width: 21px;
+  height: 21px;
 }
 
 .nav {

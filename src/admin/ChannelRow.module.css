@@ -82,9 +82,3 @@ button.row:hover,
 .onward:dir(rtl) {
   transform: rotate(90deg);
 }
-
-.move {
-  display: flex;
-  gap: 6px;
-  padding-inline-end: 12px;
-}

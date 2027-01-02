@@ -65,6 +65,24 @@ export function ListIcon() {
   );
 }
 
+/** The handle a line is dragged by. */
+export function GripIcon() {
+  return (
+    <Icon>
+      <path d="M4 9h16M4 15h16" />
+    </Icon>
+  );
+}
+
+/** Lines, and an arrow up and down beside them: their order is changed. */
+export function ReorderIcon() {
+  return (
+    <Icon>
+      <path d="M3 6h8M3 12h8M3 18h8M18 4v16M15 7l3-3 3 3M15 17l3 3 3-3" />
+    </Icon>
+  );
+}
+
 export function PlusIcon() {
   return (
     <Icon>

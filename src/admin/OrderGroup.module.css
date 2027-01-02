@@ -1,0 +1,73 @@
+.heading {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.item {
+  position: relative;
+  background: var(--color-surface);
+}
+
+[data-dragging='true'] > .item {
+  transition: transform 160ms ease;
+}
+
+/* The one in hand follows the finger, with no delay. */
+[data-dragging='true'] > .item[data-held='true'] {
+  z-index: 1;
+  background: var(--color-surface-hover);
+  box-shadow:
+    inset 0 0 0 2px var(--color-accent-fill),
+    0 8px 24px rgb(0 0 0 / 45%);
+  transition: none;
+}
+
+.place {
+  flex: none;
+  width: 36px;
+  padding-inline-start: 8px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* The whole end of the line, so that a thumb finds it. A touch on it drags and never scrolls. */
+.handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 60px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.handle:hover {
+  color: var(--color-text);
+}
+
+[data-held='true'] .handle {
+  color: var(--color-text);
+  cursor: grabbing;
+}
+
+.handle:focus-visible {
+  outline-offset: -4px;
+}
+
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

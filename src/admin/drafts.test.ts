@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   countChanges,
   draftsToChannels,
-  moveDraft,
+  placeDraft,
   toDraft,
   withoutSource,
   withSource,
@@ -53,9 +53,9 @@ describe('drafts', () => {
     const drafts = ['a', 'b', 'c'].map((id) => toDraft(channel(id)));
     const ids = (list: typeof drafts) => list.map((draft) => draft.id);
     const [first, , last] = drafts;
-    expect(ids(moveDraft(drafts, first?.key ?? '', 1))).toEqual(['b', 'a', 'c']);
-    expect(ids(moveDraft(drafts, first?.key ?? '', -1))).toEqual(['a', 'b', 'c']);
-    expect(ids(moveDraft(drafts, last?.key ?? '', 1))).toEqual(['a', 'b', 'c']);
+    expect(ids(placeDraft(drafts, first?.key ?? '', 1))).toEqual(['b', 'a', 'c']);
+    expect(ids(placeDraft(drafts, first?.key ?? '', -1))).toEqual(['a', 'b', 'c']);
+    expect(ids(placeDraft(drafts, last?.key ?? '', 3))).toEqual(['a', 'b', 'c']);
   });
 
   it('moves a draft past the others of its group, not past a group viewers see apart', () => {
@@ -64,9 +64,9 @@ describe('drafts', () => {
       toDraft({ ...channel('radio'), group: 'radio-national' }),
       toDraft(channel('b')),
     ];
-    const moved = moveDraft(drafts, drafts[0]?.key ?? '', 1);
-    expect(moved.map((draft) => draft.id)).toEqual(['radio', 'b', 'a']);
-    expect(moveDraft(drafts, drafts[1]?.key ?? '', 1)).toEqual(drafts);
+    const moved = placeDraft(drafts, drafts[0]?.key ?? '', 1);
+    expect(moved.map((draft) => draft.id)).toEqual(['b', 'radio', 'a']);
+    expect(placeDraft(drafts, drafts[1]?.key ?? '', 1)).toEqual(drafts);
   });
 
   describe('countChanges', () => {
@@ -90,7 +90,7 @@ describe('drafts', () => {
     });
 
     it('counts a changed order as one change', () => {
-      expect(countChanges(saved, moveDraft(saved, first.key, 1))).toBe(1);
+      expect(countChanges(saved, placeDraft(saved, first.key, 1))).toBe(1);
     });
 
     it('is zero again once an edit is put back', () => {

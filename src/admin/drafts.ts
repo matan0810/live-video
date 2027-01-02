@@ -100,16 +100,16 @@ export function draftsToChannels(drafts: readonly DraftChannel[]): CatalogChanne
 export const withPrimarySource = (draft: DraftChannel, url: string) =>
   withSources(draft, [url, ...draftSources(draft)]);
 
-/** Past the nearest channel of its own group: viewers see each group apart. */
-export function moveDraft(drafts: readonly DraftChannel[], key: string, offset: -1 | 1) {
-  const index = drafts.findIndex((draft) => draft.key === key);
-  const moved = drafts[index];
-  let target = index + offset;
-  while (drafts[target] && drafts[target]?.group !== moved?.group) target += offset;
-  if (!moved || !drafts[target]) return [...drafts];
-  const next = drafts.filter((draft) => draft.key !== key);
-  next.splice(target, 0, moved);
-  return next;
+/**
+ * The list with one channel at another place of its own group, counted from 0. The rest keep
+ * their order, and the other groups their places in the list: viewers see each group apart.
+ */
+export function placeDraft(drafts: readonly DraftChannel[], key: string, place: number) {
+  const moved = drafts.find((draft) => draft.key === key);
+  if (!moved) return [...drafts];
+  const group = drafts.filter((draft) => draft.group === moved.group && draft !== moved);
+  group.splice(Math.max(0, place), 0, moved);
+  return drafts.map((draft) => (draft.group === moved.group ? (group.shift() ?? draft) : draft));
 }
 
 /**

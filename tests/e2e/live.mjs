@@ -815,11 +815,34 @@ async function main() {
       const { page, world, close } = await visit(name, { account: ACCOUNT });
       await page.goto(`${url}#/admin`);
       await openTab(page, 'ערוצים');
-      await page.getByRole('button', { name: 'סידור' }).click();
-      await page
-        .getByRole('button', { name: /הזזה למטה/ })
-        .first()
-        .click();
+      await page.getByRole('button', { name: 'שינוי סדר הערוצים' }).click();
+      const handle = (nth) => page.getByRole('button', { name: /שינוי מקום/ }).nth(nth);
+      const names = () => page.locator('main section').first().locator('li bdi').allTextContents();
+      const before = await names();
+      const wait = page.getByText('שינוי אחד שלא נשמר');
+      const drag = async (from, to, end = () => page.mouse.up()) => {
+        const [start, goal] = [await handle(from).boundingBox(), await handle(to).boundingBox()];
+        await page.mouse.move(start.x + 20, start.y + start.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(goal.x + 20, goal.y + goal.height / 2, { steps: 5 });
+        await end();
+      };
+      // Escape puts it back; a drag moves it; the keyboard does too.
+      await drag(0, 1, () => page.keyboard.press('Escape'));
+      await page.mouse.up();
+      assert.deepEqual(await names(), before);
+      assert.equal(await wait.count(), 0);
+      await drag(0, 1);
+      await wait.waitFor();
+      const swapped = [before[1], before[0], ...before.slice(2)];
+      assert.deepEqual(await names(), swapped);
+      await handle(0).press('ArrowDown');
+      await wait.waitFor({ state: 'detached' });
+      assert.deepEqual(await names(), before);
+      await page.waitForFunction(() => document.activeElement?.closest('li'));
+      await page.keyboard.press('ArrowUp');
+      await wait.waitFor();
+      assert.deepEqual(await names(), swapped);
       // Nothing else is opened from the middle of it: not a channel, a tab or the menu.
       const inMode = page.getByRole('main');
       assert.equal(

@@ -254,9 +254,9 @@ const ADMIN_SCREENS = {
     await page.getByRole('searchbox').waitFor();
   },
   'the admin area, putting channels in order': async (page) => {
-    await page.getByRole('button', { name: 'סידור' }).click();
+    await page.getByRole('button', { name: 'שינוי סדר הערוצים' }).click();
     await page
-      .getByRole('button', { name: /הזזה למעלה/ })
+      .getByRole('button', { name: /שינוי מקום/ })
       .first()
       .waitFor();
   },

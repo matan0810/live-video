@@ -1,9 +1,8 @@
-import { ChannelRow } from './ChannelRow';
-import { moveDraft, type DraftChannel } from './drafts';
+import { CHANNEL_GROUPS } from '../channels';
+import { placeDraft, type DraftChannel } from './drafts';
 import { groupLabel } from './groupLabel';
-import { MoveButtons } from './MoveButtons';
+import { OrderGroup } from './OrderGroup';
 import styles from './Admin.module.css';
-import rows from './ChannelRow.module.css';
 
 interface OrderScreenProps {
   drafts: DraftChannel[];
@@ -14,18 +13,20 @@ interface OrderScreenProps {
 export function OrderScreen({ drafts, onChange }: OrderScreenProps) {
   return (
     <div className={styles.section}>
-      <p className={styles.muted}>זה הסדר שהצופים רואים, בתוך כל קבוצה.</p>
-      <ul className={rows.list}>
-        {drafts.map((draft) => (
-          <li key={draft.key} className={rows.item}>
-            <ChannelRow draft={draft} detail={groupLabel(draft.group)} />
-            <MoveButtons
-              name={draft.name}
-              onMove={(offset) => onChange(moveDraft(drafts, draft.key, offset))}
+      <p className={styles.muted}>גוררים ערוץ מהידית למקום שלו. זה הסדר שהצופים רואים.</p>
+      {CHANNEL_GROUPS.map((group) => {
+        const own = drafts.filter((draft) => draft.group === group);
+        return (
+          own.length > 0 && (
+            <OrderGroup
+              key={group}
+              label={groupLabel(group)}
+              drafts={own}
+              onPlace={(key, place) => onChange(placeDraft(drafts, key, place))}
             />
-          </li>
-        ))}
-      </ul>
+          )
+        );
+      })}
     </div>
   );
 }
